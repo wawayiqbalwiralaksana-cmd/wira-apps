@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pindah Data</title>
+<style>
+  :root{
+    --bg:#0e1014; --card:#161a22; --card2:#1c222c; --line:#262d3a;
+    --text:#e7ebf3; --mut:#8b95a8; --acc:#7c9cff; --acc2:#4ade9b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
+    padding:16px 14px 48px;
+  }
+  .wrap{max-width:820px;margin:0 auto}
+  header{display:flex;align-items:baseline;gap:10px;margin:0 2px 14px}
+  header h1{font-size:19px;margin:0;font-weight:750;letter-spacing:-.2px}
+  header .sub{color:var(--mut);font-size:12.5px}
+  .spacer{flex:1}
+  button{
+    background:var(--card2); color:var(--text); border:1px solid var(--line);
+    padding:7px 12px; border-radius:9px; font:inherit; font-size:13px; cursor:pointer;
+    transition:background .12s,border-color .12s,transform .05s;
+  }
+  button:hover{background:#232b38;border-color:#33405a}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.55;cursor:progress}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#0b1020;font-weight:700}
+  button.primary:hover{background:#93adff}
+  button.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+  button.big{width:100%;padding:12px;font-size:15px;border-radius:11px;margin-top:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .st{display:flex;align-items:center;gap:9px;font-weight:650;font-size:14.5px;margin-bottom:10px}
+  .st .n{
+    width:22px;height:22px;border-radius:50%;background:var(--acc);color:#0b1020;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:750;flex:none;
+  }
+  textarea{
+    width:100%; background:#0b0e13; color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:10px; font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    resize:vertical; outline:none;
+  }
+  textarea:focus{border-color:var(--acc)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row + .row{margin-top:8px}
+  label.f, div.f{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+  input[type=text],input[type=password],select{
+    background:#0b0e13;color:var(--text);border:1px solid var(--line);border-radius:8px;
+    padding:6px 8px;font:inherit;font-size:13px;outline:none;min-width:0;
+  }
+  input[type=text]:focus,input[type=password]:focus,select:focus{border-color:var(--acc)}
+  input[type=text].mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:0;border-radius:0;padding:6px 11px;background:transparent;font-size:12.5px}
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--acc);color:#0b1020;font-weight:650}
+  .hidden{display:none !important}
+  .tablewrap{max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#0b0e13}
+  table{border-collapse:collapse;width:max-content;min-width:100%;font-size:12.5px}
+  th{
+    position:sticky;top:0;background:#141a25;text-align:left;padding:7px 9px;
+    border-bottom:1px solid var(--line);border-right:1px solid var(--line);
+    font-weight:650;white-space:nowrap;color:#cdd6e6;
+  }
+  td{
+    padding:6px 9px;border-bottom:1px solid #1a2130;border-right:1px solid #1a2130;
+    vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;
+  }
+  th,td{max-width:340px}
+  td:focus{outline:1px solid var(--acc);outline-offset:-1px;background:#101724}
+  td:hover{background:#151c29}
+  tr:last-child td{border-bottom:0}
+  .empty{color:var(--mut);padding:16px;font-size:12.5px;text-align:center}
+  .rule{display:grid;grid-template-columns:130px 1fr 92px 30px;gap:6px;margin-top:6px;align-items:center}
+  @media (max-width:640px){ .rule{grid-template-columns:1fr 1fr;} .rule .rm{justify-self:end} }
+  .rule .rm{padding:4px 0;width:28px;text-align:center}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;
+    background:#1f2938;border:1px solid #35455f;color:var(--text);padding:9px 15px;
+    border-radius:10px;font-size:13px;pointer-events:none;transition:.18s;z-index:99;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hint{font-size:12px;color:var(--mut);line-height:1.5}
+  .pill{font-size:11.5px;color:var(--mut);background:#0b0e13;border:1px solid var(--line);padding:2px 8px;border-radius:99px;white-space:nowrap}
+  code{background:#0b0e13;border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  details.adv{padding:0}
+  details.adv > summary{
+    cursor:pointer;padding:14px;font-size:13px;color:var(--mut);list-style:none;
+    display:flex;align-items:center;gap:8px;user-select:none;
+  }
+  details.adv > summary::-webkit-details-marker{display:none}
+  details.adv > summary::before{content:'\25B8';font-size:11px;transition:transform .15s;display:inline-block}
+  details.adv[open] > summary::before{transform:rotate(90deg)}
+  details.adv > .body{padding:2px 14px 14px}
+  .sect{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .sect h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 8px;font-weight:650}
+  .manualgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
+  .drop{outline:2px dashed var(--acc);outline-offset:-6px}
+  body.locked{overflow:hidden}
+  .lock{position:fixed;inset:0;z-index:200;background:rgba(10,12,16,.97);display:flex;align-items:center;justify-content:center;padding:20px}
+  .lock .lc{width:100%;max-width:330px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px 18px;text-align:center}
+  .lock .lc .lt{font-size:18px;font-weight:750;margin-bottom:4px}
+  .lock .lc .ls{color:var(--mut);font-size:12.5px;margin-bottom:14px}
+  .lock .lc input{width:100%;padding:10px 12px;font-size:15px;text-align:center;border-radius:10px;letter-spacing:.08em}
+  .lock .lc button{width:100%;margin-top:10px;padding:10px;font-size:14px}
+  .lock .err{color:#ff8080;font-size:12px;min-height:17px;margin-top:6px}
+  .shake{animation:shake .22s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style>
+</head>
+<body>
+<div class="lock hidden" id="lock">
+  <div class="lc">
+    <div class="lt">Pindah Data</div>
+    <div class="ls">Masukkan password untuk membuka</div>
+    <input type="password" id="pwd" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="lockerr"></div>
+    <button class="primary" id="btnUnlock">Buka</button>
+  </div>
+</div>
+<div class="wrap">
+
+  <header>
+    <h1>Pindah Data</h1>
+    <span class="sub">tempel → copy</span>
+    <div class="spacer"></div>
+    <button class="sm" id="btnLock" title="Kunci halaman ini">Kunci</button>
+  </header>
+
+  <section class="card">
+    <div class="st"><span class="n">1</span> Tempel data di sini</div>
+    <textarea id="raw" rows="9" placeholder="Paste teks order di sini — atau klik &quot;Dari gambar&quot; untuk baca screenshot"></textarea>
+    <div class="row" style="margin-top:9px">
+      <button id="btnOcr">Dari gambar</button>
+      <input type="file" id="fileOcr" accept="image/*" class="hidden">
+      <button id="btnExample">Isi contoh</button>
+      <button id="btnClear">Hapus</button>
+      <div class="spacer"></div>
+      <span class="pill" id="stat">0 data</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="st"><span class="n">2</span> Copy hasilnya</div>
+    <textarea id="tplOut" rows="10" placeholder="Hasil muncul di sini"></textarea>
+    <button class="primary big" id="btnCopyTpl">Copy hasil</button>
+    <p class="hint" style="margin:9px 0 0">Kotak di atas bisa diedit langsung sebelum di-copy. Kolom yang kosong atau salah? Buka pengaturan di bawah.</p>
+  </section>
+
+  <details class="adv card" id="advBox">
+    <summary>Pengaturan &amp; data yang kebaca</summary>
+    <div class="body">
+
+      <div class="sect" style="border-top:0;padding-top:0">
+        <h3>Format output</h3>
+        <div class="row">
+          <label class="f" style="flex:1;min-width:210px">Template
+            <select id="selPreset">
+              <option value="alfagift">Alfagift Follow Up</option>
+              <option value="umum">Umum (nama | hp | alamat)</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <label class="f">Pemisah antardata
+            <select id="selJoin">
+              <option value="&#10;">Baris baru</option>
+              <option value="&#10;&#10;">Baris kosong</option>
+              <option value=", ">Koma</option>
+            </select>
+          </label>
+        </div>
+        <div class="f" style="margin-top:8px">Isi template — placeholder <code>{Nama}</code>, filter pakai <code>|</code> mis. <code>{Grand Total|rpfull}</code> → <code>Rp. 56.000 ,-</code>
+          <textarea id="tpl" rows="2" placeholder="{Nama} | {No HP}"></textarea>
+          <div id="colChips" class="row" style="gap:5px;margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3>Cara baca data</h3>
+        <div class="row">
+          <div class="seg" id="modeSeg">
+            <button data-mode="kv" class="on">Label : Nilai</button>
+            <button data-mode="table">Tabel</button>
+            <button data-mode="regex">Regex</button>
+          </div>
+          <label class="f hidden" id="wrapSep">Pisah data per
+            <select id="selSep">
+              <option value="all">Semua teks = 1 data</option>
+              <option value="blank">Baris kosong</option>
+              <option value="line">Tiap baris</option>
+              <option value="marker">Penanda khusus</option>
+            </select>
+          </label>
+          <label class="f hidden" id="wrapMarker">Penanda awal data baru
+            <input type="text" id="markerTxt" class="mono" placeholder="mis. Order Information" style="width:190px">
+          </label>
+          <label class="f hidden" id="wrapDelim">Delimiter
+            <select id="selDelim">
+              <option value="&#9;">Tab</option>
+              <option value=",">Koma</option>
+              <option value=";">Titik koma</option>
+              <option value="|">Pipa |</option>
+            </select>
+          </label>
+          <label class="f hidden" id="wrapHeader">Baris pertama = nama kolom
+            <select id="selHeader">
+              <option value="1">Ya</option>
+              <option value="0">Tidak</option>
+            </select>
+          </label>
+          <label class="f hidden" id="wrapAuto">Deteksi HP/email/ID otomatis
+            <select id="selAuto">
+              <option value="1">Ya</option>
+              <option value="0">Tidak</option>
+            </select>
+          </label>
+        </div>
+        <div id="regexBox" class="hidden">
+          <div class="row" style="margin-top:6px"><span class="hint">Tiap aturan = satu kolom. Pakai grup tangkapan <code>(...)</code> atau grup bernama <code>(?&lt;Nama&gt;...)</code>.</span></div>
+          <div id="rules"></div>
+          <div class="row" style="margin-top:8px"><button class="sm" id="btnAddRule">+ Aturan</button></div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <h3>Password</h3>
+        <div class="row">
+          <label class="f">Password lama <input type="password" id="pwOld" style="width:140px"></label>
+          <label class="f">Password baru <input type="password" id="pwNew" style="width:140px"></label>
+          <button class="sm" id="btnPwSave" style="align-self:flex-end">Simpan</button>
+          <button class="sm" id="btnPwReset" style="align-self:flex-end">Balik ke bawaan</button>
+        </div>
+        <div class="hint" style="margin-top:6px">Penggantian password tersimpan di browser perangkat ini aja. Tombol "Kunci" di pojok atas buat ngunci lagi.</div>
+      </div>
+
+      <div class="sect">
+        <h3>Data yang kebaca — klik buat edit</h3>
+        <div class="tablewrap" id="tablewrap"><div class="empty">Belum ada data</div></div>
+        <div class="row" style="margin-top:8px">
+          <button class="sm" id="btnCopyTsv">Copy TSV</button>
+          <button class="sm" id="btnCopyCsv">Copy CSV</button>
+          <button class="sm" id="btnDl">Unduh CSV</button>
+        </div>
+      </div>
+
+    </div>
+  </details>
+
+  <p class="hint">Semua diproses di browser kamu, data nggak dikirim ke mana-mana. Pengaturan tersimpan otomatis di perangkat ini.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const LS = 'pindahdata.v5';
+
+/* ---------------- presets ---------------- */
+const PRESETS = {
+  umum: '{Nama} | {No HP} | {Alamat}',
+  alfagift: `Data Pelanggan
+
+Nama : {Nama}
+No. Telp : {No HP}
+Email : 
+No. Member : 
+Pilihan Follow Up: 
+Jam Follow Up: 
+
+No. Order : {No Order}
+No. Shipment : {No Shipment}
+Store : {Store}
+Grand Total : {Grand Total|rpfull}
+Schedule : {Schedule}
+Waktu komplain : `
+};
+
+const MANUAL_FIELDS = [];
+
+/* ---------------- state ---------------- */
+const state = {
+  mode: 'kv', sep: 'all', delim: '\t', header: true, autodetect: true, marker: '',
+  rules: [{ name: 'Nama', pattern: '', flags: 'i' }],
+  preset: 'alfagift',
+  template: PRESETS.alfagift,
+  joinSep: '\n\n',
+  manual: {}
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(LS) || 'null');
+  if (saved && typeof saved === 'object') Object.assign(state, saved);
+} catch (e) {}
+if (!state.rules || !state.rules.length) state.rules = [{ name: 'Nama', pattern: '', flags: 'i' }];
+if (!state.manual || typeof state.manual !== 'object') state.manual = {};
+
+/* ---------------- helpers ---------------- */
+const ALIASES = {
+  /* umum / Indonesia */
+  'nama': 'Nama', 'nama lengkap': 'Nama', 'nama penerima': 'Nama Penerima', 'nama pemesan': 'Nama',
+  'nama pelanggan': 'Nama', 'nama konsumen': 'Nama', 'penerima': 'Nama Penerima', 'customer': 'Nama', 'pembeli': 'Nama',
+  'no hp': 'No HP', 'nomor hp': 'No HP', 'no handphone': 'No HP', 'handphone': 'No HP', 'hp': 'No HP',
+  'wa': 'No HP', 'whatsapp': 'No HP', 'no wa': 'No HP', 'no whatsapp': 'No HP', 'nomor wa': 'No HP',
+  'telp': 'No HP', 'no telp': 'No HP', 'notelp': 'No HP', 'telepon': 'No HP', 'nomor telepon': 'No HP',
+  'no telefon': 'No HP', 'phone': 'No HP', 'nohp': 'No HP', 'no hphone': 'No HP', 'kontak': 'No HP', 'no kontak': 'No HP',
+  'email': 'Email', 'e mail': 'Email', 'surel': 'Email', 'email aktif': 'Email', 'e-mail': 'Email',
+  'alamat': 'Alamat', 'alamat lengkap': 'Alamat', 'alamat pengiriman': 'Alamat', 'alamat rumah': 'Alamat',
+  'kota': 'Kota', 'kabupaten': 'Kota', 'kota kabupaten': 'Kota', 'kota/kabupaten': 'Kota', 'kab': 'Kota',
+  'kecamatan': 'Kecamatan', 'kec': 'Kecamatan', 'kelurahan': 'Kelurahan', 'kel': 'Kelurahan', 'desa': 'Kelurahan',
+  'kode pos': 'Kode Pos', 'kodepos': 'Kode Pos', 'zip': 'Kode Pos', 'postal code': 'Kode Pos',
+  'nik': 'NIK', 'no ktp': 'NIK', 'no nik': 'NIK', 'ktp': 'NIK',
+  'tanggal lahir': 'Tanggal Lahir', 'tgl lahir': 'Tanggal Lahir', 'lahir': 'Tanggal Lahir',
+  'jenis kelamin': 'Jenis Kelamin', 'jk': 'Jenis Kelamin', 'gender': 'Jenis Kelamin', 'kelamin': 'Jenis Kelamin',
+  'pekerjaan': 'Pekerjaan', 'umur': 'Usia', 'usia': 'Usia', 'provinsi': 'Provinsi', 'prov': 'Provinsi',
+  'agama': 'Agama', 'status': 'Status', 'status perkawinan': 'Status', 'pendidikan': 'Pendidikan',
+  'catatan': 'Catatan', 'keterangan': 'Keterangan', 'ket': 'Keterangan',
+  'produk': 'Produk', 'barang': 'Produk', 'jumlah': 'Jumlah', 'qty': 'Jumlah', 'harga': 'Harga', 'total': 'Total',
+  /* halaman order detail (Alfagift / Alfamart) */
+  'customer name': 'Nama', 'nama customer': 'Nama',
+  'customer email': 'Email', 'email customer': 'Email',
+  'customer phone': 'No HP', 'recipient phone': 'No HP Penerima', 'store phone': 'No HP Toko',
+  'recipient name': 'Nama Penerima', 'receiver': 'Penerima', 'recipient': 'Nama Penerima',
+  'order number': 'No Order', 'no order': 'No Order', 'order id': 'No Order', 'order no': 'No Order', 'nomor order': 'No Order',
+  'shipment id': 'No Shipment', 'no shipment': 'No Shipment', 'nomor shipment': 'No Shipment', 'shipment': 'No Shipment',
+  'store': 'Store', 'toko': 'Store', 'store name': 'Store', 'nama toko': 'Store', 'seller store': 'Store',
+  'grand total': 'Grand Total', 'grandtotal': 'Grand Total', 'total bayar': 'Grand Total', 'total pembayaran': 'Grand Total',
+  'schedule': 'Schedule', 'jadwal': 'Schedule', 'jadwal pengiriman': 'Schedule',
+  'waktu komplain': 'Waktu Komplain', 'tanggal komplain': 'Waktu Komplain',
+  'no member': 'No Member', 'nomor member': 'No Member', 'member status': 'No Member', 'member id': 'No Member',
+  'member number': 'No Member', 'id member': 'No Member', 'member': 'No Member',
+  'address': 'Alamat', 'shipping address': 'Alamat',
+  'order date': 'Tanggal Order', 'tanggal order': 'Tanggal Order', 'tgl order': 'Tanggal Order', 'order time': 'Tanggal Order',
+  'payment date': 'Tanggal Bayar', 'payment method': 'Metode Bayar', 'payment status': 'Status Bayar',
+  'transaction no': 'No Transaksi', 'awb': 'AWB', 'courier': 'Kurir',
+  'seller name': 'Nama Seller', 'seller email': 'Email Seller', 'seller address': 'Alamat Seller',
+  'sub total': 'Sub Total', 'subtotal': 'Sub Total', 'discount': 'Diskon', 'diskon': 'Diskon',
+  'ongkir': 'Ongkir', 'delivery cost': 'Ongkir', 'delivery date': 'Tanggal Terima', 'receive date': 'Tanggal Terima',
+  'product type': 'Tipe Produk', 'dc': 'DC', 'customer type': 'Tipe Pelanggan',
+  'application': 'Aplikasi', 'product name': 'Nama Produk', 'price': 'Harga', 'sku': 'SKU',
+  'sku seller': 'SKU Seller', 'net': 'Net', 'date sent': 'Tanggal Kirim', 'process date': 'Tanggal Proses',
+  'store pic': 'PIC Toko', 'supplier code': 'Kode Supplier', 'va number': 'VA Number', 'expired time': 'Kedaluwarsa',
+  'voucher': 'Voucher', 'points': 'Poin', 'poin': 'Poin', 'service fee': 'Biaya Layanan', 'promo credit card': 'Promo Kartu Kredit',
+  'delivery cost disc': 'Diskon Ongkir'
+};
+const ABBR = { 'Hp': 'HP', 'Wa': 'WA', 'Nik': 'NIK', 'Rt': 'RT', 'Rw': 'RW', 'Kk': 'KK', 'Id': 'ID', 'No': 'No', 'Ktp': 'KTP', 'Prov': 'Prov', 'Kab': 'Kab', 'Dc': 'DC', 'Sku': 'SKU', 'Awb': 'AWB' };
+
+function titleRaw(s) {
+  const t = s.trim().replace(/\s+/g, ' ');
+  return t.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
+}
+const ALIAS_KEYS = Object.keys(ALIASES).sort((a, b) => b.length - a.length);
+function canon(label) {
+  const key = label.trim().toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ').replace(/\s*\/\s*/g, '/').trim();
+  if (ALIASES[key]) return ALIASES[key];
+  if (key.length > 3) {
+    const compact = key.replace(/\s+/g, '');
+    for (const k of ALIAS_KEYS) {
+      if (k.length < 4) continue;
+      const kc = k.replace(/\s+/g, '');
+      if (compact === kc || key === k || key.endsWith(' ' + k) || key.startsWith(k + ' ') ||
+          new RegExp('(^|[^a-z])' + kc + '($|[^a-z])').test(compact)) return ALIASES[k];
+    }
+  }
+  return titleRaw(key).split(' ').map(w => ABBR[w] || w).join(' ');
+}
+function normPhone(v) {
+  let d = String(v).replace(/[^\d+]/g, '');
+  if (d.startsWith('+62')) d = '0' + d.slice(3);
+  else if (d.startsWith('62') && d.length > 10) d = '0' + d.slice(2);
+  if (d.length > 13) d = d.slice(0, 13);   // jaga-jaga sisa digit nyangkut (hasil OCR)
+  return d;
+}
+const PHONE_RE = /(?:\+?62|0)\s?8(?:[\s\-.]?\d){6,11}/g;
+const EMAIL_RE = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
+const ORDER_RE = /\b[O0]-\d{6}-[A-Z0-9]{4,12}\b/g;
+const SHIP_RE = /\b[S5]-\d{6}-[A-Z0-9]{4,12}\b/g;
+
+/* ---------------- parsers ---------------- */
+const PAIR_RE = /(?:^|[,;|]|\s{2,})[\s\-*•·>]*(?:\d{1,2}[.)]\s*)?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 ._\-\/()]{0,38}?)\s*[:：=]\s*/g;
+const MULTILINE_KEYS = ['Alamat', 'Keterangan', 'Catatan', 'Alamat Seller', 'Nama Penerima', 'Store'];
+
+// Regex label yang dikenal (dari ALIASES) — dipakai buat mecah baris hasil OCR yang kolomnya nyambung
+let LABEL_RE = null;
+function knownLabelRe() {
+  if (LABEL_RE) return LABEL_RE;
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
+  const keys = [...new Set(Object.keys(ALIASES).concat(MANUAL_FIELDS.map(f => f.toLowerCase())))].filter(k => k.length >= 2);
+  keys.sort((a, b) => b.length - a.length);
+  LABEL_RE = new RegExp('(' + keys.map(esc).join('|') + ')\\s*(?:[:：=~]|-|\\s+-\\s+)\\s*', 'gi');
+  return LABEL_RE;
+}
+
+function pairsInLine(line) {
+  const starts = [];
+  for (const m of line.matchAll(PAIR_RE)) {
+    const key = m[1].trim();
+    if (!key || /^(https?|ftp|mailto|www)$/i.test(key)) continue;
+    const valStart = m.index + m[0].length;
+    starts.push({ keyStart: valStart - key.length, valStart, key });
+  }
+  for (const m of line.matchAll(knownLabelRe())) {
+    const keyStart = m.index;
+    const valStart = m.index + m[0].length;
+    if (starts.some(s => s.valStart === valStart)) continue;
+    starts.push({ keyStart, valStart, key: m[1].trim() });
+  }
+  starts.sort((a, b) => a.keyStart - b.keyStart);
+  const kept = [];
+  for (const s of starts) {
+    if (kept.length && s.keyStart < kept[kept.length - 1].valStart) continue; // label di dalam label lain
+    kept.push(s);
+  }
+  const out = [];
+  for (let i = 0; i < kept.length; i++) {
+    const end = i + 1 < kept.length ? kept[i + 1].keyStart : line.length;
+    const val = line.slice(kept[i].valStart, end).trim().replace(/[,;|]+$/, '').trim();
+    if (!val) continue;
+    out.push([kept[i].key, val]);
+  }
+  return out;
+}
+
+
+function parseKV(record) {
+  const rawLines = record.split(/\r?\n/).map(l => l.trim());
+  // gabung baris label yang nilainya ada di baris berikutnya (sering kejadian di hasil OCR)
+  const lines = [];
+  const LABEL_LINE = /^[A-Za-z][A-Za-z .]{1,40}\s*[:：=]?$/;
+  const isKnownLabelLine = s => {
+    if (/[:：=]\s*$/.test(s)) return true;
+    const k = s.toLowerCase().replace(/\s+/g, ' ').trim();
+    return ALIASES[k] !== undefined || ALIAS_KEYS.some(a => a.length >= 4 && k.endsWith(a));
+  };
+  for (let i = 0; i < rawLines.length; i++) {
+    const l = rawLines[i];
+    const next = rawLines[i + 1] || '';
+    const nextIsLabel = /^[A-Za-z][A-Za-z .]{1,40}\s*[:：=]\s*\S/.test(next) || (LABEL_LINE.test(next) && isKnownLabelLine(next));
+    if (l && LABEL_LINE.test(l) && isKnownLabelLine(l) && next && !nextIsLabel) {
+      lines.push(l + (/[:：=]\s*$/.test(l) ? ' ' : ' : ') + next);
+      i++;
+    } else lines.push(l);
+  }
+  const rec = {};
+  let lastKey = null;
+  for (const line of lines) {
+    if (!line) continue;
+    const pairs = pairsInLine(line);
+    if (pairs.length) {
+      for (const [k, v] of pairs) {
+        const name = canon(k);
+        if (/^[-–—.]+$/.test(v) || /^n\/?a$/i.test(v)) { lastKey = name; continue; } // placeholder dianggap kosong
+        if (rec[name] === undefined) rec[name] = v;   // duplikat: simpan yang pertama
+        lastKey = name;
+      }
+    } else if (lastKey && MULTILINE_KEYS.includes(lastKey)) {
+      rec[lastKey] += ' ' + line;
+    }
+  }
+  if (state.autodetect) {
+    if (rec['No HP'] === undefined) {
+      const m = record.match(PHONE_RE);
+      if (m) rec['No HP'] = normPhone(m[0]);
+    } else {
+      rec['No HP'] = normPhone(rec['No HP']);
+    }
+    if (rec['Email'] === undefined) {
+      const m = record.match(EMAIL_RE);
+      if (m) rec['Email'] = m[0];
+    }
+    if (rec['No Order'] === undefined) {
+      const m = record.match(ORDER_RE);
+      if (m) rec['No Order'] = m[0];
+    }
+    if (rec['No Shipment'] === undefined) {
+      const m = record.match(SHIP_RE);
+      if (m) rec['No Shipment'] = m[0];
+    }
+  }
+  // cadangan: kalau Grand Total belum kebaca (label ketutup/noise/huruf O jadi 0), cari langsung di teks
+  if (!rec['Grand Total'] || !/\d/.test(rec['Grand Total'])) {
+    const m = record.match(/grand\s*t[o0]tal[^\d\n]{0,24}(?:rp\.?\s*)?([\d][\d.,]*)/i);
+    if (m) rec['Grand Total'] = m[1].replace(/[.,]+$/, '');
+  }
+  // rapikan nomor order/shipment (termasuk typo OCR: 0- -> O-, 5- -> S-)
+  const code = s => { const m = String(s).match(/\d{6}-[A-Z0-9]{4,12}/i); return m ? m[0].toUpperCase() : null; };
+  if (rec['No Order']) { const c = code(rec['No Order']); rec['No Order'] = c ? 'O-' + c : rec['No Order']; }
+  if (rec['No Shipment']) { const c = code(rec['No Shipment']); rec['No Shipment'] = c ? 'S-' + c : rec['No Shipment']; }
+  return rec;
+}
+
+function parseDSV(text, delim) {
+  const rows = [];
+  let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; }
+        else q = false;
+      } else cell += c;
+    } else if (c === '"') {
+      q = true;
+    } else if (c === delim) {
+      row.push(cell); cell = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+    } else cell += c;
+  }
+  row.push(cell);
+  if (row.length > 1 || row[0] !== '') rows.push(row);
+  return rows;
+}
+
+function parseTable(text) {
+  const rows = parseDSV(text, state.delim);
+  if (!rows.length) return [];
+  let cols;
+  let body = rows;
+  if (state.header) {
+    cols = rows[0].map((h, i) => (h.trim() || 'Kolom ' + (i + 1)));
+    body = rows.slice(1);
+  } else {
+    const n = Math.max(...rows.map(r => r.length));
+    cols = Array.from({ length: n }, (_, i) => 'Kolom ' + (i + 1));
+  }
+  return body.map(r => {
+    const o = {};
+    cols.forEach((c, i) => { o[c] = (r[i] || '').trim(); });
+    return o;
+  });
+}
+
+function parseRegex(record) {
+  const rec = {};
+  const active = state.rules.filter(r => r.pattern && r.pattern.trim());
+  for (const r of active) {
+    let re;
+    try { re = new RegExp(r.pattern, (r.flags || '').replace(/[gy]/g, '')); }
+    catch (e) { rec[r.name || '?'] = '⚠ regex tidak valid'; continue; }
+    const m = re.exec(record);
+    if (!m) continue;
+    if (m.groups && Object.keys(m.groups).length) {
+      for (const [k, v] of Object.entries(m.groups)) if (v !== undefined) rec[k] = v.trim();
+    } else {
+      const name = (r.name || 'Hasil').trim() || 'Hasil';
+      rec[name] = (m[1] !== undefined ? m[1] : m[0]).trim();
+    }
+  }
+  return rec;
+}
+
+function records(text) {
+  const t = text.replace(/\r\n/g, '\n').trim();
+  if (!t) return [];
+  if (state.mode === 'table') return parseTable(t);
+  let recs;
+  if (state.sep === 'all') recs = [t];
+  else if (state.sep === 'marker') {
+    const mk = (state.marker || '').trim();
+    recs = mk ? t.split(mk) : [t];
+  }
+  else if (state.sep === 'blank') recs = t.split(/\n\s*\n+/);
+  else recs = t.split(/\n+/);
+  recs = recs.map(r => r.trim()).filter(Boolean);
+  let out = recs.map(r => state.mode === 'kv' ? parseKV(r) : parseRegex(r)).filter(o => Object.keys(o).length);
+
+  return out;
+}
+
+/* ---------------- render ---------------- */
+let lastRows = [], lastCols = [];
+
+function formatThousands(v) {
+  const digits = String(v).replace(/[^\d]/g, '');
+  return digits ? Number(digits).toLocaleString('id-ID') : '';
+}
+function applyFmt(v, fmtStr) {
+  let val = (v == null ? '' : String(v)).trim();
+  for (const f of String(fmtStr || '').split('|').map(x => x.trim()).filter(Boolean)) {
+    if (f === 'rp') val = formatThousands(val);
+    else if (f === 'rpfull') { const n = formatThousands(val); val = n ? 'Rp. ' + n + ' ,-' : ''; }
+    else if (f === 'upper') val = val.toUpperCase();
+    else if (f === 'lower') val = val.toLowerCase();
+    else if (f === 'title') val = titleRaw(val);
+    else if (f === 'hp') val = normPhone(val);
+    else if (f === 'first') val = val.split(/\s+/)[0] || '';
+  }
+  return val;
+}
+function fillTemplate(tpl, rec) {
+  return tpl.replace(/\{([^}]+)\}/g, (_, raw) => {
+    const parts = raw.split('|');
+    const key = parts[0].trim();
+    const fmt = parts.slice(1).join('|');
+    let val;
+    if (rec[key] !== undefined) val = rec[key];
+    else {
+      const c = canon(key);
+      if (rec[c] !== undefined) val = rec[c];
+      else {
+        const low = Object.keys(rec).find(x => x.toLowerCase() === key.toLowerCase());
+        if (low !== undefined) val = rec[low];
+      }
+    }
+    return val === undefined ? '' : applyFmt(val, fmt);
+  });
+}
+
+function render() {
+  const text = $('#raw').value;
+  const rows = records(text);
+  lastRows = rows;
+
+  const cols = [];
+  for (const r of rows) for (const k of Object.keys(r)) if (!cols.includes(k)) cols.push(k);
+  lastCols = cols;
+
+  const wrap = $('#tablewrap');
+  wrap.innerHTML = '';
+  if (!rows.length) {
+    const d = document.createElement('div');
+    d.className = 'empty';
+    d.textContent = text.trim() ? 'Belum ada yang cocok — cek mode/aturan' : 'Hasil muncul di sini';
+    wrap.appendChild(d);
+  } else {
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const trh = document.createElement('tr');
+    for (const c of cols) {
+      const th = document.createElement('th');
+      th.textContent = c;
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    rows.forEach((r, ri) => {
+      const tr = document.createElement('tr');
+      for (const c of cols) {
+        const td = document.createElement('td');
+        const v = r[c] === undefined ? '' : r[c];
+        td.textContent = v;
+        td.contentEditable = 'true';
+        td.spellcheck = false;
+        td.dataset.r = ri;
+        td.dataset.c = c;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+  }
+
+  renderChips(cols);
+
+  const tpl = $('#tpl').value;
+  $('#tplOut').value = tpl.trim() ? rows.map(r => fillTemplate(tpl, r)).join(state.joinSep) : '';
+  autosize($('#tpl'), 380);
+  autosize($('#tplOut'), 520);
+  $('#stat').textContent = rows.length + ' data · ' + cols.length + ' kolom';
+
+  persist();
+}
+
+function autosize(ta, maxPx) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight + 4, maxPx) + 'px';
+}
+
+function renderChips(cols) {
+  const box = $('#colChips');
+  box.innerHTML = '';
+  if (!cols.length) return;
+  const lab = document.createElement('span');
+  lab.className = 'hint';
+  lab.textContent = 'Klik kolom untuk masuk ke format:';
+  box.appendChild(lab);
+  for (const c of cols) {
+    const b = document.createElement('button');
+    b.className = 'sm';
+    b.textContent = '{' + c + '}';
+    b.addEventListener('click', () => {
+      const ta = $('#tpl');
+      const token = '{' + c + '}';
+      const s = ta.selectionStart ?? ta.value.length;
+      const e = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, s) + token + ta.value.slice(e);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = s + token.length;
+      state.template = ta.value;
+      state.preset = 'custom';
+      $('#selPreset').value = 'custom';
+      render();
+    });
+    box.appendChild(b);
+  }
+}
+
+function persist() {
+  try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+}
+
+/* ---------------- controls sync ---------------- */
+function applyMode() {
+  for (const b of document.querySelectorAll('#modeSeg button')) b.classList.toggle('on', b.dataset.mode === state.mode);
+  $('#wrapSep').classList.toggle('hidden', state.mode === 'table');
+  $('#wrapMarker').classList.toggle('hidden', state.mode === 'table' || state.sep !== 'marker');
+  $('#wrapDelim').classList.toggle('hidden', state.mode !== 'table');
+  $('#wrapHeader').classList.toggle('hidden', state.mode !== 'table');
+  $('#wrapAuto').classList.toggle('hidden', state.mode !== 'kv');
+  $('#regexBox').classList.toggle('hidden', state.mode !== 'regex');
+}
+
+function renderManual() {
+  const grid = $('#manualGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (const f of MANUAL_FIELDS) {
+    const lab = document.createElement('label');
+    lab.className = 'f';
+    lab.textContent = f;
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = state.manual[f] || '';
+    inp.placeholder = '—';
+    inp.addEventListener('input', () => { state.manual[f] = inp.value; render(); });
+    lab.appendChild(inp);
+    grid.appendChild(lab);
+  }
+}
+
+function renderRules() {
+  const box = $('#rules');
+  box.innerHTML = '';
+  state.rules.forEach((r, idx) => {
+    const div = document.createElement('div');
+    div.className = 'rule';
+    const n = document.createElement('input');
+    n.type = 'text'; n.placeholder = 'Nama kolom'; n.value = r.name || '';
+    n.addEventListener('input', () => { state.rules[idx].name = n.value; render(); });
+    const p = document.createElement('input');
+    p.type = 'text'; p.className = 'mono'; p.placeholder = 'Pola, mis. Nama\\s*:\\s*(.+)'; p.value = r.pattern || '';
+    p.addEventListener('input', () => { state.rules[idx].pattern = p.value; render(); });
+    const f = document.createElement('input');
+    f.type = 'text'; f.className = 'mono'; f.placeholder = 'flags'; f.value = r.flags || '';
+    f.title = 'Flag regex: i = abaikan besar-kecil';
+    f.addEventListener('input', () => { state.rules[idx].flags = f.value; render(); });
+    const rm = document.createElement('button');
+    rm.className = 'sm rm'; rm.textContent = '✕'; rm.title = 'Hapus aturan';
+    rm.addEventListener('click', () => { state.rules.splice(idx, 1); if (!state.rules.length) state.rules.push({ name: '', pattern: '', flags: 'i' }); renderRules(); render(); });
+    div.append(n, p, f, rm);
+    box.appendChild(div);
+  });
+}
+
+function applyControls() {
+  $('#selSep').value = state.sep;
+  $('#markerTxt').value = state.marker || '';
+  $('#selDelim').value = state.delim;
+  $('#selHeader').value = state.header ? '1' : '0';
+  $('#selAuto').value = state.autodetect ? '1' : '0';
+  $('#tpl').value = state.template;
+  $('#selJoin').value = state.joinSep;
+  $('#selPreset').value = state.preset in PRESETS ? state.preset : 'custom';
+  renderManual();
+  renderRules();
+  applyMode();
+}
+
+/* ---------------- events ---------------- */
+let timer = null;
+$('#raw').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 120); });
+
+for (const b of document.querySelectorAll('#modeSeg button')) {
+  b.addEventListener('click', () => { state.mode = b.dataset.mode; applyMode(); render(); });
+}
+$('#selSep').addEventListener('change', e => { state.sep = e.target.value; applyMode(); render(); });
+$('#markerTxt').addEventListener('input', e => { state.marker = e.target.value; render(); });
+$('#selDelim').addEventListener('change', e => { state.delim = e.target.value; render(); });
+$('#selHeader').addEventListener('change', e => { state.header = e.target.value === '1'; render(); });
+$('#selAuto').addEventListener('change', e => { state.autodetect = e.target.value === '1'; render(); });
+$('#tpl').addEventListener('input', e => {
+  state.template = e.target.value;
+  state.preset = 'custom';
+  if ($('#selPreset').value !== 'custom') $('#selPreset').value = 'custom';
+  render();
+});
+$('#selJoin').addEventListener('change', e => { state.joinSep = e.target.value; render(); });
+$('#selPreset').addEventListener('change', e => {
+  const v = e.target.value;
+  state.preset = v;
+  if (PRESETS[v] !== undefined) {
+    state.template = PRESETS[v];
+    $('#tpl').value = state.template;
+    if (v === 'alfagift') { state.joinSep = '\n\n'; $('#selJoin').value = state.joinSep; }
+  }
+  render();
+});
+$('#btnAddRule').addEventListener('click', () => { state.rules.push({ name: '', pattern: '', flags: 'i' }); renderRules(); });
+
+// edit sel langsung -> update baris + output format (tabel tidak di-render ulang biar kursor nggak lompat)
+$('#tablewrap').addEventListener('input', e => {
+  const td = e.target.closest('td');
+  if (!td || td.dataset.r === undefined) return;
+  const r = Number(td.dataset.r), c = td.dataset.c;
+  if (lastRows[r]) {
+    lastRows[r][c] = td.textContent.trim();
+    refreshOutput();
+  }
+});
+function refreshOutput() {
+  const tpl = $('#tpl').value;
+  $('#tplOut').value = tpl.trim() ? lastRows.map(r => fillTemplate(tpl, r)).join(state.joinSep) : '';
+  autosize($('#tplOut'), 520);
+}
+
+function csvCell(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function toCSV() {
+  const head = lastCols.map(csvCell).join(',');
+  const body = lastRows.map(r => lastCols.map(c => csvCell(r[c] || '')).join(','));
+  return [head, ...body].join('\r\n');
+}
+function toTSV() {
+  const clean = v => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ');
+  const head = lastCols.map(clean).join('\t');
+  const body = lastRows.map(r => lastCols.map(c => clean(r[c] || '')).join('\t'));
+  return [head, ...body].join('\n');
+}
+
+$('#btnCopyTsv').addEventListener('click', () => { if (!lastRows.length) return toast('Belum ada hasil'); copy(toTSV(), 'TSV di-copy — siap paste ke spreadsheet'); });
+$('#btnCopyCsv').addEventListener('click', () => { if (!lastRows.length) return toast('Belum ada hasil'); copy(toCSV(), 'CSV di-copy'); });
+$('#btnCopyTpl').addEventListener('click', () => { const v = $('#tplOut').value; if (!v) return toast('Format output masih kosong'); copy(v, 'Format output di-copy'); });
+$('#btnDl').addEventListener('click', () => {
+  if (!lastRows.length) return toast('Belum ada hasil');
+  const blob = new Blob(['\ufeff' + toCSV()], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pindah-data.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+$('#btnClear').addEventListener('click', () => { $('#raw').value = ''; render(); $('#raw').focus(); });
+
+/* ---------------- OCR ---------------- */
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = res;
+    s.onerror = () => rej(new Error('Gagal memuat OCR — butuh internet'));
+    document.head.appendChild(s);
+  });
+}
+async function upscaleToCanvas(file) {
+  const img = await createImageBitmap(file);
+  const scale = img.width < 1500 ? 2 : 1;
+  const c = document.createElement('canvas');
+  c.width = img.width * scale; c.height = img.height * scale;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function otsuBinarize(ctx, w, h) {
+  const id = ctx.getImageData(0, 0, w, h), d = id.data;
+  const hist = new Array(256).fill(0);
+  for (let i = 0; i < d.length; i += 4) hist[Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])]++;
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, maxV = 0, thr = 128; const total = w * h;
+  for (let i = 0; i < 256; i++) {
+    wB += hist[i]; if (!wB) continue;
+    const wF = total - wB; if (!wF) break;
+    sumB += i * hist[i];
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > maxV) { maxV = v; thr = i; }
+  }
+  for (let i = 0; i < d.length; i += 4) {
+    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const v = g <= thr ? 0 : 255;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+// Baris banner abu-abu (teks putih di atas abu-abu) sering nggak kebaca OCR utama.
+// Scan band gelap/abu-abu, binarisasi, OCR per band, hasilnya digabung ke teks utama.
+async function scanBands(canvas) {
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  const d = ctx.getImageData(0, 0, W, H).data;
+  const lum = (px, py) => { const i = (py * W + px) * 4; return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; };
+  const rowAvg = new Float32Array(H);
+  for (let y = 0; y < H; y++) { let s = 0, n = 0; for (let px = 0; px < W; px += 4) { s += lum(px, y); n++; } rowAvg[y] = s / n; }
+  const runs = []; let st = -1;
+  for (let y = 0; y < H; y++) {
+    const inB = rowAvg[y] >= 85 && rowAvg[y] <= 215;
+    if (inB && st < 0) st = y;
+    if ((!inB || y === H - 1) && st >= 0) { const en = inB ? y : y - 1; if (en - st + 1 >= 10) runs.push([st, en]); st = -1; }
+  }
+  const merged = [];
+  for (const r of runs) {
+    if (merged.length && r[0] - merged[merged.length - 1][1] <= 3) merged[merged.length - 1][1] = r[1];
+    else merged.push([...r]);
+  }
+  const out = [];
+  let tried = 0;
+  for (const [y0, y1] of merged) {
+    if (tried >= 8) break;
+    const bh = y1 - y0 + 1;
+    if (bh > H * 0.14) continue;
+    tried++;
+    const sy = Math.max(0, y0 - 2), sh = Math.min(H - sy, bh + 5);
+    for (const frac of [0.35, 1]) {
+      const sw = Math.round(W * frac);
+      const c0 = document.createElement('canvas'); c0.width = sw; c0.height = sh;
+      const cx = c0.getContext('2d');
+      cx.drawImage(canvas, 0, sy, sw, sh, 0, 0, sw, sh);
+      otsuBinarize(cx, sw, sh);
+      const z = 2;
+      const c1 = document.createElement('canvas'); c1.width = sw * z; c1.height = sh * z;
+      const zx = c1.getContext('2d'); zx.imageSmoothingEnabled = true; zx.imageSmoothingQuality = 'high';
+      zx.drawImage(c0, 0, 0, c1.width, c1.height);
+      let txt = '';
+      try { const { data } = await Tesseract.recognize(c1, 'eng', { tessedit_pageseg_mode: '7' }); txt = (data.text || '').trim(); } catch (e) {}
+      const letters = ((txt.match(/[A-Za-z]{2,}/g) || []).join('')).length;
+      if (letters >= 8) { out.push(txt); break; }
+    }
+  }
+  return out;
+}
+
+async function runOcr(file) {
+  const btn = $('#btnOcr');
+  btn.disabled = true; btn.textContent = 'Membaca gambar…';
+  try {
+    await loadTesseract();
+    const src = await upscaleToCanvas(file);
+    const { data } = await Tesseract.recognize(src, 'eng', {
+      logger: m => { if (m.status === 'recognizing text') btn.textContent = 'OCR ' + Math.round(m.progress * 100) + '%'; }
+    });
+    let txt = (data.text || '').trim();
+    if (!txt) throw new Error('Tidak ada teks terbaca');
+    btn.textContent = 'Baca baris kecil…';
+    let extra = [];
+    try { extra = await scanBands(src); } catch (e) {}
+    for (const line of extra) {
+      if (!line) continue;
+      const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!norm(txt).includes(norm(line).slice(0, 14))) txt += '\n' + line;
+    }
+    $('#raw').value = txt;
+    render();
+    toast('Gambar dibaca — cek hasilnya');
+  } catch (e) {
+    toast(e.message || 'OCR gagal');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Dari gambar';
+  }
+}
+$('#btnOcr').addEventListener('click', () => $('#fileOcr').click());
+$('#fileOcr').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (f) runOcr(f);
+  e.target.value = '';
+});
+document.addEventListener('paste', e => {
+  const items = e.clipboardData ? [...e.clipboardData.items] : [];
+  const it = items.find(i => i.type && i.type.startsWith('image/'));
+  if (it) { e.preventDefault(); const f = it.getAsFile(); if (f) runOcr(f); }
+});
+const rawEl = $('#raw');
+rawEl.addEventListener('dragover', e => { e.preventDefault(); rawEl.classList.add('drop'); });
+rawEl.addEventListener('dragleave', () => rawEl.classList.remove('drop'));
+rawEl.addEventListener('drop', e => {
+  rawEl.classList.remove('drop');
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) { e.preventDefault(); runOcr(f); }
+});
+
+/* ---------------- examples ---------------- */
+const EXAMPLES = {
+  kv: `Order Information
+Application : Alfagift
+Order Number : O-261128-AGTRLRG
+Customer Name : Boyer Alfagift
+Customer Email : boyer.alfagift@alfagift.id
+Phone : 081122344556
+Order Date : 28-11-2026, 11:45:07
+
+Order Summary
+Sub Total : 61000
+Discount : 5000
+Grand Total : 56000
+
+Shipment - Information (1/1) , S-261128-AGXKYWH
+Product Type : GROCERIES
+Store : T006 - WARUNG JAUD
+DC : KZ01 - DC CIKOKOL
+
+Recipient Information
+Recipient name : Yunan
+Address : Visenda One Blok A-3A, Kecamatan Serang, Kaligandu, Kota Serang, Banten - 42116
+Phone : 085282309421
+Schedule : 2026-11-28, 07:00 - 22:00`,
+  table: `Nama\tNo HP\tAlamat\tKota
+Budi Santoso\t081234567890\tJl. Merdeka No. 12\tCirebon
+Siti Aminah\t085712345678\tJl. Asia Afrika No. 5\tBandung`,
+  regex: `Order #A1029 total Rp 125.000 untuk Budi Santoso (0812-3456-7890)
+Order #B1044 total Rp 89.500 untuk Siti Aminah (0857-1234-5678)`
+};
+$('#btnExample').addEventListener('click', () => {
+  $('#raw').value = EXAMPLES[state.mode] || EXAMPLES.kv;
+  if (state.mode === 'regex') {
+    state.sep = 'line'; $('#selSep').value = 'line';
+    if (state.rules.every(r => !r.pattern)) {
+      state.rules = [
+        { name: 'Order', pattern: 'Order #(\\w+)', flags: 'i' },
+        { name: 'Nama', pattern: 'untuk ([^(]+?)\\s*\\(', flags: 'i' },
+        { name: 'No HP', pattern: '\\((0[0-9\\-\\s]+)\\)', flags: 'i' },
+        { name: 'Total', pattern: 'Rp\\s?([\\d.]+)', flags: 'i' }
+      ];
+      renderRules();
+    }
+    state.template = '{Order} | {Nama} | {No HP} | {Total}';
+    state.preset = 'custom';
+    $('#tpl').value = state.template;
+    $('#selPreset').value = 'custom';
+    state.joinSep = '\n'; $('#selJoin').value = state.joinSep;
+  }
+  render();
+});
+
+/* ---------------- clipboard ---------------- */
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._id);
+  toast._id = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function copy(text, msg) {
+  const done = () => toast(msg || 'Di-copy');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('Copy gagal — pilih manual'); }
+  ta.remove();
+}
+
+/* ---------------- lock ---------------- */
+const PW_KEY = 'pd_pw_hash_v1';
+const PW_DEFAULT = '898dafa7c3e0dc8b9caa60beedfe9441e9e0edd420510613b6896e3eb3f7e09c';
+function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+function sha256hex(str) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+   0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+   0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+   0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+   0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+   0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+   0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+   0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const bytes = new TextEncoder().encode(str);
+  const l = bytes.length, bitLen = l * 8;
+  const buf = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+  buf.set(bytes); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length - 8, Math.floor(bitLen / 4294967296), false);
+  dv.setUint32(buf.length - 4, bitLen >>> 0, false);
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a,
+      h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let off = 0; off < buf.length; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const x = w[i - 15], y = w[i - 2];
+      const s0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);
+      const s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+    h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+function pwHash() { try { return localStorage.getItem(PW_KEY) || PW_DEFAULT; } catch (e) { return PW_DEFAULT; } }
+function isUnlocked() { try { return sessionStorage.getItem('pd_ok') === pwHash(); } catch (e) { return false; } }
+function lockShow() { $('#lock').classList.remove('hidden'); document.body.classList.add('locked'); }
+function lockHide() { $('#lock').classList.add('hidden'); document.body.classList.remove('locked'); }
+function tryUnlock() {
+  const v = $('#pwd').value;
+  if (sha256hex(v) === pwHash()) {
+    try { sessionStorage.setItem('pd_ok', pwHash()); } catch (e) {}
+    $('#pwd').value = ''; $('#lockerr').textContent = '';
+    lockHide(); toast('Dibuka');
+  } else {
+    $('#lockerr').textContent = 'Password salah';
+    const c = $('#lock .lc');
+    c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    $('#pwd').select();
+  }
+}
+$('#btnUnlock').addEventListener('click', tryUnlock);
+$('#pwd').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
+$('#btnLock').addEventListener('click', () => {
+  try { sessionStorage.removeItem('pd_ok'); } catch (e) {}
+  lockShow(); setTimeout(() => $('#pwd').focus(), 30);
+});
+$('#btnPwSave').addEventListener('click', () => {
+  const oldv = $('#pwOld').value, newv = $('#pwNew').value;
+  if (sha256hex(oldv) !== pwHash()) { toast('Password lama salah'); return; }
+  if (newv.length < 4) { toast('Password baru minimal 4 karakter'); return; }
+  try { localStorage.setItem(PW_KEY, sha256hex(newv)); sessionStorage.setItem('pd_ok', sha256hex(newv)); } catch (e) {}
+  $('#pwOld').value = ''; $('#pwNew').value = '';
+  toast('Password diganti (perangkat ini)');
+});
+$('#btnPwReset').addEventListener('click', () => {
+  try { localStorage.removeItem(PW_KEY); sessionStorage.removeItem('pd_ok'); } catch (e) {}
+  lockShow(); setTimeout(() => $('#pwd').focus(), 30);
+  toast('Password balik ke bawaan');
+});
+
+/* ---------------- init ---------------- */
+applyControls();
+render();
+if (isUnlocked()) lockHide(); else { lockShow(); setTimeout(() => $('#pwd').focus(), 60); }
+})();
+</script>
+</body>
+</html>
