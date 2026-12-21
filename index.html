@@ -173,7 +173,7 @@
             </select>
           </label>
         </div>
-        <div class="f" style="margin-top:8px">Isi template — placeholder <code>{Nama}</code>, filter pakai <code>|</code> mis. <code>{Grand Total|rpfull}</code> → <code>Rp. 56.000 ,-</code>
+        <div class="f" style="margin-top:8px">Isi template — placeholder <code>{Nama}</code>, filter pakai <code>|</code> mis. <code>{Grand Total|rpfull}</code> → <code>Rp56.000</code>
           <textarea id="tpl" rows="2" placeholder="{Nama} | {No HP}"></textarea>
           <div id="colChips" class="row" style="gap:5px;margin-top:6px"></div>
         </div>
@@ -258,7 +258,7 @@
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
-const LS = 'pindahdata.v5';
+const LS = 'pindahdata.v6';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -269,6 +269,9 @@ Nama : {Nama}
 No. Telp : {No HP}
 Email : 
 No. Member : 
+Nomor rekening:
+Bank rekening:
+Pemilik rekening:
 Pilihan Follow Up: 
 Jam Follow Up: 
 
@@ -320,10 +323,11 @@ const ALIASES = {
   'catatan': 'Catatan', 'keterangan': 'Keterangan', 'ket': 'Keterangan',
   'produk': 'Produk', 'barang': 'Produk', 'jumlah': 'Jumlah', 'qty': 'Jumlah', 'harga': 'Harga', 'total': 'Total',
   /* halaman order detail (Alfagift / Alfamart) */
-  'customer name': 'Nama', 'nama customer': 'Nama',
+  'customer name': 'Nama Customer', 'nama customer': 'Nama Customer',
   'customer email': 'Email', 'email customer': 'Email',
   'customer phone': 'No HP', 'recipient phone': 'No HP Penerima', 'store phone': 'No HP Toko',
-  'recipient name': 'Nama Penerima', 'receiver': 'Penerima', 'recipient': 'Nama Penerima',
+  'recipient name': 'Nama', 'receive name': 'Nama', 'receiver name': 'Nama', 'nama penerima': 'Nama',
+  'receiver': 'Nama', 'recipient': 'Nama',
   'order number': 'No Order', 'no order': 'No Order', 'order id': 'No Order', 'order no': 'No Order', 'nomor order': 'No Order',
   'shipment id': 'No Shipment', 'no shipment': 'No Shipment', 'nomor shipment': 'No Shipment', 'shipment': 'No Shipment',
   'store': 'Store', 'toko': 'Store', 'store name': 'Store', 'nama toko': 'Store', 'seller store': 'Store',
@@ -460,6 +464,11 @@ function parseKV(record) {
       rec[lastKey] += ' ' + line;
     }
   }
+  // No Shipment: utamakan dari baris "Shipment - Information ... S-xxxxxx-XXXX"
+  if (!rec['No Shipment'] || !/\d{6}/.test(rec['No Shipment'])) {
+    const m = record.match(/shipment\s*[-–—]?\s*information[^\n]*?(\d{6})\s*[-–—]\s*([A-Z0-9]{4,12})/i);
+    if (m) rec['No Shipment'] = 'S-' + m[1] + '-' + m[2].toUpperCase();
+  }
   if (state.autodetect) {
     if (rec['No HP'] === undefined) {
       const m = record.match(PHONE_RE);
@@ -585,7 +594,7 @@ function applyFmt(v, fmtStr) {
   let val = (v == null ? '' : String(v)).trim();
   for (const f of String(fmtStr || '').split('|').map(x => x.trim()).filter(Boolean)) {
     if (f === 'rp') val = formatThousands(val);
-    else if (f === 'rpfull') { const n = formatThousands(val); val = n ? 'Rp. ' + n + ' ,-' : ''; }
+    else if (f === 'rpfull') { const n = formatThousands(val); val = n ? 'Rp' + n : ''; }
     else if (f === 'upper') val = val.toUpperCase();
     else if (f === 'lower') val = val.toLowerCase();
     else if (f === 'title') val = titleRaw(val);
