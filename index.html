@@ -179,7 +179,7 @@
       <button class="sm" id="btnRekApi" style="align-self:flex-end" disabled title="Butuh Worker proxy dulu">Cek nama pemilik (API)</button>
     </div>
     <div id="rekOut" class="res hidden"></div>
-    <p class="hint" style="margin:9px 0 0">Ini cek <b>format</b> doang (jumlah digit &amp; pola umum bank di Indonesia), bukan cek keaslian rekening atau nama pemilik — buat itu butuh API bank/payment gateway berbayar.</p>
+    <p class="hint" style="margin:9px 0 0">Tombol <b>Cek</b> gratis — cuma validasi format (jumlah digit &amp; pola umum bank). Tombol <b>Cek nama pemilik (API)</b> berbayar <b>50 ACoin (Rp50)</b> per cek sukses lewat ApiValidasi; nomor yang sama dicek ulang gratis 24 jam. Butuh internet &amp; bank dipilih manual.</p>
   </section>
 
   <details class="adv card" id="advBox">
@@ -291,7 +291,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-17';
+const BUILD = '20261222-19';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -1460,6 +1460,7 @@ async function cekRekApi() {
     toast('Pilih bank dulu & pastikan panjang digit sesuai'); cekRekening(); return;
   }
   if (!REK_API_URL) { toast('Worker belum dihubungkan'); return; }
+  if (!confirm('Cek nama pemilik lewat ApiValidasi. Kalau ketemu, saldo terpotong 50 ACoin (Rp50). Nomor yang sama dicek ulang gratis 24 jam (cache). Lanjut?')) return;
   btn.disabled = true; const old = btn.textContent; btn.textContent = 'Mencari…';
   try {
     const r = await fetch(REK_API_URL + '?code=' + encodeURIComponent(bank.code) + '&no=' + encodeURIComponent(norm));
@@ -1471,7 +1472,8 @@ async function cekRekApi() {
       toast('Ketemu: ' + d.name);
     } else {
       if (box) box.remove();
-      toast('Gak ketemu: ' + (d.message || 'coba lagi nanti'));
+      const m = String(d.message || 'coba lagi nanti');
+      toast(/saldo/i.test(m) ? 'Saldo ApiValidasi habis — top up dulu di dashboard' : 'Gak ketemu: ' + m);
     }
   } catch (e) {
     toast('Gagal ngontak Worker cek rekening');

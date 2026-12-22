@@ -32,15 +32,15 @@ export default {
     }
     if (!env.API_KEY) return json({ ok: false, message: 'Secret API_KEY belum diset di Worker' }, 500);
 
-    // cache nama yang sudah pernah ketemu (24 jam) biar kuota nggak habis buat cek ulang
-    const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
-    const cacheKey = new Request('https://rek-cache.internal/rek?code=' + code + '&no=' + no);
-    if (cache) {
-      const hit = await cache.match(cacheKey);
-      if (hit) {
-        const d = await hit.json();
-        return json({ ok: true, name: d.name, cached: true }, 200);
-      }
+    // cache nama yang sudah pernah ketemu di KV (24 jam) — hemat kuota ACoin
+    // catatan: caches.default nggak jalan di *.workers.dev, makanya pakai KV binding REK_CACHE
+    const kv = env.REK_CACHE || null;
+    const kvKey = 'rek:' + code + ':' + no;
+    if (kv) {
+      try {
+        const hit = await kv.get(kvKey);
+        if (hit) return json({ ok: true, name: hit, cached: true, cacheReady: true }, 200);
+      } catch (e) {}
     }
 
     let r;
@@ -55,13 +55,12 @@ export default {
     try { data = await r.json(); } catch (e) {}
     if (r.ok && data && data.success && data.data && data.data.account_name) {
       const name = String(data.data.account_name);
-      if (cache) {
-        const resp = new Response(JSON.stringify({ name }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } });
-        await cache.put(cacheKey, resp);
+      if (kv) {
+        try { await kv.put(kvKey, name, { expirationTtl: 86400 }); } catch (e) {}
       }
-      return json({ ok: true, name, cached: false }, 200);
+      return json({ ok: true, name, cached: false, cacheReady: !!kv }, 200);
     }
     const msg = (data && data.message) || (data && data.error_code) || ('HTTP ' + r.status);
-    return json({ ok: false, message: String(msg) }, 200);
+    return json({ ok: false, message: String(msg), cacheReady: !!kv }, 200);
   }
 };
