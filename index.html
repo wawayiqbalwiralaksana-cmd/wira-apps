@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pindah Data</title>
+<title>Wira Apps</title>
 <style>
   :root{
     --bg:#0e1014; --card:#161a22; --card2:#1c222c; --line:#262d3a;
@@ -119,7 +119,7 @@
 <body>
 <div class="lock hidden" id="lock">
   <div class="lc">
-    <div class="lt">Pindah Data</div>
+    <div class="lt">Wira Apps</div>
     <div class="ls">Masukkan password untuk membuka</div>
     <input type="password" id="pwd" placeholder="Password" autocomplete="current-password">
     <div class="err" id="lockerr"></div>
@@ -129,7 +129,7 @@
 <div class="wrap">
 
   <header>
-    <h1>Pindah Data</h1>
+    <h1>Wira Apps</h1>
     <span class="sub">tempel → copy</span>
     <div class="spacer"></div>
     <button class="sm" id="btnLock" title="Kunci halaman ini">Kunci</button>
@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-04';
+const BUILD = '20261222-05';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -922,7 +922,7 @@ $('#btnDl').addEventListener('click', () => {
   const blob = new Blob(['\ufeff' + toCSV()], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'pindah-data.csv';
+  a.download = 'wira-apps.csv';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
