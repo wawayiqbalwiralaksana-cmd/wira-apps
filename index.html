@@ -258,7 +258,7 @@
     </div>
   </details>
 
-  <p class="hint">Semua diproses di browser kamu, data nggak dikirim ke mana-mana. Pengaturan tersimpan otomatis di perangkat ini.</p>
+  <p class="hint">Semua diproses di browser kamu, data nggak dikirim ke mana-mana. Pengaturan tersimpan otomatis di perangkat ini.<br><span style="opacity:.6">Versi: <span id="verTag"></span></span></p>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -266,7 +266,8 @@
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
-const LS = 'pindahdata.v7';
+const LS = 'pindahdata.v8';
+const BUILD = '20261222-04';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -483,7 +484,7 @@ function parseKV(record) {
   const rAnchor = record.search(/(?:recepient|recipient|receiver)\s*name/i);
   if (rAnchor >= 0) {
     const tail = record.slice(rAnchor);
-    const pm = tail.match(/\bphone\b\s*[:：=]?\s*((?:\+?62|0)[\d\s\-]{8,14})/i);
+    const pm = tail.match(/\bphone\b[ \t]*[:：=]?[ \t]*((?:\+?62|0)[\d \t\-]{8,14})/i);
     if (pm) { const p = normPhone(pm[1]); if (p.length >= 10) rec['No HP'] = p; }
     const sm = tail.match(/\bschedule\b\s*[:：=]?\s*(\d{4}[-\/]\d{2}[-\/]\d{2}[^\n]{0,24})/i);
     if (sm) rec['Schedule'] = sm[1].trim();
@@ -494,7 +495,7 @@ function parseKV(record) {
   }
   if (!rec['Schedule'] || !/\d/.test(rec['Schedule'])) {
     // fallback paling longgar: label "schedule" (termasuk typo OCR) tanpa titik dua / nilai di baris berikutnya
-    const sm3 = record.match(/sched\w*/i);
+    const sm3 = record.match(/[s5][c¢]hed\w*/i);
     if (sm3) {
       const rest = record.slice(sm3.index + sm3[0].length);
       const ls = rest.split('\n');
@@ -1278,8 +1279,20 @@ $('#btnPwReset').addEventListener('click', () => {
 });
 
 /* ---------------- init ---------------- */
+$('#verTag').textContent = BUILD;
 applyControls();
 render();
+// kalau versi di server lebih baru, reload sekali (cache-busting) biar nggak stuck di versi lama
+try {
+  fetch(location.href, { cache: 'no-store' }).then(r => r.text()).then(t => {
+    const m = t.match(/const BUILD = '([^']+)'/);
+    if (m && m[1] !== BUILD && !location.search.includes('fresh=')) {
+      const u = new URL(location.href);
+      u.searchParams.set('fresh', Date.now());
+      location.replace(u.toString());
+    }
+  }).catch(() => {});
+} catch (e) {}
 if (isUnlocked()) lockHide(); else { lockShow(); setTimeout(() => $('#pwd').focus(), 60); }
 })();
 </script>
