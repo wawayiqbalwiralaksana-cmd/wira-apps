@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-05';
+const BUILD = '20261222-06';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -473,7 +473,8 @@ function parseKV(record) {
         const name = canon(k);
         if (/^[-–—.]+$/.test(v) || /^n\/?a$/i.test(v)) { lastKey = name; continue; } // placeholder dianggap kosong
         const fromRecipient = inRecipient && ['No HP', 'Nama', 'Alamat', 'Schedule', 'Receive Date'].includes(name);
-        if (rec[name] === undefined || fromRecipient) rec[name] = v;   // duplikat: simpan yang pertama, kecuali dari Recipient Information
+        const vClean = String(v).replace(/^[\u00A9\u00AE\u2122\u2022\u00B7\u00B0\u00BA\u00AB\u00BB\u2018\u2019\u201C\u201D\s]+/, '').trim();
+        if (rec[name] === undefined || fromRecipient) rec[name] = vClean;   // duplikat: simpan yang pertama, kecuali dari Recipient Information
         lastKey = name;
       }
     } else if (lastKey && MULTILINE_KEYS.includes(lastKey)) {
@@ -499,7 +500,7 @@ function parseKV(record) {
     if (sm3) {
       const rest = record.slice(sm3.index + sm3[0].length);
       const ls = rest.split('\n');
-      const clean = s => (s || '').replace(/^[\s:：=\-–—|]+/, '').replace(/\s+/g, ' ').trim();
+      const clean = s => (s || '').replace(/^[\s:：=\-–—|©®™•·°º]+/, '').replace(/\s+/g, ' ').trim();
       const same = clean(ls[0]), nxt = clean(ls[1]);
       if (/\d/.test(same) && same.length <= 60) rec['Schedule'] = same;
       else if (/\d/.test(nxt) && nxt.length <= 60) rec['Schedule'] = nxt;
