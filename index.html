@@ -492,6 +492,18 @@ function parseKV(record) {
     const sm2 = record.match(/\bschedule\b\s*[:：=]?\s*(\d{4}[-\/]\d{2}[-\/]\d{2}[^\n]{0,24})/i);
     if (sm2) rec['Schedule'] = sm2[1].trim();
   }
+  if (!rec['Schedule'] || !/\d/.test(rec['Schedule'])) {
+    // fallback paling longgar: label "schedule" (termasuk typo OCR) tanpa titik dua / nilai di baris berikutnya
+    const sm3 = record.match(/sched\w*/i);
+    if (sm3) {
+      const rest = record.slice(sm3.index + sm3[0].length);
+      const ls = rest.split('\n');
+      const clean = s => (s || '').replace(/^[\s:：=\-–—|]+/, '').replace(/\s+/g, ' ').trim();
+      const same = clean(ls[0]), nxt = clean(ls[1]);
+      if (/\d/.test(same) && same.length <= 60) rec['Schedule'] = same;
+      else if (/\d/.test(nxt) && nxt.length <= 60) rec['Schedule'] = nxt;
+    }
+  }
   // tabel tracking (Shipment - Information): header "Receive Date ... Store PIC" -> ambil nilai dari baris datanya
   if (!rec['Receive Date'] || !rec['Store PIC']) {
     const tlines = record.split(/\r?\n/);
