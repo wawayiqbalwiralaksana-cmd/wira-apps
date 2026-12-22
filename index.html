@@ -113,6 +113,11 @@
   .lock .lc button{width:100%;margin-top:10px;padding:10px;font-size:14px}
   .lock .err{color:#ff8080;font-size:12px;min-height:17px;margin-top:6px}
   .shake{animation:shake .22s}
+  .res{margin-top:9px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.55;border:1px solid var(--line);background:#0b0e13}
+  .res.ok{border-color:#1f6f4a;background:#0d1f17}
+  .res.bad{border-color:#7a2f2f;background:#241012}
+  .res .rekno{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.6px;margin-bottom:4px;color:#fff}
+  .res .subnote{display:block;color:var(--mut);font-size:12px;margin-top:4px}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 </style>
 </head>
@@ -157,6 +162,21 @@
     <textarea id="tplOut" rows="10" placeholder="Hasil muncul di sini"></textarea>
     <button class="primary big" id="btnCopyTpl">Copy hasil</button>
     <p class="hint" style="margin:9px 0 0">Kotak di atas bisa diedit langsung sebelum di-copy. Kolom yang kosong atau salah? Buka pengaturan di bawah.</p>
+  </section>
+
+  <section class="card" id="rekCard">
+    <div class="st"><span class="n">3</span> Cek nomor rekening</div>
+    <div class="row">
+      <label class="f" style="flex:1;min-width:190px">Nomor rekening
+        <input type="text" id="rekNo" inputmode="numeric" placeholder="mis. 1234567890" autocomplete="off">
+      </label>
+      <label class="f">Bank
+        <select id="rekBank"><option value="">Deteksi otomatis</option></select>
+      </label>
+      <button class="sm" id="btnRekCek" style="align-self:flex-end">Cek</button>
+    </div>
+    <div id="rekOut" class="res hidden"></div>
+    <p class="hint" style="margin:9px 0 0">Ini cek <b>format</b> doang (jumlah digit &amp; pola umum bank di Indonesia), bukan cek keaslian rekening atau nama pemilik — buat itu butuh API bank/payment gateway berbayar.</p>
   </section>
 
   <details class="adv card" id="advBox">
@@ -268,7 +288,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-13';
+const BUILD = '20261222-14';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -1265,6 +1285,8 @@ async function initCryptoFor(pw) {
 function wipeSensitive() {
   $('#raw').value = '';
   state.manual = {};
+  if ($('#rekNo')) $('#rekNo').value = '';
+  if ($('#rekOut')) { $('#rekOut').className = 'res hidden'; $('#rekOut').innerHTML = ''; }
   clearPreview();
   render();
 }
@@ -1349,6 +1371,87 @@ $('#btnPwReset').addEventListener('click', () => {
   lockShow(); setTimeout(() => $('#pwd').focus(), 30);
   toast('Password balik ke bawaan — data lama dihapus');
 });
+
+/* ---------------- cek nomor rekening ---------------- */
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BANK_RULES = [
+  { name: 'BCA', code: '014', digits: [10] },
+  { name: 'BCA Syariah', code: '536', digits: [10] },
+  { name: 'BRI', code: '002', digits: [15] },
+  { name: 'BNI', code: '009', digits: [10] },
+  { name: 'Mandiri', code: '008', digits: [13] },
+  { name: 'BSI (Bank Syariah Indonesia)', code: '451', digits: [10] },
+  { name: 'BTN', code: '200', digits: [16] },
+  { name: 'BTN Syariah', code: '200', digits: [10] },
+  { name: 'Danamon', code: '011', digits: [10] },
+  { name: 'OCBC NISP', code: '028', digits: [12] },
+  { name: 'Bukopin (KB Bank)', code: '441', digits: [10] },
+  { name: 'CIMB Niaga', code: '022', digits: [13] },
+  { name: 'Muamalat', code: '147', digits: [10] },
+  { name: 'Sinarmas Syariah', code: '153', digits: [10] }
+];
+(function initRekBank() {
+  const sel = $('#rekBank');
+  if (!sel) return;
+  for (const b of [...BANK_RULES].sort((a, c) => a.name.localeCompare(c.name))) {
+    const o = document.createElement('option');
+    o.value = b.name;
+    o.textContent = b.name + ' · ' + b.digits.join('/') + ' digit';
+    sel.appendChild(o);
+  }
+})();
+function cekRekening() {
+  const out = $('#rekOut');
+  if (!out) return;
+  const v = ($('#rekNo').value || '').trim();
+  if (!v) { out.className = 'res hidden'; out.innerHTML = ''; return; }
+  const selName = $('#rekBank').value;
+  const cleaned = v.replace(/[\s.\-]/g, '');
+  const norm = cleaned.replace(/[oO]/g, '0');
+  const badChars = norm.match(/[^0-9]/g);
+  out.className = 'res bad';
+  if (badChars) {
+    out.innerHTML = '<b>Bukan nomor rekening</b> — ada karakter selain angka: <code>' + escHtml([...new Set(badChars)].join(' ')) + '</code>';
+    return;
+  }
+  const notes = [];
+  if (norm !== cleaned) notes.push('huruf O diubah jadi angka 0');
+  if (norm.length < 10 || norm.length > 16) {
+    out.innerHTML = '<b>Tidak valid</b> — panjang ' + norm.length + ' digit. Nomor rekening bank di Indonesia umumnya 10–16 digit.';
+    return;
+  }
+  const allSame = /^(\d)\1+$/.test(norm);
+  const seq = '0123456789012345678901234567890'.includes(norm) || '0987654321098765432109876543210'.includes(norm);
+  const pretty = '<div class="rekno">' + norm.replace(/(\d{4})(?=\d)/g, '$1 ') + ' · ' + norm.length + ' digit</div>';
+  if (allSame || seq) {
+    out.innerHTML = pretty + '<b>Tidak valid</b> — angkanya berulang/berurutan, kemungkinan cuma contoh atau salah ketik.';
+    return;
+  }
+  const cands = BANK_RULES.filter(b => b.digits.includes(norm.length));
+  if (selName) {
+    const bank = BANK_RULES.find(b => b.name === selName);
+    if (bank && bank.digits.includes(norm.length)) {
+      out.className = 'res ok';
+      out.innerHTML = '<b>Format sesuai pola ' + escHtml(bank.name) + '</b> (kode bank ' + bank.code + ', ' + norm.length + ' digit)' + pretty;
+      notes.push('format doang — belum tentu rekening aktif atau nama pemiliknya benar');
+    } else {
+      out.innerHTML = '<b>Panjang tidak sesuai ' + escHtml(bank.name) + '</b> — umumnya ' + bank.digits.join('/') + ' digit, ini ' + norm.length + ' digit' + pretty;
+      return;
+    }
+  } else {
+    out.className = 'res ok';
+    out.innerHTML = '<b>Format wajar</b> — cocok pola bank: ' + escHtml(cands.map(b => b.name).join(', ')) + pretty;
+    notes.push('bank nggak bisa dipastikan cuma dari panjang digit — pilih bank di dropdown buat cek lebih spesifik');
+  }
+  if (notes.length) out.innerHTML += '<span class="subnote">' + escHtml(notes.join(' · ')) + '</span>';
+}
+(function initRekEvents() {
+  const btn = $('#btnRekCek'), inp = $('#rekNo'), sel = $('#rekBank');
+  if (btn) btn.addEventListener('click', cekRekening);
+  if (inp) inp.addEventListener('input', () => { if (inp.value.replace(/[\s.\-]/g, '').length >= 8) cekRekening(); else { const o = $('#rekOut'); o.className = 'res hidden'; o.innerHTML = ''; } });
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cekRekening(); } });
+  if (sel) sel.addEventListener('change', cekRekening);
+})();
 
 /* ---------------- init ---------------- */
 $('#verTag').textContent = BUILD;
