@@ -547,6 +547,10 @@ function parseKV(record) {
   const code = s => { const m = String(s).match(/\d{6}-[A-Z0-9]{4,12}/i); return m ? m[0].toUpperCase() : null; };
   if (rec['No Order']) { const c = code(rec['No Order']); rec['No Order'] = c ? 'O-' + c : rec['No Order']; }
   if (rec['No Shipment']) { const c = code(rec['No Shipment']); rec['No Shipment'] = c ? 'S-' + c : rec['No Shipment']; }
+  if (ocrHints) {
+    if (ocrHints.receiveDate) rec['Receive Date'] = ocrHints.receiveDate;
+    if (ocrHints.storePic) rec['Store PIC'] = ocrHints.storePic;
+  }
   return rec;
 }
 
@@ -836,7 +840,7 @@ function applyControls() {
 
 /* ---------------- events ---------------- */
 let timer = null;
-$('#raw').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 120); });
+$('#raw').addEventListener('input', () => { ocrHints = null; clearTimeout(timer); timer = setTimeout(render, 120); });
 
 for (const b of document.querySelectorAll('#modeSeg button')) {
   b.addEventListener('click', () => { state.mode = b.dataset.mode; applyMode(); render(); });
@@ -1002,6 +1006,37 @@ async function scanBands(canvas) {
   return out;
 }
 
+let ocrHints = null;
+// Baca kolom tabel tracking pakai posisi kata (bbox) — Store PIC ikut nama personnya
+function extractTableHints(data) {
+  const hints = {};
+  const lines = (data && data.lines) || [];
+  if (!lines.length) return hints;
+  const txt = l => (l.text || '').replace(/\s+/g, ' ');
+  const hdr = lines.find(l => /receive\s*date/i.test(txt(l)) && /store\s*pic/i.test(txt(l)));
+  if (!hdr || !hdr.words) return hints;
+  const hw = hdr.words.map(w => ({ t: w.text, c: (w.bbox.x0 + w.bbox.x1) / 2 }));
+  const iR = hw.findIndex(w => /^receive$/i.test(w.t));
+  const iS = hw.findIndex(w => /^store$/i.test(w.t));
+  const iRecv = hw.findIndex(w => /^receiver$/i.test(w.t));
+  if (iR < 0 || iS < 0 || iRecv < 0) return hints;
+  const cR = hw[iR].c, cS = hw[iS].c, cRecv = hw[iRecv].c;
+  const prevR = hw[iR - 1] ? hw[iR - 1].c : cR;
+  const prevS = hw[iS - 1] ? hw[iS - 1].c : cR;
+  const prevRecv = hw[iRecv - 1] ? hw[iRecv - 1].c : cS;
+  const b0 = (prevR + cR) / 2, b1 = (prevS + cS) / 2, b2 = (prevRecv + cRecv) / 2;
+  const rows = lines.filter(l => l.bbox && l.bbox.y0 > hdr.bbox.y1 + 1);
+  for (const l of rows) {
+    const ws = (l.words || []).map(w => ({ t: w.text, c: (w.bbox.x0 + w.bbox.x1) / 2 }));
+    if (!ws.some(w => /\d{2}[\/-]\d{2}[\/-]\d{4}/.test(w.t))) continue;
+    const pick = (a, b) => ws.filter(w => w.c > a && w.c < b).map(w => w.t).join(' ').replace(/\s+/g, ' ').trim();
+    const rd = pick(b0, b1), sp = pick(b1, b2);
+    if (rd) hints.receiveDate = rd.replace(/(\d{2})(\d{2})(\d{2})$/, '$1:$2:$3');
+    if (sp) hints.storePic = sp;
+    break;
+  }
+  return hints;
+}
 let previewUrl = null;
 function showPreview(file) {
   const wrap = $('#imgPreviewWrap'), img = $('#imgPreview');
@@ -1031,6 +1066,7 @@ async function runOcr(file) {
     });
     let txt = (data.text || '').trim();
     if (!txt) throw new Error('Tidak ada teks terbaca');
+    try { ocrHints = extractTableHints(data); } catch (e) { ocrHints = null; }
     btn.textContent = 'Baca baris kecil…';
     let extra = [];
     try { extra = await scanBands(src); } catch (e) {}
@@ -1056,6 +1092,7 @@ $('#fileOcr').addEventListener('change', e => {
 });
 document.addEventListener('paste', e => {
   const items = e.clipboardData ? [...e.clipboardData.items] : [];
+  if (!items.some(i => i.type && i.type.startsWith('image/'))) ocrHints = null;
   const it = items.find(i => i.type && i.type.startsWith('image/'));
   if (it) { e.preventDefault(); const f = it.getAsFile(); if (f) runOcr(f); }
 });
