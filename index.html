@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-09';
+const BUILD = '20261222-10';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -945,7 +945,9 @@ function loadPaddle() {
       const mod = await import('https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm');
       paddleOCR = await mod.PaddleOCR.create({
         textDetectionModelName: 'PP-OCRv6_tiny_det',
-        textRecognitionModelName: 'PP-OCRv6_tiny_rec'
+        textDetectionModelAsset: { url: new URL('assets/models/PP-OCRv6_tiny_det_onnx_infer.tar', location.href).href },
+        textRecognitionModelName: 'PP-OCRv6_tiny_rec',
+        textRecognitionModelAsset: { url: new URL('assets/models/PP-OCRv6_tiny_rec_onnx_infer.tar', location.href).href }
       });
       return paddleOCR;
     })();
