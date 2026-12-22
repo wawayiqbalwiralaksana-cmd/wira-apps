@@ -266,7 +266,7 @@
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
-const LS = 'pindahdata.v6';
+const LS = 'pindahdata.v7';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -288,6 +288,8 @@ No. Shipment : {No Shipment}
 Store : {Store}
 Grand Total : {Grand Total|rpfull}
 Schedule : {Schedule}
+Receive date : {Receive Date}
+Store PIC : {Store PIC}
 Waktu komplain : `
 };
 
@@ -350,11 +352,11 @@ const ALIASES = {
   'transaction no': 'No Transaksi', 'awb': 'AWB', 'courier': 'Kurir',
   'seller name': 'Nama Seller', 'seller email': 'Email Seller', 'seller address': 'Alamat Seller',
   'sub total': 'Sub Total', 'subtotal': 'Sub Total', 'discount': 'Diskon', 'diskon': 'Diskon',
-  'ongkir': 'Ongkir', 'delivery cost': 'Ongkir', 'delivery date': 'Tanggal Terima', 'receive date': 'Tanggal Terima',
+  'ongkir': 'Ongkir', 'delivery cost': 'Ongkir', 'delivery date': 'Receive Date', 'receive date': 'Receive Date', 'tanggal terima': 'Receive Date',
   'product type': 'Tipe Produk', 'dc': 'DC', 'customer type': 'Tipe Pelanggan',
   'application': 'Aplikasi', 'product name': 'Nama Produk', 'price': 'Harga', 'sku': 'SKU',
   'sku seller': 'SKU Seller', 'net': 'Net', 'date sent': 'Tanggal Kirim', 'process date': 'Tanggal Proses',
-  'store pic': 'PIC Toko', 'supplier code': 'Kode Supplier', 'va number': 'VA Number', 'expired time': 'Kedaluwarsa',
+  'store pic': 'Store PIC', 'pic toko': 'Store PIC', 'pic store': 'Store PIC', 'supplier code': 'Kode Supplier', 'va number': 'VA Number', 'expired time': 'Kedaluwarsa',
   'voucher': 'Voucher', 'points': 'Poin', 'poin': 'Poin', 'service fee': 'Biaya Layanan', 'promo credit card': 'Promo Kartu Kredit',
   'delivery cost disc': 'Diskon Ongkir'
 };
@@ -458,14 +460,19 @@ function parseKV(record) {
   }
   const rec = {};
   let lastKey = null;
+  let inRecipient = false;
   for (const line of lines) {
     if (!line) continue;
+    if (/\binformation\b/i.test(line) && !/[:：=]\s*\S/.test(line)) {
+      inRecipient = /^\s*(recipient|receiver|penerima)\b/i.test(line);
+    }
     const pairs = pairsInLine(line);
     if (pairs.length) {
       for (const [k, v] of pairs) {
         const name = canon(k);
         if (/^[-–—.]+$/.test(v) || /^n\/?a$/i.test(v)) { lastKey = name; continue; } // placeholder dianggap kosong
-        if (rec[name] === undefined) rec[name] = v;   // duplikat: simpan yang pertama
+        const fromRecipient = inRecipient && ['No HP', 'Nama', 'Alamat', 'Schedule', 'Receive Date'].includes(name);
+        if (rec[name] === undefined || fromRecipient) rec[name] = v;   // duplikat: simpan yang pertama, kecuali dari Recipient Information
         lastKey = name;
       }
     } else if (lastKey && MULTILINE_KEYS.includes(lastKey)) {
