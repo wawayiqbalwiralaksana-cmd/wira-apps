@@ -479,6 +479,40 @@ function parseKV(record) {
       rec[lastKey] += ' ' + line;
     }
   }
+  // fallback tahan OCR 2 kolom: ambil Phone & Schedule dari blok setelah "Recipient name"
+  const rAnchor = record.search(/(?:recepient|recipient|receiver)\s*name/i);
+  if (rAnchor >= 0) {
+    const tail = record.slice(rAnchor);
+    const pm = tail.match(/\bphone\b\s*[:：=]?\s*((?:\+?62|0)[\d\s\-]{8,14})/i);
+    if (pm) { const p = normPhone(pm[1]); if (p.length >= 10) rec['No HP'] = p; }
+    const sm = tail.match(/\bschedule\b\s*[:：=]?\s*(\d{4}[-\/]\d{2}[-\/]\d{2}[^\n]{0,24})/i);
+    if (sm) rec['Schedule'] = sm[1].trim();
+  }
+  if (!rec['Schedule'] || !/\d/.test(rec['Schedule'])) {
+    const sm2 = record.match(/\bschedule\b\s*[:：=]?\s*(\d{4}[-\/]\d{2}[-\/]\d{2}[^\n]{0,24})/i);
+    if (sm2) rec['Schedule'] = sm2[1].trim();
+  }
+  // tabel tracking (Shipment - Information): header "Receive Date ... Store PIC" -> ambil nilai dari baris datanya
+  if (!rec['Receive Date'] || !rec['Store PIC']) {
+    const tlines = record.split(/\r?\n/);
+    const hi = tlines.findIndex(l => /receive\s*date/i.test(l) && /store\s*pic/i.test(l));
+    if (hi >= 0) {
+      for (let j = hi + 1; j < Math.min(hi + 4, tlines.length); j++) {
+        const row = tlines[j].trim();
+        if (!row || /receive\s*date/i.test(row)) continue;
+        const dts = [...row.matchAll(/\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}(?:\s*,?\s*(?:\d{1,2}[:.]\d{2}(?:[:.]?\d{2})?|\d{6}))?/g)];
+        if (dts.length >= 4) {
+          let rd = dts[3][0].replace(/\s+/g, ' ').trim();
+          rd = rd.replace(/(\d{2})(\d{2})(\d{2})$/, '$1:$2:$3');
+          if (!rec['Receive Date']) rec['Receive Date'] = rd;
+          const rest = row.slice(dts[3].index + dts[3][0].length).trim();
+          const tok = rest.split(/\s+/)[0] || '';
+          if (tok && tok !== '-' && /\d/.test(tok) && !rec['Store PIC']) rec['Store PIC'] = tok;
+          break;
+        }
+      }
+    }
+  }
   // No Shipment: utamakan dari baris "Shipment - Information ... S-xxxxxx-XXXX"
   if (!rec['No Shipment'] || !/\d{6}/.test(rec['No Shipment'])) {
     const m = record.match(/shipment\s*[-–—]?\s*information[^\n]*?(\d{6})\s*[-–—]\s*([A-Z0-9]{4,12})/i);
