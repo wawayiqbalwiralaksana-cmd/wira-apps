@@ -118,6 +118,8 @@
   .res.bad{border-color:#7a2f2f;background:#241012}
   .res .rekno{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.6px;margin-bottom:4px;color:#fff}
   .res .subnote{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+  .res .rekapi{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:13.5px}
+  .res .rekapi b{color:var(--acc2)}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 </style>
 </head>
@@ -174,6 +176,7 @@
         <select id="rekBank"><option value="">Deteksi otomatis</option></select>
       </label>
       <button class="sm" id="btnRekCek" style="align-self:flex-end">Cek</button>
+      <button class="sm" id="btnRekApi" style="align-self:flex-end" disabled title="Butuh Worker proxy dulu">Cek nama pemilik (API)</button>
     </div>
     <div id="rekOut" class="res hidden"></div>
     <p class="hint" style="margin:9px 0 0">Ini cek <b>format</b> doang (jumlah digit &amp; pola umum bank di Indonesia), bukan cek keaslian rekening atau nama pemilik — buat itu butuh API bank/payment gateway berbayar.</p>
@@ -288,7 +291,9 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-14';
+const BUILD = '20261222-15';
+// URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
+const REK_API_URL = '';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -1445,8 +1450,38 @@ function cekRekening() {
   }
   if (notes.length) out.innerHTML += '<span class="subnote">' + escHtml(notes.join(' · ')) + '</span>';
 }
+async function cekRekApi() {
+  const out = $('#rekOut');
+  const btn = $('#btnRekApi');
+  const selName = $('#rekBank').value;
+  const bank = BANK_RULES.find(b => b.name === selName);
+  const norm = ($('#rekNo').value || '').trim().replace(/[\s.\-]/g, '').replace(/[oO]/g, '0');
+  if (!bank || !/^\d+$/.test(norm) || !bank.digits.includes(norm.length)) {
+    toast('Pilih bank dulu & pastikan panjang digit sesuai'); cekRekening(); return;
+  }
+  if (!REK_API_URL) { toast('Worker belum dihubungkan'); return; }
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'Mencari…';
+  try {
+    const r = await fetch(REK_API_URL + '?code=' + encodeURIComponent(bank.code) + '&no=' + encodeURIComponent(norm));
+    const d = await r.json().catch(() => ({}));
+    let box = document.getElementById('rekApiName');
+    if (d.ok && d.name) {
+      if (!box) { box = document.createElement('div'); box.id = 'rekApiName'; box.className = 'rekapi'; out.appendChild(box); }
+      box.innerHTML = 'Pemilik rekening: <b>' + escHtml(d.name) + '</b><span class="subnote">dicek ke ApiValidasi — nomor rekening dikirim ke layanan itu' + (d.cached ? ' (hasil cache)' : '') + '</span>';
+      toast('Ketemu: ' + d.name);
+    } else {
+      if (box) box.remove();
+      toast('Gak ketemu: ' + (d.message || 'coba lagi nanti'));
+    }
+  } catch (e) {
+    toast('Gagal ngontak Worker cek rekening');
+  }
+  btn.disabled = false; btn.textContent = old;
+}
 (function initRekEvents() {
   const btn = $('#btnRekCek'), inp = $('#rekNo'), sel = $('#rekBank');
+  const apiBtn = $('#btnRekApi');
+  if (apiBtn && REK_API_URL) { apiBtn.disabled = false; apiBtn.title = 'Cek nama pemilik lewat ApiValidasi'; apiBtn.addEventListener('click', cekRekApi); }
   if (btn) btn.addEventListener('click', cekRekening);
   if (inp) inp.addEventListener('input', () => { if (inp.value.replace(/[\s.\-]/g, '').length >= 8) cekRekening(); else { const o = $('#rekOut'); o.className = 'res hidden'; o.innerHTML = ''; } });
   if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cekRekening(); } });
