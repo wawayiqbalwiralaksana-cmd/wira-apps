@@ -241,8 +241,9 @@
           <label class="f">Password baru <input type="password" id="pwNew" style="width:140px"></label>
           <button class="sm" id="btnPwSave" style="align-self:flex-end">Simpan</button>
           <button class="sm" id="btnPwReset" style="align-self:flex-end">Balik ke bawaan</button>
+          <button class="sm" id="btnWipe" style="align-self:flex-end" title="Hapus semua data pelanggan yang tersimpan di browser ini">Hapus data</button>
         </div>
-        <div class="hint" style="margin-top:6px">Penggantian password tersimpan di browser perangkat ini aja. Tombol "Kunci" di pojok atas buat ngunci lagi.</div>
+        <div class="hint" style="margin-top:6px">Data pelanggan disimpan <b>terenkripsi (AES-256-GCM, kunci dari password)</b> di browser perangkat ini aja. Halaman otomatis terkunci setelah 5 menit idle, dan saat dikunci teks/gambar di layar ikut dihapus. Tombol "Kunci" di pojok atas buat ngunci sekarang.</div>
       </div>
 
       <div class="sect">
@@ -267,7 +268,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-11';
+const BUILD = '20261222-13';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -305,10 +306,7 @@ const state = {
   joinSep: '\n\n',
   manual: {}
 };
-try {
-  const saved = JSON.parse(localStorage.getItem(LS) || 'null');
-  if (saved && typeof saved === 'object') Object.assign(state, saved);
-} catch (e) {}
+/* state dimuat dari storage terenkripsi setelah unlock (lihat initCryptoFor) */
 if (!state.rules || !state.rules.length) state.rules = [{ name: 'Nama', pattern: '', flags: 'i' }];
 if (!state.manual || typeof state.manual !== 'object') state.manual = {};
 
@@ -787,8 +785,40 @@ function renderChips(cols) {
   }
 }
 
+/* ---------------- penyimpanan terenkripsi ---------------- */
+const SEC_KEY = 'wiraapps.secure.v1';
+const PBKDF2_ITERS = 150000;
+let cryptoKey = null, cryptoSalt = null, cryptoIter = PBKDF2_ITERS;
+let persistTimer = null;
+const enc = new TextEncoder(), dec = new TextDecoder();
+function bufToB64(buf) {
+  const u = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function b64ToBuf(s) {
+  const bin = atob(s);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+async function deriveKeyFromPw(pw, salt, iter) {
+  const km = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
 function persist() {
-  try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+  if (!cryptoKey) return;
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(persistNow, 200);
+}
+async function persistNow() {
+  if (!cryptoKey) return;
+  try {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, enc.encode(JSON.stringify(state)));
+    localStorage.setItem(SEC_KEY, JSON.stringify({ v: 1, kdf: 'PBKDF2-SHA256', iter: cryptoIter, salt: bufToB64(cryptoSalt), iv: bufToB64(iv), ct: bufToB64(ct) }));
+  } catch (e) {}
 }
 
 /* ---------------- controls sync ---------------- */
@@ -1198,15 +1228,86 @@ function sha256hex(str) {
   return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
 }
 function pwHash() { try { return localStorage.getItem(PW_KEY) || PW_DEFAULT; } catch (e) { return PW_DEFAULT; } }
-function isUnlocked() { try { return sessionStorage.getItem('pd_ok') === pwHash(); } catch (e) { return false; } }
+function isUnlocked() { return !!cryptoKey; }
 function lockShow() { $('#lock').classList.remove('hidden'); document.body.classList.add('locked'); }
 function lockHide() { $('#lock').classList.add('hidden'); document.body.classList.remove('locked'); }
-function tryUnlock() {
+
+// siapkan kunci enkripsi dari password; balikin data tersimpan (kalau ada)
+async function initCryptoFor(pw) {
+  const canCrypto = !!(window.crypto && crypto.subtle);
+  let blob = null;
+  try { blob = JSON.parse(localStorage.getItem(SEC_KEY) || 'null'); } catch (e) {}
+  if (canCrypto && blob && blob.salt && blob.iv && blob.ct) {
+    try {
+      const iter = Number(blob.iter) || PBKDF2_ITERS;
+      const key = await deriveKeyFromPw(pw, b64ToBuf(blob.salt), iter);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(blob.iv) }, key, b64ToBuf(blob.ct));
+      cryptoKey = key; cryptoSalt = b64ToBuf(blob.salt); cryptoIter = iter;
+      return JSON.parse(dec.decode(pt));
+    } catch (e) { /* blob lama nggak cocok sama password ini → mulai baru */ }
+  }
+  if (canCrypto) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    cryptoSalt = salt; cryptoIter = PBKDF2_ITERS;
+    cryptoKey = await deriveKeyFromPw(pw, salt, cryptoIter);
+  } else {
+    cryptoKey = null;
+  }
+  // migrasi dari versi lama yang masih plaintext di localStorage
+  try {
+    const old = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (old && typeof old === 'object') { localStorage.removeItem(LS); return old; }
+  } catch (e) {}
+  return null;
+}
+
+// hapus data pelanggan yang ada di memori/layar
+function wipeSensitive() {
+  $('#raw').value = '';
+  state.manual = {};
+  clearPreview();
+  render();
+}
+
+async function lockNow(msg) {
+  clearTimeout(idleTimer);
+  wipeSensitive();
+  await persistNow();
+  cryptoKey = null; cryptoSalt = null;
+  lockShow();
+  setTimeout(() => $('#pwd').focus(), 30);
+  if (msg) toast(msg);
+}
+
+let idleTimer = null;
+const IDLE_MS = 5 * 60 * 1000;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  if (!cryptoKey) return;
+  idleTimer = setTimeout(() => { if (cryptoKey) lockNow('Terkunci otomatis (5 menit idle)'); }, IDLE_MS);
+}
+['pointerdown', 'keydown', 'input', 'scroll'].forEach(ev => document.addEventListener(ev, resetIdle, { capture: true, passive: true }));
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); }
+  else if (hiddenAt && Date.now() - hiddenAt > 2 * 60 * 1000 && cryptoKey) { hiddenAt = 0; lockNow('Terkunci — tab ditinggal'); }
+  else { hiddenAt = 0; resetIdle(); }
+});
+
+async function tryUnlock() {
   const v = $('#pwd').value;
   if (sha256hex(v) === pwHash()) {
-    try { sessionStorage.setItem('pd_ok', pwHash()); } catch (e) {}
+    let saved = null;
+    try { saved = await initCryptoFor(v); } catch (e) { saved = null; }
+    if (saved && typeof saved === 'object') {
+      Object.assign(state, saved);
+      if (!state.rules || !state.rules.length) state.rules = [{ name: 'Nama', pattern: '', flags: 'i' }];
+      if (!state.manual || typeof state.manual !== 'object') state.manual = {};
+      applyControls();
+    }
     $('#pwd').value = ''; $('#lockerr').textContent = '';
-    lockHide(); toast('Dibuka');
+    lockHide(); resetIdle(); render();
+    toast('Dibuka');
   } else {
     $('#lockerr').textContent = 'Password salah';
     const c = $('#lock .lc');
@@ -1216,22 +1317,37 @@ function tryUnlock() {
 }
 $('#btnUnlock').addEventListener('click', tryUnlock);
 $('#pwd').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
-$('#btnLock').addEventListener('click', () => {
-  try { sessionStorage.removeItem('pd_ok'); } catch (e) {}
-  lockShow(); setTimeout(() => $('#pwd').focus(), 30);
-});
-$('#btnPwSave').addEventListener('click', () => {
+$('#btnLock').addEventListener('click', () => { lockNow(''); });
+$('#btnPwSave').addEventListener('click', async () => {
   const oldv = $('#pwOld').value, newv = $('#pwNew').value;
   if (sha256hex(oldv) !== pwHash()) { toast('Password lama salah'); return; }
   if (newv.length < 4) { toast('Password baru minimal 4 karakter'); return; }
-  try { localStorage.setItem(PW_KEY, sha256hex(newv)); sessionStorage.setItem('pd_ok', sha256hex(newv)); } catch (e) {}
-  $('#pwOld').value = ''; $('#pwNew').value = '';
-  toast('Password diganti (perangkat ini)');
+  try {
+    localStorage.setItem(PW_KEY, sha256hex(newv));
+    if (window.crypto && crypto.subtle) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      cryptoSalt = salt; cryptoIter = PBKDF2_ITERS;
+      cryptoKey = await deriveKeyFromPw(newv, salt, cryptoIter);
+      await persistNow();
+    }
+    $('#pwOld').value = ''; $('#pwNew').value = '';
+    toast('Password diganti — data dienkripsi ulang');
+  } catch (e) { toast('Gagal ganti password'); }
+});
+$('#btnWipe').addEventListener('click', async () => {
+  wipeSensitive();
+  try { localStorage.removeItem(LS); } catch (e) {}
+  await persistNow();
+  toast('Data pelanggan dihapus dari perangkat ini');
 });
 $('#btnPwReset').addEventListener('click', () => {
-  try { localStorage.removeItem(PW_KEY); sessionStorage.removeItem('pd_ok'); } catch (e) {}
+  try { localStorage.removeItem(PW_KEY); localStorage.removeItem(SEC_KEY); localStorage.removeItem(LS); } catch (e) {}
+  cryptoKey = null; cryptoSalt = null;
+  $('#raw').value = ''; state.manual = {};
+  state.template = PRESETS.alfagift; state.preset = 'alfagift';
+  clearPreview(); applyControls(); render();
   lockShow(); setTimeout(() => $('#pwd').focus(), 30);
-  toast('Password balik ke bawaan');
+  toast('Password balik ke bawaan — data lama dihapus');
 });
 
 /* ---------------- init ---------------- */
@@ -1249,7 +1365,7 @@ try {
     }
   }).catch(() => {});
 } catch (e) {}
-if (isUnlocked()) lockHide(); else { lockShow(); setTimeout(() => $('#pwd').focus(), 60); }
+lockShow(); setTimeout(() => $('#pwd').focus(), 60);
 })();
 </script>
 </body>
