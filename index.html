@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-06';
+const BUILD = '20261222-09';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -487,6 +487,9 @@ function parseKV(record) {
     const tail = record.slice(rAnchor);
     const pm = tail.match(/\bphone\b[ \t]*[:：=]?[ \t]*((?:\+?62|0)[\d \t\-]{8,14})/i);
     if (pm) { const p = normPhone(pm[1]); if (p.length >= 10) rec['No HP'] = p; }
+    // nomor polos 0xxxxxxxxxx di blok recipient (lebih dipercaya daripada yang ada bintang2nya)
+    const qm = tail.match(/(?:^|[^\d*])(0\d{9,13})(?!\d)/);
+    if (qm) rec['No HP'] = qm[1];
     const sm = tail.match(/\bschedule\b\s*[:：=]?\s*(\d{4}[-\/]\d{2}[-\/]\d{2}[^\n]{0,24})/i);
     if (sm) rec['Schedule'] = sm[1].trim();
   }
@@ -559,12 +562,15 @@ function parseKV(record) {
   }
   // rapikan nomor order/shipment (termasuk typo OCR: 0- -> O-, 5- -> S-)
   const code = s => { const m = String(s).match(/\d{6}-[A-Z0-9]{4,12}/i); return m ? m[0].toUpperCase() : null; };
+  if (rec['Store']) rec['Store'] = String(rec['Store']).replace(/^TO(?=\d)/, 'T0').replace(/\s*-\s*/, ' - ');
+  if (rec['Store PIC']) rec['Store PIC'] = String(rec['Store PIC']).replace(/(\d)\s*-\s*/, '$1 - ');
   if (rec['No Order']) { const c = code(rec['No Order']); rec['No Order'] = c ? 'O-' + c : rec['No Order']; }
   if (rec['No Shipment']) { const c = code(rec['No Shipment']); rec['No Shipment'] = c ? 'S-' + c : rec['No Shipment']; }
   if (ocrHints) {
     if (ocrHints.receiveDate) rec['Receive Date'] = ocrHints.receiveDate;
-    if (ocrHints.storePic) rec['Store PIC'] = ocrHints.storePic;
+    if (ocrHints.storePic) rec['Store PIC'] = String(ocrHints.storePic).replace(/(\d)\s*-\s*/, '$1 - ');
   }
+  if (rec['Schedule']) rec['Schedule'] = String(rec['Schedule']).replace(/(\d{2}[:.]\d{2})\s*-\s*(\d{2}[:.]\d{2})/, '$1 - $2');
   return rec;
 }
 
@@ -930,125 +936,77 @@ $('#btnDl').addEventListener('click', () => {
 
 $('#btnClear').addEventListener('click', () => { $('#raw').value = ''; clearPreview(); render(); $('#raw').focus(); });
 
-/* ---------------- OCR ---------------- */
-function loadTesseract() {
-  if (window.Tesseract) return Promise.resolve();
-  return new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-    s.onload = res;
-    s.onerror = () => rej(new Error('Gagal memuat OCR — butuh internet'));
-    document.head.appendChild(s);
-  });
+/* ---------------- OCR (PaddleOCR.js, on-device) ---------------- */
+let paddleOCR = null, paddleLoading = null;
+function loadPaddle() {
+  if (paddleOCR) return Promise.resolve(paddleOCR);
+  if (!paddleLoading) {
+    paddleLoading = (async () => {
+      const mod = await import('https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm');
+      paddleOCR = await mod.PaddleOCR.create({
+        textDetectionModelName: 'PP-OCRv6_tiny_det',
+        textRecognitionModelName: 'PP-OCRv6_tiny_rec'
+      });
+      return paddleOCR;
+    })();
+    paddleLoading.catch(() => { paddleLoading = null; });
+  }
+  return paddleLoading;
 }
-async function upscaleToCanvas(file) {
-  const img = await createImageBitmap(file);
-  const scale = img.width < 1500 ? 2 : 1;
-  const c = document.createElement('canvas');
-  c.width = img.width * scale; c.height = img.height * scale;
-  const ctx = c.getContext('2d');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, c.width, c.height);
-  return c;
-}
-function otsuBinarize(ctx, w, h) {
-  const id = ctx.getImageData(0, 0, w, h), d = id.data;
-  const hist = new Array(256).fill(0);
-  for (let i = 0; i < d.length; i += 4) hist[Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])]++;
-  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
-  let sumB = 0, wB = 0, maxV = 0, thr = 128; const total = w * h;
-  for (let i = 0; i < 256; i++) {
-    wB += hist[i]; if (!wB) continue;
-    const wF = total - wB; if (!wF) break;
-    sumB += i * hist[i];
-    const mB = sumB / wB, mF = (sum - sumB) / wF;
-    const v = wB * wF * (mB - mF) * (mB - mF);
-    if (v > maxV) { maxV = v; thr = i; }
-  }
-  for (let i = 0; i < d.length; i += 4) {
-    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    const v = g <= thr ? 0 : 255;
-    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
-  }
-  ctx.putImageData(id, 0, 0);
-}
-
-// Baris banner abu-abu (teks putih di atas abu-abu) sering nggak kebaca OCR utama.
-// Scan band gelap/abu-abu, binarisasi, OCR per band, hasilnya digabung ke teks utama.
-async function scanBands(canvas) {
-  const W = canvas.width, H = canvas.height;
-  const ctx = canvas.getContext('2d');
-  const d = ctx.getImageData(0, 0, W, H).data;
-  const lum = (px, py) => { const i = (py * W + px) * 4; return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; };
-  const rowAvg = new Float32Array(H);
-  for (let y = 0; y < H; y++) { let s = 0, n = 0; for (let px = 0; px < W; px += 4) { s += lum(px, y); n++; } rowAvg[y] = s / n; }
-  const runs = []; let st = -1;
-  for (let y = 0; y < H; y++) {
-    const inB = rowAvg[y] >= 85 && rowAvg[y] <= 215;
-    if (inB && st < 0) st = y;
-    if ((!inB || y === H - 1) && st >= 0) { const en = inB ? y : y - 1; if (en - st + 1 >= 10) runs.push([st, en]); st = -1; }
-  }
-  const merged = [];
-  for (const r of runs) {
-    if (merged.length && r[0] - merged[merged.length - 1][1] <= 3) merged[merged.length - 1][1] = r[1];
-    else merged.push([...r]);
-  }
-  const out = [];
-  let tried = 0;
-  for (const [y0, y1] of merged) {
-    if (tried >= 8) break;
-    const bh = y1 - y0 + 1;
-    if (bh > H * 0.14) continue;
-    tried++;
-    const sy = Math.max(0, y0 - 2), sh = Math.min(H - sy, bh + 5);
-    for (const frac of [0.35, 1]) {
-      const sw = Math.round(W * frac);
-      const c0 = document.createElement('canvas'); c0.width = sw; c0.height = sh;
-      const cx = c0.getContext('2d');
-      cx.drawImage(canvas, 0, sy, sw, sh, 0, 0, sw, sh);
-      otsuBinarize(cx, sw, sh);
-      const z = 2;
-      const c1 = document.createElement('canvas'); c1.width = sw * z; c1.height = sh * z;
-      const zx = c1.getContext('2d'); zx.imageSmoothingEnabled = true; zx.imageSmoothingQuality = 'high';
-      zx.drawImage(c0, 0, 0, c1.width, c1.height);
-      let txt = '';
-      try { const { data } = await Tesseract.recognize(c1, 'eng', { tessedit_pageseg_mode: '7' }); txt = (data.text || '').trim(); } catch (e) {}
-      const letters = ((txt.match(/[A-Za-z]{2,}/g) || []).join('')).length;
-      if (letters >= 8) { out.push(txt); break; }
+// hasil predict (item teks + kotak poly) → baris teks kiri→kanan, atas→bawah
+function itemsToLines(res) {
+  const items = ((res && res.items) || []).map(it => {
+    const xs = it.poly.map(p => p[0]), ys = it.poly.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return { t: (it.text || '').trim(), x0, x1, y0, y1, yc: (y0 + y1) / 2 };
+  }).filter(i => i.t);
+  items.sort((p, q) => p.yc - q.yc || p.x0 - q.x0);
+  const rows = [];
+  for (const it of items) {
+    const h = Math.max(6, it.y1 - it.y0);
+    let hit = null;
+    for (let k = Math.max(0, rows.length - 3); k < rows.length; k++) {
+      const r = rows[k];
+      const ov = Math.min(it.y1, r.y1) - Math.max(it.y0, r.y0);
+      if (ov > Math.min(h, Math.max(6, r.y1 - r.y0)) * 0.45) { hit = r; break; }
     }
+    if (hit) {
+      hit.items.push(it);
+      hit.y0 = Math.min(hit.y0, it.y0); hit.y1 = Math.max(hit.y1, it.y1);
+    } else rows.push({ y0: it.y0, y1: it.y1, items: [it] });
   }
-  return out;
+  rows.sort((p, q) => p.y0 - q.y0);
+  return rows.map(r => r.items.sort((p, q) => p.x0 - q.x0).map(i => i.t).join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
-
 let ocrHints = null;
-// Baca kolom tabel tracking pakai posisi kata (bbox) — Store PIC ikut nama personnya
-function extractTableHints(data) {
+// Baca kolom tabel tracking pakai posisi kotak (bbox) — Store PIC ikut nama personnya
+function extractTableHints(res) {
   const hints = {};
-  const lines = (data && data.lines) || [];
-  if (!lines.length) return hints;
-  const txt = l => (l.text || '').replace(/\s+/g, ' ');
-  const hdr = lines.find(l => /receive\s*date/i.test(txt(l)) && /store\s*pic/i.test(txt(l)));
-  if (!hdr || !hdr.words) return hints;
-  const hw = hdr.words.map(w => ({ t: w.text, c: (w.bbox.x0 + w.bbox.x1) / 2 }));
-  const iR = hw.findIndex(w => /^receive$/i.test(w.t));
-  const iS = hw.findIndex(w => /^store$/i.test(w.t));
-  const iRecv = hw.findIndex(w => /^receiver$/i.test(w.t));
-  if (iR < 0 || iS < 0 || iRecv < 0) return hints;
-  const cR = hw[iR].c, cS = hw[iS].c, cRecv = hw[iRecv].c;
-  const prevR = hw[iR - 1] ? hw[iR - 1].c : cR;
-  const prevS = hw[iS - 1] ? hw[iS - 1].c : cR;
-  const prevRecv = hw[iRecv - 1] ? hw[iRecv - 1].c : cS;
-  const b0 = (prevR + cR) / 2, b1 = (prevS + cS) / 2, b2 = (prevRecv + cRecv) / 2;
-  const rows = lines.filter(l => l.bbox && l.bbox.y0 > hdr.bbox.y1 + 1);
-  for (const l of rows) {
-    const ws = (l.words || []).map(w => ({ t: w.text, c: (w.bbox.x0 + w.bbox.x1) / 2 }));
-    if (!ws.some(w => /\d{2}[\/-]\d{2}[\/-]\d{4}/.test(w.t))) continue;
-    const pick = (a, b) => ws.filter(w => w.c > a && w.c < b).map(w => w.t).join(' ').replace(/\s+/g, ' ').trim();
-    const rd = pick(b0, b1), sp = pick(b1, b2);
-    if (rd) hints.receiveDate = rd.replace(/(\d{2})(\d{2})(\d{2})$/, '$1:$2:$3');
-    if (sp) hints.storePic = sp;
-    break;
-  }
+  const items = ((res && res.items) || []).map(it => {
+    const xs = it.poly.map(p => p[0]), ys = it.poly.map(p => p[1]);
+    return { t: (it.text || '').trim(), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  }).filter(i => i.t);
+  if (!items.length) return hints;
+  const cx = i => (i.x0 + i.x1) / 2, cy = i => (i.y0 + i.y1) / 2;
+  const itRD = items.find(i => /receive\s*date/i.test(i.t));
+  const itSP = items.find(i => /store\s*pic/i.test(i.t));
+  const itRecv = items.find(i => /^receiver$/i.test(i.t));
+  if (!itRD || !itSP || !itRecv) return hints;
+  const hdrRow = items.filter(i => Math.abs(cy(i) - cy(itRD)) < 12).sort((p, q) => p.x0 - q.x0);
+  const idxRD = hdrRow.indexOf(itRD);
+  const prev = hdrRow[idxRD - 1] || itRD;
+  const b0 = (cx(prev) + cx(itRD)) / 2;
+  const b1 = (cx(itRD) + cx(itSP)) / 2;
+  const b2 = (cx(itSP) + cx(itRecv)) / 2;
+  const dateRe = /\d{2}[\/-]\d{2}[\/-]\d{4}/;
+  const rdItem = items.find(i => i.y0 > itRD.y1 && dateRe.test(i.t) && cx(i) > b0 && cx(i) < b1);
+  if (!rdItem) return hints;
+  const rowY = cy(rdItem);
+  const rowItems = items.filter(i => Math.abs(cy(i) - rowY) < 12);
+  const pick = (a, b) => rowItems.filter(i => cx(i) > a && cx(i) < b).sort((p, q) => p.x0 - q.x0).map(i => i.t).join(' ').replace(/\s+/g, ' ').trim();
+  const rd = pick(b0, b1), sp = pick(b1, b2);
+  if (rd) hints.receiveDate = rd.replace(/(\d{2})(\d{2})(\d{2})$/, '$1:$2:$3');
+  if (sp) hints.storePic = sp;
   return hints;
 }
 let previewUrl = null;
@@ -1071,24 +1029,19 @@ $('#imgPreview').addEventListener('click', () => $('#imgPreviewWrap').classList.
 async function runOcr(file) {
   showPreview(file);
   const btn = $('#btnOcr');
-  btn.disabled = true; btn.textContent = 'Membaca gambar…';
+  btn.disabled = true; btn.textContent = 'Menyiapkan OCR…';
   try {
-    await loadTesseract();
-    const src = await upscaleToCanvas(file);
-    const { data } = await Tesseract.recognize(src, 'eng', {
-      logger: m => { if (m.status === 'recognizing text') btn.textContent = 'OCR ' + Math.round(m.progress * 100) + '%'; }
-    });
-    let txt = (data.text || '').trim();
+    if (location.protocol === 'file:') throw new Error('OCR butuh dibuka lewat link https://wawayiqbalwiralaksana-cmd.github.io/wira-apps/ — nggak bisa dari file lokal');
+    await new Promise(r => setTimeout(r, 30));
+    const ocr = await loadPaddle();
+    btn.textContent = 'Membaca gambar…';
+    await new Promise(r => setTimeout(r, 30));
+    const out = await ocr.predict(file);
+    const res = out && out[0];
+    const lines = itemsToLines(res);
+    const txt = lines.join('\n').trim();
     if (!txt) throw new Error('Tidak ada teks terbaca');
-    try { ocrHints = extractTableHints(data); } catch (e) { ocrHints = null; }
-    btn.textContent = 'Baca baris kecil…';
-    let extra = [];
-    try { extra = await scanBands(src); } catch (e) {}
-    for (const line of extra) {
-      if (!line) continue;
-      const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (!norm(txt).includes(norm(line).slice(0, 14))) txt += '\n' + line;
-    }
+    try { ocrHints = extractTableHints(res); } catch (e) { ocrHints = null; }
     $('#raw').value = txt;
     render();
     toast('Gambar dibaca — cek hasilnya');
