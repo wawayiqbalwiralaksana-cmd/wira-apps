@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-10';
+const BUILD = '20261222-11';
 
 /* ---------------- presets ---------------- */
 const PRESETS = {
@@ -937,17 +937,18 @@ $('#btnDl').addEventListener('click', () => {
 $('#btnClear').addEventListener('click', () => { $('#raw').value = ''; clearPreview(); render(); $('#raw').focus(); });
 
 /* ---------------- OCR (PaddleOCR.js, on-device) ---------------- */
+const ASSET_BASE = location.protocol === 'file:' ? 'https://wawayiqbalwiralaksana-cmd.github.io/wira-apps/' : new URL('./', location.href).href;
 let paddleOCR = null, paddleLoading = null;
 function loadPaddle() {
   if (paddleOCR) return Promise.resolve(paddleOCR);
   if (!paddleLoading) {
     paddleLoading = (async () => {
-      const mod = await import('https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm');
+      const mod = await import(ASSET_BASE + 'vendor/paddleocr-js.mjs?v=' + encodeURIComponent(BUILD));
       paddleOCR = await mod.PaddleOCR.create({
         textDetectionModelName: 'PP-OCRv6_tiny_det',
-        textDetectionModelAsset: { url: new URL('assets/models/PP-OCRv6_tiny_det_onnx_infer.tar', location.href).href },
+        textDetectionModelAsset: { url: ASSET_BASE + 'assets/models/PP-OCRv6_tiny_det_onnx_infer.tar' },
         textRecognitionModelName: 'PP-OCRv6_tiny_rec',
-        textRecognitionModelAsset: { url: new URL('assets/models/PP-OCRv6_tiny_rec_onnx_infer.tar', location.href).href }
+        textRecognitionModelAsset: { url: ASSET_BASE + 'assets/models/PP-OCRv6_tiny_rec_onnx_infer.tar' }
       });
       return paddleOCR;
     })();
@@ -1033,7 +1034,6 @@ async function runOcr(file) {
   const btn = $('#btnOcr');
   btn.disabled = true; btn.textContent = 'Menyiapkan OCR…';
   try {
-    if (location.protocol === 'file:') throw new Error('OCR butuh dibuka lewat link https://wawayiqbalwiralaksana-cmd.github.io/wira-apps/ — nggak bisa dari file lokal');
     await new Promise(r => setTimeout(r, 30));
     const ocr = await loadPaddle();
     btn.textContent = 'Membaca gambar…';
