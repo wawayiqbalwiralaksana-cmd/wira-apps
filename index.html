@@ -255,8 +255,41 @@
   .rek-pop.open{display:block;animation:rekPop .16s ease-out}
   @keyframes rekPop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
   #btnRekClose{padding:2px 8px;font-size:15px;line-height:1.2}
-  .bal{font-size:12px;color:#93bacd;margin-top:8px}
+  .bal{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:7px 9px;border-radius:10px;background:rgba(7,22,32,.55);border:1px solid rgba(126,214,255,.14);font-size:12px;color:#93bacd;line-height:1.45}
   .bal b{color:#7ff0c9;font-weight:650}
+  .bal .upd{color:#7f9fb0;font-size:11px;margin-left:3px}
+  .bal.low{background:linear-gradient(135deg,rgba(64,48,10,.55),rgba(28,24,8,.55));border-color:rgba(255,205,110,.32)}
+  .bal.low b{color:#ffd479}
+  .bal .topup{display:none;background:linear-gradient(135deg,#ffd479,#ffb35c);color:#281a00;border:0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:750;text-decoration:none;white-space:nowrap}
+  .bal.low .topup{display:inline-block}
+  .res.warn{border-color:rgba(255,205,110,.35);background:linear-gradient(135deg,rgba(64,48,10,.55),rgba(28,24,8,.55));box-shadow:none}
+  .res.warn b{color:#ffd479}
+  .hist{margin-top:13px;border-top:1px solid rgba(126,214,255,.14);padding-top:10px}
+  .hist.hidden{display:none}
+  .hist .hd{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .hist .hd h4{margin:0;font-size:11.5px;color:#84aec2;font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+  .hist .hd .sp{flex:1}
+  .hist .clr{font-size:11px;color:#7f9fb0;background:none;border:0;padding:2px 4px;cursor:pointer;font-family:inherit}
+  .hist .clr:hover{color:#bfe9f8}
+  .hist .more{display:block;margin:4px 0 0 5px;font-size:11px;color:#8fd8f0;background:none;border:0;padding:2px 0;cursor:pointer;font-family:inherit}
+  .hist .more:hover{color:#dff6ff}
+  .hitem{display:flex;gap:8px;align-items:center;padding:7px 5px;border-radius:9px;cursor:pointer}
+  .hitem + .hitem,.hitem.open + .hitem{border-top:1px solid rgba(126,214,255,.07)}
+  .hitem:hover,.hitem.open{background:rgba(120,220,255,.05)}
+  .hitem .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,#6fe6ff,#5cf0b8);box-shadow:0 0 8px rgba(95,227,255,.7)}
+  .hitem .dot.cache{background:#9b8cff;box-shadow:0 0 8px rgba(155,140,255,.6)}
+  .hitem .dot.miss{background:#ff8f9e;box-shadow:0 0 8px rgba(255,135,150,.6)}
+  .hitem .mid{flex:1;min-width:0}
+  .hitem .t1{font-size:12.5px;font-weight:650;color:#e8f7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hitem .t1 span{font-weight:500;color:#a8cfe0}
+  .hitem .t1.miss{color:#ffb3bd}
+  .hitem .t2{font-size:11px;color:#7f9fb0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hitem .cp{flex:0 0 auto;font-size:11px;padding:4px 8px;border-radius:8px;border:1px solid rgba(126,214,255,.2);background:rgba(17,40,56,.72);color:#dff5ff;cursor:pointer;font-family:inherit}
+  .hitem .cp:hover{border-color:rgba(126,220,255,.45)}
+  .hitem .cp.fail{pointer-events:none;color:#ffb3bd;border-color:rgba(255,135,150,.4)}
+  .hitem .detail{display:none;font-size:11px;color:#9dc2d4;margin-top:4px;line-height:1.55;white-space:normal;word-break:break-word}
+  .hitem .detail b{color:#dff5ff;font-weight:650}
+  .hitem.open .detail{display:block}
   .card:has(.combo-list:not(.hidden)){z-index:80}
   @media (max-width:760px){
     .grid{grid-template-columns:1fr}
@@ -319,8 +352,17 @@
       </label>
       <button class="sm" id="btnRekApi" style="align-self:flex-end" disabled title="Langsung cek pemilik rekening (50 ACoin kalau ketemu)">Check</button>
     </div>
-    <div class="bal" id="rekSaldo">Saldo terakhir ApiValidasi: <b>—</b></div>
+    <div class="bal" id="rekSaldo">
+      <span>Saldo terakhir ApiValidasi: <b id="rekSaldoVal">—</b><span class="upd" id="rekSaldoUpd"></span></span>
+      <a class="topup" id="btnRekTopup" href="https://app.apivalidasi.my.id/" target="_blank" rel="noopener">Top up</a>
+    </div>
+    <div id="rekWarn" class="res warn hidden" style="margin-top:7px"></div>
     <div id="rekOut" class="res hidden"></div>
+    <div class="hist hidden" id="rekHist">
+      <div class="hd"><h4>Riwayat cek</h4><span class="sp"></span><button class="clr" id="btnHistClear">Hapus semua</button></div>
+      <div id="rekHistList"></div>
+      <button class="more hidden" id="btnHistMore"></button>
+    </div>
   </section>
 
   <details class="adv card" id="advBox">
@@ -420,7 +462,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-36';
+const BUILD = '20261222-37';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -1598,19 +1640,139 @@ function cekRekening() {
   }
   if (notes.length) out.innerHTML += '<span class="subnote">' + escHtml(notes.join(' · ')) + '</span>';
 }
-function setRekSaldo(v) {
-  const el = $('#rekSaldo');
-  if (!el || v === null || v === undefined || v === '' || isNaN(Number(v))) return;
-  const n = Number(v);
-  try { localStorage.setItem('rekSaldoLast', String(n)); } catch (e) {}
-  el.innerHTML = 'Saldo terakhir ApiValidasi: <b>Rp ' + n.toLocaleString('id-ID') + '</b>';
+const REK_HIST_KEY = 'rekHist.v1', REK_HIST_MAX = 50, REK_HIST_PREVIEW = 6;
+let rekHistExpanded = false;
+function rekFmtRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+function rekHm(ts) {
+  const d = new Date(ts);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
-(function initRekSaldo() {
+function rekWhen(ts) {
+  const d = new Date(ts), now = new Date();
+  if (d.toDateString() === now.toDateString()) return rekHm(ts);
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'kemarin ' + rekHm(ts);
+  const bln = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return d.getDate() + ' ' + bln[d.getMonth()] + ' ' + rekHm(ts);
+}
+function rekWhenFull(ts) {
+  const d = new Date(ts);
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return hari[d.getDay()] + ', ' + d.getDate() + ' ' + bln[d.getMonth()] + ' ' + d.getFullYear() + ' ' + rekHm(ts);
+}
+function rekSaldoRender() {
   const el = $('#rekSaldo');
   if (!el) return;
-  let saved = null;
-  try { saved = localStorage.getItem('rekSaldoLast'); } catch (e) {}
-  if (saved !== null && !isNaN(Number(saved))) setRekSaldo(saved);
+  let v = null, at = null;
+  try {
+    const sv = localStorage.getItem('rekSaldoLast'), sa = localStorage.getItem('rekSaldoAt');
+    if (sv !== null && sv !== '' && !isNaN(Number(sv))) { v = Number(sv); at = sa ? Number(sa) : null; }
+  } catch (e) {}
+  const val = $('#rekSaldoVal'), upd = $('#rekSaldoUpd'), warn = $('#rekWarn');
+  if (val) val.textContent = v === null ? '—' : rekFmtRp(v);
+  if (upd) upd.textContent = (v !== null && at) ? '· diperbarui ' + rekWhen(at) : '';
+  el.classList.toggle('low', v !== null && v <= 500);
+  if (warn) {
+    if (v !== null && v <= 500) {
+      const sisa = Math.floor(Math.max(0, v) / 50);
+      warn.classList.remove('hidden');
+      warn.innerHTML = (sisa > 0
+        ? '<b>Saldo tipis</b> — sisa ' + rekFmtRp(v) + ' cukup buat ' + sisa + 'x cek sukses'
+        : '<b>Saldo habis</b> — cek rekening baru nggak bisa jalan sampai top up')
+        + '<span class="subnote">Top up di dashboard ApiValidasi biar nggak keputus di tengah kerja.</span>';
+    } else { warn.classList.add('hidden'); warn.innerHTML = ''; }
+  }
+}
+function setRekSaldo(v, at) {
+  if (v === null || v === undefined || v === '' || isNaN(Number(v))) return;
+  const n = Number(v);
+  try { localStorage.setItem('rekSaldoLast', String(n)); localStorage.setItem('rekSaldoAt', String(at || Date.now())); } catch (e) {}
+  rekSaldoRender();
+}
+function rekHistLoad() {
+  try {
+    const a = JSON.parse(localStorage.getItem(REK_HIST_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(x => x && typeof x === 'object' && /^\d+$/.test(String(x.no || ''))) : [];
+  } catch (e) { return []; }
+}
+function rekHistSave(a) { try { localStorage.setItem(REK_HIST_KEY, JSON.stringify(a.slice(0, REK_HIST_MAX))); } catch (e) {} }
+function rekMask(no) {
+  no = String(no || '');
+  if (no.length <= 6) return no.slice(0, 2) + '•••';
+  if (no.length <= 8) return no.slice(0, 2) + '•••' + no.slice(-2);
+  return no.slice(0, 4) + '•••' + no.slice(-4);
+}
+function rekHistAdd(e) {
+  const arr = rekHistLoad();
+  const top = arr[0];
+  if (top && top.no === e.no && top.code === e.code && Math.abs(top.ts - e.ts) < 300000) {
+    arr[0] = Object.assign({}, top, e, { ts: top.ts });
+  } else {
+    arr.unshift(e);
+  }
+  rekHistSave(arr);
+  rekHistRender();
+}
+function rekHistRender() {
+  const wrap = $('#rekHist'), list = $('#rekHistList'), more = $('#btnHistMore');
+  if (!wrap || !list) return;
+  const arr = rekHistLoad();
+  wrap.classList.toggle('hidden', !arr.length);
+  if (!arr.length) { list.innerHTML = ''; if (more) more.classList.add('hidden'); return; }
+  const show = rekHistExpanded ? arr : arr.slice(0, REK_HIST_PREVIEW);
+  list.innerHTML = show.map((e, i) => {
+    const ok = !!e.ok;
+    const dot = ok ? (e.cached ? 'dot cache' : 'dot') : 'dot miss';
+    const fresh = ok && !e.cached && i === 0 && (Date.now() - e.ts) < 600000;
+    const tag = ok ? (fresh ? 'baru' : (e.cached ? 'cache (gratis)' : 'dicek')) : 'gagal (gratis)';
+    const t1 = ok
+      ? escHtml(e.name) + ' <span>· ' + escHtml(e.bank) + '</span>'
+      : 'Nggak ketemu <span>· ' + escHtml(e.bank) + '</span>';
+    let det = 'Nomor lengkap: <b>' + escHtml(e.no) + '</b><br>' + escHtml(e.bank) + ' · kode ' + escHtml(e.code) + '<br>' + escHtml(rekWhenFull(e.ts));
+    det += '<br>Status: ' + (ok ? (e.cached ? 'hasil cache Worker (gratis, dalam 24 jam)' : 'dicek ke ApiValidasi') : 'gagal — ' + escHtml(e.msg || 'nggak ketemu'));
+    if (e.balance !== null && e.balance !== undefined) det += '<br>Saldo setelah cek: <b>' + rekFmtRp(e.balance) + '</b>';
+    return '<div class="hitem" data-i="' + i + '">'
+      + '<span class="' + dot + '"></span>'
+      + '<div class="mid">'
+      + '<div class="t1' + (ok ? '' : ' miss') + '">' + t1 + '</div>'
+      + '<div class="t2">' + escHtml(rekMask(e.no)) + ' · ' + escHtml(rekWhen(e.ts)) + ' · ' + escHtml(tag) + '</div>'
+      + '<div class="detail">' + det + '</div>'
+      + '</div>'
+      + (ok ? '<button class="cp" data-act="copy" data-i="' + i + '">Copy nama</button>' : '<span class="cp fail">gagal</span>')
+      + '</div>';
+  }).join('');
+  if (more) {
+    if (arr.length > REK_HIST_PREVIEW) {
+      more.classList.remove('hidden');
+      more.textContent = rekHistExpanded ? 'Tampilkan lebih sedikit' : 'Lihat semua (' + arr.length + ')';
+    } else more.classList.add('hidden');
+  }
+}
+(function initRekSaldoHist() {
+  rekSaldoRender();
+  rekHistRender();
+  const list = $('#rekHistList'), clr = $('#btnHistClear'), more = $('#btnHistMore');
+  if (list) list.addEventListener('click', ev => {
+    const cp = ev.target.closest('[data-act="copy"]');
+    const arr = rekHistLoad();
+    if (cp) {
+      ev.stopPropagation();
+      const e = arr[Number(cp.getAttribute('data-i'))];
+      if (e && e.name) copy(e.name, 'Nama dicopy: ' + e.name);
+      return;
+    }
+    const row = ev.target.closest('.hitem');
+    if (row) row.classList.toggle('open');
+  });
+  if (clr) clr.addEventListener('click', () => {
+    if (!confirm('Hapus semua riwayat cek?')) return;
+    try { localStorage.removeItem(REK_HIST_KEY); } catch (e) {}
+    rekHistExpanded = false;
+    rekHistRender();
+    toast('Riwayat cek dihapus');
+  });
+  if (more) more.addEventListener('click', () => { rekHistExpanded = !rekHistExpanded; rekHistRender(); });
 })();
 async function cekRekApi() {
   const out = $('#rekOut');
@@ -1626,15 +1788,17 @@ async function cekRekApi() {
   try {
     const r = await fetch(REK_API_URL + '?code=' + encodeURIComponent(bank.code) + '&no=' + encodeURIComponent(norm));
     const d = await r.json().catch(() => ({}));
-    if (d && d.balance !== undefined && d.balance !== null) setRekSaldo(d.balance);
+    if (d && d.balance !== undefined && d.balance !== null) setRekSaldo(d.balance, Date.now());
     let box = document.getElementById('rekApiName');
     if (d.ok && d.name) {
       if (!box) { box = document.createElement('div'); box.id = 'rekApiName'; box.className = 'rekapi'; out.appendChild(box); }
       box.innerHTML = 'Pemilik rekening: <b>' + escHtml(d.name) + '</b><span class="subnote">dicek ke ApiValidasi — nomor rekening dikirim ke layanan itu' + (d.cached ? ' (hasil cache)' : '') + '</span>';
+      rekHistAdd({ no: norm, bank: bank.name, code: bank.code, name: String(d.name), ok: true, cached: !!d.cached, ts: Date.now(), balance: (d.balance !== undefined && d.balance !== null) ? d.balance : null, msg: '' });
       toast('Ketemu: ' + d.name);
     } else {
       if (box) box.remove();
       const m = String(d.message || 'coba lagi nanti');
+      if (!/saldo/i.test(m)) rekHistAdd({ no: norm, bank: bank.name, code: bank.code, name: '', ok: false, cached: false, ts: Date.now(), balance: (d.balance !== undefined && d.balance !== null) ? d.balance : null, msg: m });
       toast(/saldo/i.test(m) ? 'Saldo ApiValidasi habis — top up dulu di dashboard' : 'Gak ketemu: ' + m);
     }
   } catch (e) {
