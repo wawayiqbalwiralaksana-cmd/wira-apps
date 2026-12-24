@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-23';
+const BUILD = '20261222-24';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -479,7 +479,8 @@ function parseKV(record) {
         if (/^[-–—.]+$/.test(v) || /^n\/?a$/i.test(v)) { lastKey = name; continue; } // placeholder dianggap kosong
         const fromRecipient = inRecipient && ['No HP', 'Nama', 'Alamat', 'Schedule', 'Receive Date'].includes(name);
         const vClean = String(v).replace(/^[\u00A9\u00AE\u2122\u2022\u00B7\u00B0\u00BA\u00AB\u00BB\u2018\u2019\u201C\u201D\s]+/, '').trim();
-        if (rec[name] === undefined || fromRecipient) rec[name] = vClean;   // duplikat: simpan yang pertama, kecuali dari Recipient Information
+        const isRecipientName = name === 'Nama' && /(?:recipient|recepient|receiver|penerima)/i.test(k) && /name/i.test(k);
+        if (rec[name] === undefined || fromRecipient || isRecipientName) rec[name] = vClean;   // duplikat: simpan yang pertama, kecuali dari Recipient Information
         lastKey = name;
       }
     } else if (lastKey && MULTILINE_KEYS.includes(lastKey)) {
@@ -497,6 +498,16 @@ function parseKV(record) {
     if (qm) rec['No HP'] = qm[1];
     const sm = tail.match(/\bschedule\b\s*[:：=]?\s*(\d{4}[-\/]\d{2}[-\/]\d{2}[^\n]{0,24})/i);
     if (sm) rec['Schedule'] = sm[1].trim();
+  }
+  // Nama wajib dari "Recipient name" — ambil langsung dari teks walau header section kebaca rusak
+  {
+    const rnM = record.match(/(?:recipient|recepient|receiver|penerima)\s*name\s*[^A-Za-z0-9]{0,6}\s*([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' .\-]{1,40})/i);
+    if (rnM) {
+      const nm = rnM[1]
+        .split(/\s+(?:address|phone|schedule|keterangan|email|points?|ponta|payment|peyment)\b/i)[0]
+        .replace(/\s+/g, ' ').trim().replace(/[ .\-]+$/, '');
+      if (nm && !/alfagift|alfacart|digital|@/i.test(nm)) rec['Nama'] = nm;
+    }
   }
   if (!rec['Schedule'] || !/\d/.test(rec['Schedule'])) {
     const sm2 = record.match(/\bschedule\b\s*[:：=]?\s*(\d{4}[-\/]\d{2}[-\/]\d{2}[^\n]{0,24})/i);
