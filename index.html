@@ -129,6 +129,123 @@
   .res .rekapi{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:13.5px}
   .res .rekapi b{color:var(--acc2)}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  /* ===== Tema: Gradasi Glacier + Aurora Borealis ===== */
+  :root{
+    --bg:#06121c; --card:rgba(15,34,48,.66); --card2:rgba(24,52,70,.72); --line:rgba(126,214,255,.18);
+    --text:#e8f7ff; --mut:#8fb6c9; --acc:#74e6ff; --acc2:#5cf0b8;
+    --aurora:linear-gradient(120deg,#79e9ff 0%,#5cf0b8 38%,#8fe0ff 62%,#a893ff 100%);
+  }
+  html{background:#04101a}
+  body{
+    background:
+      radial-gradient(1100px 620px at 88% -12%, rgba(155,140,255,.20), transparent 60%),
+      radial-gradient(900px 520px at -10% 8%, rgba(95,227,255,.16), transparent 62%),
+      linear-gradient(165deg,#04101a 0%,#08202e 36%,#0b2a38 62%,#081a28 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before, body::after{content:'';position:fixed;inset:-22%;pointer-events:none;z-index:0}
+  body::before{
+    background:
+      radial-gradient(42% 26% at 22% 14%, rgba(92,240,184,.30), transparent 68%),
+      radial-gradient(36% 22% at 68% 8%, rgba(95,227,255,.26), transparent 70%),
+      radial-gradient(34% 22% at 84% 24%, rgba(155,140,255,.24), transparent 72%),
+      radial-gradient(30% 20% at 46% 32%, rgba(224,139,255,.13), transparent 72%);
+    filter:blur(46px) saturate(125%);
+    animation:auroraDrift 24s ease-in-out infinite alternate;
+  }
+  body::after{
+    background:
+      radial-gradient(30% 18% at 30% 64%, rgba(95,227,255,.13), transparent 70%),
+      radial-gradient(26% 16% at 78% 58%, rgba(92,240,184,.12), transparent 72%);
+    filter:blur(62px);
+    animation:auroraDrift2 34s ease-in-out infinite alternate;
+  }
+  @keyframes auroraDrift{
+    0%{transform:translate3d(-2%,-2%,0) rotate(-2deg) scale(1.05)}
+    50%{transform:translate3d(1.5%,1%,0) rotate(1.5deg) scale(1.1)}
+    100%{transform:translate3d(3%,-1%,0) rotate(-1deg) scale(1.06)}
+  }
+  @keyframes auroraDrift2{
+    0%{transform:translate3d(2%,1%,0) scale(1.04)}
+    100%{transform:translate3d(-3%,-2%,0) scale(1.12)}
+  }
+  @media (prefers-reduced-motion: reduce){body::before,body::after{animation:none}}
+  .wrap{position:relative;z-index:1}
+  header{margin-bottom:18px;align-items:center}
+  header h1{
+    background:linear-gradient(92deg,#a6f4ff 0%,#6fe9c6 34%,#8fe3ff 58%,#c0a6ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+    font-size:21px;font-weight:800;letter-spacing:.1px;
+    filter:drop-shadow(0 0 18px rgba(110,225,255,.25));
+  }
+  header .sub{color:#9dc2d4;letter-spacing:.02em}
+  .card{
+    background:linear-gradient(155deg,rgba(20,46,62,.74) 0%,rgba(10,28,42,.64) 55%,rgba(16,36,58,.6) 100%);
+    border:1px solid rgba(126,214,255,.18);
+    border-radius:18px;
+    backdrop-filter:blur(16px) saturate(135%);
+    -webkit-backdrop-filter:blur(16px) saturate(135%);
+    box-shadow:0 18px 44px rgba(2,10,18,.55), inset 0 1px 0 rgba(180,240,255,.09);
+    padding:16px;margin-bottom:14px;
+  }
+  .st{color:#dff5ff;text-shadow:0 0 16px rgba(110,225,255,.18)}
+  .st .n{
+    background:linear-gradient(135deg,#6fe6ff,#5cf0b8 55%,#a692ff);
+    color:#04141f;box-shadow:0 0 16px rgba(100,230,255,.35);
+  }
+  button{
+    background:rgba(17,40,56,.72);color:#e6f6ff;border:1px solid rgba(126,214,255,.22);
+    border-radius:10px;transition:background .15s,border-color .15s,box-shadow .15s,transform .05s;
+  }
+  button:hover{background:rgba(26,58,78,.86);border-color:rgba(126,220,255,.45);box-shadow:0 0 18px rgba(95,227,255,.18)}
+  button.primary{
+    background:linear-gradient(135deg,#79e9ff 0%,#62f2c4 52%,#a893ff 100%);
+    border-color:transparent;color:#031822;font-weight:750;
+    box-shadow:0 10px 26px rgba(80,220,230,.28), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  button.primary:hover{background:linear-gradient(135deg,#93f0ff 0%,#7cf7d3 50%,#bdaaff 100%);box-shadow:0 12px 30px rgba(95,227,255,.38)}
+  textarea,input[type=text],input[type=password],select{
+    background:rgba(6,20,30,.72);border:1px solid rgba(126,214,255,.16);border-radius:10px;color:#e8f7ff;
+  }
+  textarea:focus,input[type=text]:focus,input[type=password]:focus,select:focus{
+    border-color:#6fe6ff;box-shadow:0 0 0 3px rgba(111,230,255,.14),0 0 20px rgba(95,227,255,.14);
+  }
+  .combo-list{background:rgba(12,32,46,.96);border:1px solid rgba(126,214,255,.24);backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(2,10,18,.65)}
+  .combo-item:hover,.combo-item.act{background:rgba(95,227,255,.12)}
+  .combo-item.sel{color:#7ff0c9}
+  .seg{border-color:rgba(126,214,255,.2);border-radius:10px}
+  .seg button{background:transparent}
+  .seg button + button{border-left-color:rgba(126,214,255,.18)}
+  .seg button.on{background:linear-gradient(135deg,#6fe6ff,#5cf0b8);color:#04141f}
+  .preview,.tablewrap{background:rgba(5,18,28,.7);border-color:rgba(126,214,255,.16);border-radius:12px}
+  th{background:rgba(18,44,60,.92);color:#c9efff;border-bottom-color:rgba(126,214,255,.2);border-right-color:rgba(126,214,255,.12)}
+  td{border-bottom-color:rgba(126,214,255,.08);border-right-color:rgba(126,214,255,.08)}
+  td:hover{background:rgba(120,220,255,.06)}
+  td:focus{background:rgba(120,220,255,.08);outline-color:#6fe6ff}
+  .toast{background:rgba(12,32,46,.92);border-color:rgba(126,214,255,.3);backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  .pill{background:rgba(7,22,32,.7);border-color:rgba(126,214,255,.2);color:#9fc6d8}
+  code{background:rgba(7,22,32,.8);border-color:rgba(126,214,255,.18);color:#bfeeff}
+  details.adv > summary{color:#9dc2d4}
+  .sect{border-top-color:rgba(126,214,255,.14)}
+  .sect h3{color:#84aec2}
+  .res{background:rgba(6,20,30,.75);border-color:rgba(126,214,255,.18)}
+  .res.ok{border-color:rgba(92,240,184,.45);background:linear-gradient(135deg,rgba(10,40,34,.78),rgba(8,28,30,.7));box-shadow:0 0 24px rgba(92,240,184,.12)}
+  .res.bad{border-color:rgba(255,135,150,.4);background:linear-gradient(135deg,rgba(44,16,26,.78),rgba(28,12,20,.72))}
+  .res .rekno{color:#ecfbff}
+  .res .rekapi{border-top-color:rgba(126,214,255,.2)}
+  .res .rekapi b{color:#7ff0c9}
+  .hint{color:#93bacd}
+  .empty{color:#8fb6c9}
+  .preview .x{background:rgba(6,20,30,.82);border-color:rgba(126,214,255,.2)}
+  ::selection{background:rgba(95,227,255,.28);color:#fff}
+  *{scrollbar-width:thin;scrollbar-color:rgba(110,215,255,.35) transparent}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#6fe6ff,#9b8cff);border-radius:99px}
+  ::-webkit-scrollbar-track{background:transparent}
 </style>
 </head>
 <body>
@@ -277,7 +394,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-28';
+const BUILD = '20261222-29';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
