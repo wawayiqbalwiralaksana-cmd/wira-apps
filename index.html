@@ -61,6 +61,7 @@
   .hidden{display:none !important}
   .preview{position:relative;margin-top:9px;border:1px solid var(--line);border-radius:10px;background:#0b0e13;padding:6px;display:flex;justify-content:center}
   .preview img{max-width:100%;max-height:300px;border-radius:6px;display:block;cursor:zoom-in}
+  #imgPreviewWrap:not(.hidden) + #raw{margin-top:9px}
   .preview.zoom img{max-height:none;cursor:zoom-out}
   .preview .x{position:absolute;top:6px;right:6px;background:rgba(11,14,19,.85);padding:2px 9px;font-size:15px;line-height:1.3}
   .tablewrap{max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#0b0e13}
@@ -144,18 +145,18 @@
 
   <section class="card">
     <div class="st"><span class="n">1</span> Tempel data di sini</div>
-    <textarea id="raw" rows="9" placeholder="Paste teks order di sini — atau klik &quot;Dari gambar&quot; untuk baca screenshot"></textarea>
     <div class="preview hidden" id="imgPreviewWrap">
       <img id="imgPreview" alt="Preview screenshot">
       <button class="sm x" id="btnPreviewClose" title="Tutup preview">×</button>
     </div>
+    <textarea id="raw" rows="9" placeholder="Paste teks order di sini — atau klik &quot;Dari gambar&quot; untuk baca screenshot"></textarea>
+    <button class="sm hidden" id="btnToggleRaw" style="margin-top:8px">Lihat teks mentah</button>
     <div class="row" style="margin-top:9px">
       <button id="btnOcr">Dari gambar</button>
       <input type="file" id="fileOcr" accept="image/*" class="hidden">
-      <button id="btnExample">Isi contoh</button>
       <button id="btnClear">Hapus</button>
       <div class="spacer"></div>
-      <span class="pill" id="stat">0 data</span>
+      <span class="pill hidden" id="stat">0 data</span>
     </div>
   </section>
 
@@ -291,7 +292,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-19';
+const BUILD = '20261222-20';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -989,7 +990,7 @@ $('#btnDl').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
 
-$('#btnClear').addEventListener('click', () => { $('#raw').value = ''; clearPreview(); render(); $('#raw').focus(); });
+$('#btnClear').addEventListener('click', () => { $('#raw').value = ''; clearPreview(); rawAutoHidden = false; setRawVisible(true); render(); $('#raw').focus(); });
 
 /* ---------------- OCR (PaddleOCR.js, on-device) ---------------- */
 const ASSET_BASE = location.protocol === 'file:' ? 'https://wawayiqbalwiralaksana-cmd.github.io/wira-apps/' : new URL('./', location.href).href;
@@ -1100,6 +1101,7 @@ async function runOcr(file) {
     if (!txt) throw new Error('Tidak ada teks terbaca');
     try { ocrHints = extractTableHints(res); } catch (e) { ocrHints = null; }
     $('#raw').value = txt;
+    rawAutoHidden = true; setRawVisible(false);
     render();
     toast('Gambar dibaca — cek hasilnya');
   } catch (e) {
@@ -1160,27 +1162,14 @@ Siti Aminah\t085712345678\tJl. Asia Afrika No. 5\tBandung`,
   regex: `Order #A1029 total Rp 125.000 untuk Budi Santoso (0812-3456-7890)
 Order #B1044 total Rp 89.500 untuk Siti Aminah (0857-1234-5678)`
 };
-$('#btnExample').addEventListener('click', () => {
-  $('#raw').value = EXAMPLES[state.mode] || EXAMPLES.kv;
-  if (state.mode === 'regex') {
-    state.sep = 'line'; $('#selSep').value = 'line';
-    if (state.rules.every(r => !r.pattern)) {
-      state.rules = [
-        { name: 'Order', pattern: 'Order #(\\w+)', flags: 'i' },
-        { name: 'Nama', pattern: 'untuk ([^(]+?)\\s*\\(', flags: 'i' },
-        { name: 'No HP', pattern: '\\((0[0-9\\-\\s]+)\\)', flags: 'i' },
-        { name: 'Total', pattern: 'Rp\\s?([\\d.]+)', flags: 'i' }
-      ];
-      renderRules();
-    }
-    state.template = '{Order} | {Nama} | {No HP} | {Total}';
-    state.preset = 'custom';
-    $('#tpl').value = state.template;
-    $('#selPreset').value = 'custom';
-    state.joinSep = '\n'; $('#selJoin').value = state.joinSep;
-  }
-  render();
-});
+let rawAutoHidden = false;
+function setRawVisible(v) {
+  $('#raw').classList.toggle('hidden', !v);
+  const b = $('#btnToggleRaw');
+  b.classList.toggle('hidden', !rawAutoHidden);
+  b.textContent = v ? 'Sembunyikan teks mentah' : 'Lihat teks mentah';
+}
+$('#btnToggleRaw').addEventListener('click', () => setRawVisible($('#raw').classList.contains('hidden')));
 
 /* ---------------- clipboard ---------------- */
 function toast(msg) {
@@ -1293,6 +1282,7 @@ function wipeSensitive() {
   if ($('#rekNo')) $('#rekNo').value = '';
   if ($('#rekOut')) { $('#rekOut').className = 'res hidden'; $('#rekOut').innerHTML = ''; }
   clearPreview();
+  rawAutoHidden = false; setRawVisible(true);
   render();
 }
 
