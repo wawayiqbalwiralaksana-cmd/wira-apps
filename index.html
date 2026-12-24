@@ -54,6 +54,13 @@
   }
   input[type=text]:focus,input[type=password]:focus,select:focus{border-color:var(--acc)}
   input[type=text].mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  .combo{position:relative}
+  .combo input{width:100%}
+  .combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:9px;max-height:230px;overflow:auto;z-index:40;box-shadow:0 10px 24px rgba(0,0,0,.5);padding:4px}
+  .combo-item{padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .combo-item:hover,.combo-item.act{background:var(--card2)}
+  .combo-item.sel{color:var(--acc)}
+  .combo-empty{padding:9px 10px;font-size:12px;color:var(--mut)}
   .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
   .seg button{border:0;border-radius:0;padding:6px 11px;background:transparent;font-size:12.5px}
   .seg button + button{border-left:1px solid var(--line)}
@@ -163,7 +170,10 @@
         <input type="text" id="rekNo" inputmode="numeric" placeholder="mis. 1234567890" autocomplete="off">
       </label>
       <label class="f">Bank
-        <select id="rekBank"><option value="">Deteksi otomatis</option></select>
+        <div class="combo">
+          <input type="text" id="rekBank" placeholder="Ketik nama bank… (mis. Man)" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rekBankList">
+          <div id="rekBankList" class="combo-list hidden" role="listbox"></div>
+        </div>
       </label>
       <button class="sm" id="btnRekApi" style="align-self:flex-end" disabled title="Cek nama pemilik rekening (50 ACoin)">Check</button>
     </div>
@@ -267,7 +277,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-27';
+const BUILD = '20261222-28';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -1296,21 +1306,90 @@ const BANK_RULES = [
   { name: 'BTN Syariah', code: '200', digits: [10] }
 ];
 (function initRekBank() {
-  const sel = $('#rekBank');
-  if (!sel) return;
-  for (const b of [...BANK_RULES].sort((a, c) => a.name.localeCompare(c.name))) {
-    const o = document.createElement('option');
-    o.value = b.name;
-    o.textContent = b.name + (b.digits ? ' · ' + b.digits.join('/') + ' digit' : '');
-    sel.appendChild(o);
+  const inp = $('#rekBank'), list = $('#rekBankList');
+  if (!inp || !list) return;
+  const banks = [...BANK_RULES].sort((a, c) => a.name.localeCompare(c.name));
+  const labelOf = b => b.name + (b.digits ? ' · ' + b.digits.join('/') + ' digit' : '');
+  let items = [], active = -1;
+  function score(b, q) {
+    const n = b.name.toLowerCase();
+    if (n.startsWith(q)) return 0;
+    if (n.split(/[\s(]/).some(w => w.startsWith(q))) return 1;
+    if (n.includes(q)) return 2;
+    if (b.code === q) return 3;
+    return 9;
   }
+  function draw(q) {
+    q = (q || '').trim().toLowerCase();
+    items = q
+      ? banks.map(b => [score(b, q), b]).filter(x => x[0] < 9).sort((a, c) => a[0] - c[0] || a[1].name.localeCompare(c[1].name)).map(x => x[1]).slice(0, 25)
+      : banks.slice(0, 12);
+    active = -1;
+    list.innerHTML = '';
+    if (!items.length) {
+      const d = document.createElement('div'); d.className = 'combo-empty'; d.textContent = 'Bank nggak ketemu — coba kata lain';
+      list.appendChild(d);
+    } else {
+      items.forEach((b, i) => {
+        const d = document.createElement('div');
+        d.className = 'combo-item' + (b.name === inp.value.trim() ? ' sel' : '');
+        d.setAttribute('role', 'option');
+        d.textContent = labelOf(b);
+        d.addEventListener('pointerdown', e => { e.preventDefault(); pick(i); });
+        list.appendChild(d);
+      });
+    }
+    list.classList.remove('hidden');
+    inp.setAttribute('aria-expanded', 'true');
+  }
+  function hide() { list.classList.add('hidden'); active = -1; inp.setAttribute('aria-expanded', 'false'); }
+  function setActive(i) {
+    const els = [...list.querySelectorAll('.combo-item')];
+    if (!els.length) return;
+    active = (i + els.length) % els.length;
+    els.forEach((el, n) => el.classList.toggle('act', n === active));
+    els[active].scrollIntoView({ block: 'nearest' });
+  }
+  function pick(i) {
+    const b = items[i];
+    if (!b) return;
+    inp.value = b.name;
+    hide();
+    cekRekening();
+    const btn = $('#btnRekApi');
+    if (btn) btn.focus({ preventScroll: true });
+  }
+  inp.addEventListener('focus', () => draw(inp.value));
+  inp.addEventListener('click', () => { if (list.classList.contains('hidden')) draw(inp.value); });
+  inp.addEventListener('input', () => { draw(inp.value); cekRekening(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (list.classList.contains('hidden')) draw(inp.value); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (active <= 0) setActive(items.length - 1); else setActive(active - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (!list.classList.contains('hidden') && active >= 0) pick(active); else { hide(); cekRekening(); } }
+    else if (e.key === 'Escape') { hide(); }
+  });
+  inp.addEventListener('blur', () => {
+    setTimeout(() => {
+      const v = inp.value.trim();
+      if (v) {
+        const exact = banks.find(b => b.name.toLowerCase() === v.toLowerCase());
+        if (exact) inp.value = exact.name;
+        else {
+          const pref = banks.filter(b => b.name.toLowerCase().startsWith(v.toLowerCase()));
+          if (pref.length === 1) inp.value = pref[0].name;
+        }
+      }
+      hide();
+      cekRekening();
+    }, 120);
+  });
 })();
 function cekRekening() {
   const out = $('#rekOut');
   if (!out) return;
   const v = ($('#rekNo').value || '').trim();
   if (!v) { out.className = 'res hidden'; out.innerHTML = ''; return; }
-  const selName = $('#rekBank').value;
+  let selName = ($('#rekBank').value || '').trim();
   const cleaned = v.replace(/[\s.\-]/g, '');
   const norm = cleaned.replace(/[oO]/g, '0');
   const badChars = norm.match(/[^0-9]/g);
@@ -1333,9 +1412,10 @@ function cekRekening() {
     return;
   }
   const cands = BANK_RULES.filter(b => b.digits && b.digits.includes(norm.length));
-  if (selName) {
-    const bank = BANK_RULES.find(b => b.name === selName);
-    if (bank && (!bank.digits || bank.digits.includes(norm.length))) {
+  const bankSel = selName ? BANK_RULES.find(b => b.name === selName) : null;
+  if (bankSel) {
+    const bank = bankSel;
+    if (!bank.digits || bank.digits.includes(norm.length)) {
       out.className = 'res ok';
       out.innerHTML = '<b>Format sesuai pola ' + escHtml(bank.name) + '</b> (kode bank ' + bank.code + ', ' + norm.length + ' digit)' + pretty;
       notes.push('format doang — belum tentu rekening aktif atau nama pemiliknya benar');
@@ -1387,7 +1467,7 @@ async function cekRekApi() {
   if (apiBtn && REK_API_URL) { apiBtn.disabled = false; apiBtn.title = 'Cek nama pemilik rekening (50 ACoin)'; apiBtn.addEventListener('click', cekRekApi); }
   if (inp) inp.addEventListener('input', () => { if (inp.value.replace(/[\s.\-]/g, '').length >= 8) cekRekening(); else { const o = $('#rekOut'); o.className = 'res hidden'; o.innerHTML = ''; } });
   if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cekRekening(); } });
-  if (sel) sel.addEventListener('change', cekRekening);
+
 })();
 
 /* ---------------- init ---------------- */
