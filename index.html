@@ -288,7 +288,7 @@
       </label>
       <label class="f">Bank
         <div class="combo">
-          <input type="text" id="rekBank" placeholder="Ketik nama bank… (mis. Man)" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rekBankList">
+          <input type="text" id="rekBank" placeholder="Ketik, mis. Man" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rekBankList">
           <div id="rekBankList" class="combo-list hidden" role="listbox"></div>
         </div>
       </label>
@@ -394,7 +394,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-29';
+const BUILD = '20261222-32';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -1428,18 +1428,22 @@ const BANK_RULES = [
   const banks = [...BANK_RULES].sort((a, c) => a.name.localeCompare(c.name));
   const labelOf = b => b.name + (b.digits ? ' · ' + b.digits.join('/') + ' digit' : '');
   let items = [], active = -1;
+  const bare = s => s.toLowerCase().replace(/^bank\s+/, '');
   function score(b, q) {
-    const n = b.name.toLowerCase();
-    if (n.startsWith(q)) return 0;
+    const raw = b.name.toLowerCase(), n = bare(b.name);
+    if (n === q || raw === q) return 0;
+    if (n.startsWith(q)) return 0.1;
+    if (raw.startsWith(q)) return 0.2;
     if (n.split(/[\s(]/).some(w => w.startsWith(q))) return 1;
-    if (n.includes(q)) return 2;
+    if (raw.split(/[\s(]/).some(w => w.startsWith(q))) return 1.4;
+    if (n.includes(q) || raw.includes(q)) return 2;
     if (b.code === q) return 3;
     return 9;
   }
   function draw(q) {
     q = (q || '').trim().toLowerCase();
     items = q
-      ? banks.map(b => [score(b, q), b]).filter(x => x[0] < 9).sort((a, c) => a[0] - c[0] || a[1].name.localeCompare(c[1].name)).map(x => x[1]).slice(0, 25)
+      ? banks.map(b => [score(b, q), b]).filter(x => x[0] < 9).sort((a, c) => a[0] - c[0] || a[1].name.length - c[1].name.length || a[1].name.localeCompare(c[1].name)).map(x => x[1]).slice(0, 200)
       : banks.slice(0, 12);
     active = -1;
     list.innerHTML = '';
