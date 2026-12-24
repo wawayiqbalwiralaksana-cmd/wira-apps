@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-24';
+const BUILD = '20261222-26';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -534,17 +534,27 @@ function parseKV(record) {
         const row = tlines[j].trim();
         if (!row || /receive\s*date/i.test(row)) continue;
         const dts = [...row.matchAll(/\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}(?:\s*,?\s*(?:\d{1,2}[:.]\d{2}(?:[:.]?\d{2})?|\d{6}))?/g)];
-        if (dts.length >= 4) {
-          let rd = dts[3][0].replace(/\s+/g, ' ').trim();
+        if (dts.length >= 2) {
+          const pick = dts.length >= 4 ? dts[3] : dts[dts.length - 1];
+          let rd = pick[0].replace(/\s+/g, ' ').trim();
           rd = rd.replace(/(\d{2})(\d{2})(\d{2})$/, '$1:$2:$3');
           if (!rec['Receive Date']) rec['Receive Date'] = rd;
-          const rest = row.slice(dts[3].index + dts[3][0].length).trim();
-          const tok = rest.split(/\s+/)[0] || '';
-          if (tok && tok !== '-' && /\d/.test(tok) && !rec['Store PIC']) rec['Store PIC'] = tok;
+          const rest = row.slice(pick.index + pick[0].length).trim();
+          const pic = rest.replace(/^[\s\-–—]+/, '').replace(/\s+/g, ' ').trim().slice(0, 45);
+          if (pic && /\d/.test(pic) && !rec['Store PIC']) rec['Store PIC'] = pic.replace(/^(\d{3,})\s+(?![-–—])([A-Za-z])/, '$1 - $2');
           break;
         }
       }
     }
+  }
+  // fallback langsung dari teks kalau Receive Date / Store PIC belum kebaca
+  if (!rec['Receive Date'] || !/\d/.test(rec['Receive Date'])) {
+    const rm = record.match(/rec[ei]?[il1]?v[ei]?\s*date\s*[:：=]?\s*([0-9]{1,2}[\/-][0-9]{1,2}[\/-][0-9]{2,4}(?:\s*,?\s*[0-9]{1,2}[:.][0-9]{2}(?:[:.][0-9]{2})?)?)/i);
+    if (rm) rec['Receive Date'] = rm[1].replace(/\s+/g, ' ').trim();
+  }
+  if (!rec['Store PIC'] || !/\d/.test(rec['Store PIC'])) {
+    const sp = record.match(/store\s*p[il1]c\s*[:：=]?\s*([0-9]{3,}\s*(?:[-–—]\s*)?[A-Za-z][A-Za-z .'\-]{2,40})/i);
+    if (sp) rec['Store PIC'] = sp[1].replace(/\s+/g, ' ').trim().replace(/[\s\-]+$/, '');
   }
   // No Shipment: utamakan dari baris "Shipment - Information ... S-xxxxxx-XXXX"
   if (!rec['No Shipment'] || !/\d{6}/.test(rec['No Shipment'])) {
@@ -586,7 +596,7 @@ function parseKV(record) {
       .trim();
   }
   if (rec['Store']) rec['Store'] = String(rec['Store']).replace(/^TO(?=\d)/, 'T0').replace(/\s*-\s*/, ' - ');
-  if (rec['Store PIC']) rec['Store PIC'] = String(rec['Store PIC']).replace(/(\d)\s*-\s*/, '$1 - ');
+  if (rec['Store PIC']) rec['Store PIC'] = String(rec['Store PIC']).replace(/^(\d{3,})\s+(?![-–—])([A-Za-z])/, '$1 - $2').replace(/(\d)\s*-\s*/, '$1 - ');
   if (rec['No Order']) { const c = code(rec['No Order']); rec['No Order'] = c ? 'O-' + c : rec['No Order']; }
   if (rec['No Shipment']) { const c = code(rec['No Shipment']); rec['No Shipment'] = c ? 'S-' + c : rec['No Shipment']; }
   if (ocrHints) {
