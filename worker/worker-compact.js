@@ -20,20 +20,32 @@ export default {
     if (!env.API_KEY) return json({ ok: false, message: 'Secret API_KEY belum diset di Worker' }, 500);
     const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
     const ck = new Request('https://rek-cache.internal/rek?code=' + code + '&no=' + no);
+    const bk = new Request('https://rek-cache.internal/saldo');
     if (cache) {
       const hit = await cache.match(ck);
-      if (hit) { const d = await hit.json(); return json({ ok: true, name: d.name, cached: true }, 200); }
+      if (hit) {
+        const d = await hit.json();
+        let bal = null;
+        try { const bh = await cache.match(bk); if (bh) { const bd = await bh.json(); if (typeof bd.balance === 'number') bal = bd.balance; } } catch (e) {}
+        return json({ ok: true, name: d.name, cached: true, balance: bal }, 200);
+      }
     }
     let r;
     try { r = await fetch('https://app.apivalidasi.my.id/api/v3/validate?code=' + code + '&accountNumber=' + no, { headers: { 'X-API-Key': env.API_KEY, 'Accept': 'application/json' } }); }
     catch (e) { return json({ ok: false, message: 'Gagal menghubungi ApiValidasi' }, 502); }
     let data = null;
     try { data = await r.json(); } catch (e) {}
+    const billing = data && data.billing ? data.billing : null;
+    const balance = billing && typeof billing.balance_after === 'number' ? billing.balance_after
+      : (billing && typeof billing.balance === 'number' ? billing.balance : null);
     if (r.ok && data && data.success && data.data && data.data.account_name) {
       const name = String(data.data.account_name);
-      if (cache) await cache.put(ck, new Response(JSON.stringify({ name }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } }));
-      return json({ ok: true, name, cached: false }, 200);
+      if (cache) {
+        await cache.put(ck, new Response(JSON.stringify({ name }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } }));
+        if (balance !== null) await cache.put(bk, new Response(JSON.stringify({ balance }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } }));
+      }
+      return json({ ok: true, name, cached: false, balance }, 200);
     }
-    return json({ ok: false, message: String((data && (data.message || data.error_code)) || ('HTTP ' + r.status)) }, 200);
+    return json({ ok: false, message: String((data && (data.message || data.error_code)) || ('HTTP ' + r.status)), balance }, 200);
   }
 };

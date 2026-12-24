@@ -255,6 +255,8 @@
   .rek-pop.open{display:block;animation:rekPop .16s ease-out}
   @keyframes rekPop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
   #btnRekClose{padding:2px 8px;font-size:15px;line-height:1.2}
+  .bal{font-size:12px;color:#93bacd;margin-top:8px}
+  .bal b{color:#7ff0c9;font-weight:650}
   .card:has(.combo-list:not(.hidden)){z-index:80}
   @media (max-width:760px){
     .grid{grid-template-columns:1fr}
@@ -317,7 +319,7 @@
       </label>
       <button class="sm" id="btnRekApi" style="align-self:flex-end" disabled title="Langsung cek pemilik rekening (50 ACoin kalau ketemu)">Check</button>
     </div>
-    <p class="hint" style="margin:8px 0 0">Klik <b>Check</b> langsung jalan tanpa konfirmasi. Kalau nama ketemu, saldo ApiValidasi kepotong 50 ACoin (Rp50); nomor yang sama dalam 24 jam gratis. Tekan Enter di nomor rekening juga langsung cek.</p>
+    <div class="bal" id="rekSaldo">Saldo terakhir ApiValidasi: <b>—</b></div>
     <div id="rekOut" class="res hidden"></div>
   </section>
 
@@ -418,7 +420,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-35';
+const BUILD = '20261222-36';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -1596,6 +1598,20 @@ function cekRekening() {
   }
   if (notes.length) out.innerHTML += '<span class="subnote">' + escHtml(notes.join(' · ')) + '</span>';
 }
+function setRekSaldo(v) {
+  const el = $('#rekSaldo');
+  if (!el || v === null || v === undefined || v === '' || isNaN(Number(v))) return;
+  const n = Number(v);
+  try { localStorage.setItem('rekSaldoLast', String(n)); } catch (e) {}
+  el.innerHTML = 'Saldo terakhir ApiValidasi: <b>Rp ' + n.toLocaleString('id-ID') + '</b>';
+}
+(function initRekSaldo() {
+  const el = $('#rekSaldo');
+  if (!el) return;
+  let saved = null;
+  try { saved = localStorage.getItem('rekSaldoLast'); } catch (e) {}
+  if (saved !== null && !isNaN(Number(saved))) setRekSaldo(saved);
+})();
 async function cekRekApi() {
   const out = $('#rekOut');
   const btn = $('#btnRekApi');
@@ -1610,6 +1626,7 @@ async function cekRekApi() {
   try {
     const r = await fetch(REK_API_URL + '?code=' + encodeURIComponent(bank.code) + '&no=' + encodeURIComponent(norm));
     const d = await r.json().catch(() => ({}));
+    if (d && d.balance !== undefined && d.balance !== null) setRekSaldo(d.balance);
     let box = document.getElementById('rekApiName');
     if (d.ok && d.name) {
       if (!box) { box = document.createElement('div'); box.id = 'rekApiName'; box.className = 'rekapi'; out.appendChild(box); }

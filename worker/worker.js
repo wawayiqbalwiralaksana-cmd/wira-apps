@@ -1,7 +1,7 @@
 // Cloudflare Worker — proxy "cek nama pemilik rekening" pakai ApiValidasi
 // Deploy: Workers & Pages → Create Worker → paste kode ini.
 // Rahasia: buka Settings → Variables and Secrets → Add → nama "API_KEY", isi API key ApiValidasi (Type: Secret).
-// Endpoint: GET /rek?code=014&no=1234567890  →  { ok:true, name:"NAMA PEMILIK" }
+// Endpoint: GET /rek?code=014&no=1234567890  →  { ok:true, name:"NAMA PEMILIK", balance:9950 }
 
 export default {
   async fetch(request, env) {
@@ -39,7 +39,11 @@ export default {
     if (kv) {
       try {
         const hit = await kv.get(kvKey);
-        if (hit) return json({ ok: true, name: hit, cached: true, cacheReady: true }, 200);
+        if (hit) {
+          let bal = null;
+          try { const b = await kv.get('saldo'); if (b !== null && b !== '') bal = Number(b); } catch (e) {}
+          return json({ ok: true, name: hit, cached: true, cacheReady: true, balance: bal }, 200);
+        }
       } catch (e) {}
     }
 
@@ -53,14 +57,18 @@ export default {
     }
     let data = null;
     try { data = await r.json(); } catch (e) {}
+    const billing = data && data.billing ? data.billing : null;
+    const balance = billing && typeof billing.balance_after === 'number' ? billing.balance_after
+      : (billing && typeof billing.balance === 'number' ? billing.balance : null);
     if (r.ok && data && data.success && data.data && data.data.account_name) {
       const name = String(data.data.account_name);
       if (kv) {
         try { await kv.put(kvKey, name, { expirationTtl: 86400 }); } catch (e) {}
+        if (balance !== null) { try { await kv.put('saldo', String(balance)); } catch (e) {} }
       }
-      return json({ ok: true, name, cached: false, cacheReady: !!kv }, 200);
+      return json({ ok: true, name, cached: false, cacheReady: !!kv, balance }, 200);
     }
     const msg = (data && data.message) || (data && data.error_code) || ('HTTP ' + r.status);
-    return json({ ok: false, message: String(msg), cacheReady: !!kv }, 200);
+    return json({ ok: false, message: String(msg), cacheReady: !!kv, balance }, 200);
   }
 };
