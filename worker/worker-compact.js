@@ -14,9 +14,9 @@ export default {
     if (request.method !== 'GET') return json({ ok: false, message: 'Method not allowed' }, 405);
     const u = new URL(request.url);
     if (u.pathname !== '/rek') return json({ ok: false, message: 'Not found' }, 404);
-    const code = (u.searchParams.get('code') || '').replace(/\D/g, '').slice(0, 3);
+    const code = (u.searchParams.get('code') || '').replace(/\D/g, '').slice(0, 4);
     const no = (u.searchParams.get('no') || '').replace(/\D/g, '').slice(0, 16);
-    if (code.length !== 3 || no.length < 10 || no.length > 16) return json({ ok: false, message: 'Kode bank atau nomor rekening tidak valid' }, 400);
+    if (code.length < 3 || code.length > 4 || no.length < 10 || no.length > 16) return json({ ok: false, message: 'Kode bank atau nomor rekening tidak valid' }, 400);
     if (!env.API_KEY) return json({ ok: false, message: 'Secret API_KEY belum diset di Worker' }, 500);
     const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
     const ck = new Request('https://rek-cache.internal/rek?code=' + code + '&no=' + no);

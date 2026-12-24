@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-26';
+const BUILD = '20261222-27';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -1181,20 +1181,119 @@ function fallbackCopy(text, done) {
 /* ---------------- cek nomor rekening ---------------- */
 const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BANK_RULES = [
-  { name: 'BCA', code: '014', digits: [10] },
-  { name: 'BCA Syariah', code: '536', digits: [10] },
   { name: 'BRI', code: '002', digits: [15] },
-  { name: 'BNI', code: '009', digits: [10] },
   { name: 'Mandiri', code: '008', digits: [13] },
-  { name: 'BSI (Bank Syariah Indonesia)', code: '451', digits: [10] },
-  { name: 'BTN', code: '200', digits: [16] },
-  { name: 'BTN Syariah', code: '200', digits: [10] },
+  { name: 'BNI', code: '009', digits: [10] },
   { name: 'Danamon', code: '011', digits: [10] },
-  { name: 'OCBC NISP', code: '028', digits: [12] },
-  { name: 'Bukopin (KB Bank)', code: '441', digits: [10] },
+  { name: 'Permata', code: '013', digits: null },
+  { name: 'BCA', code: '014', digits: [10] },
+  { name: 'Maybank Indonesia', code: '016', digits: null },
+  { name: 'Panin', code: '019', digits: null },
   { name: 'CIMB Niaga', code: '022', digits: [13] },
+  { name: 'UOB Indonesia', code: '023', digits: null },
+  { name: 'OCBC NISP', code: '028', digits: [12] },
+  { name: 'Citibank', code: '031', digits: null },
+  { name: 'JP Morgan Chase Bank', code: '032', digits: null },
+  { name: 'Bank of America', code: '033', digits: null },
+  { name: 'CCB Indonesia', code: '036', digits: null },
+  { name: 'Bank Artha Graha Internasional', code: '037', digits: null },
+  { name: 'Bangkok Bank', code: '040', digits: null },
+  { name: 'MUFG Bank', code: '042', digits: null },
+  { name: 'Bank Sumitomo Mitsui Indonesia', code: '045', digits: null },
+  { name: 'DBS Indonesia', code: '046', digits: null },
+  { name: 'Bank Resona Perdania', code: '047', digits: null },
+  { name: 'Mizuho Indonesia', code: '048', digits: null },
+  { name: 'Standard Chartered', code: '050', digits: null },
+  { name: 'Bank Capital', code: '054', digits: null },
+  { name: 'BNP Paribas', code: '057', digits: null },
+  { name: 'ANZ Indonesia', code: '061', digits: null },
+  { name: 'Deutsche Bank', code: '067', digits: null },
+  { name: 'Bank of China (Hong Kong)', code: '069', digits: null },
+  { name: 'Bank Bumi Arta', code: '076', digits: null },
+  { name: 'HSBC Indonesia', code: '087', digits: null },
+  { name: 'Bank J Trust Indonesia', code: '095', digits: null },
+  { name: 'Bank Mayapada', code: '097', digits: null },
+  { name: 'BJB', code: '110', digits: null },
+  { name: 'Bank DKI', code: '111', digits: null },
+  { name: 'BPD DIY', code: '112', digits: null },
+  { name: 'Bank Jateng', code: '113', digits: null },
+  { name: 'Bank Jatim', code: '114', digits: null },
+  { name: 'BPD Jambi', code: '115', digits: null },
+  { name: 'Bank Aceh Syariah', code: '116', digits: null },
+  { name: 'Bank Sumut', code: '117', digits: null },
+  { name: 'Bank Nagari', code: '118', digits: null },
+  { name: 'Bank Riau Kepri', code: '119', digits: null },
+  { name: 'Bank Sumsel Babel', code: '120', digits: null },
+  { name: 'BPD Lampung', code: '121', digits: null },
+  { name: 'BPD Kalsel', code: '122', digits: null },
+  { name: 'Bank Kalbar', code: '123', digits: null },
+  { name: 'Bank Kaltimtara', code: '124', digits: null },
+  { name: 'BPD Kalteng', code: '125', digits: null },
+  { name: 'Bank Sulselbar', code: '126', digits: null },
+  { name: 'Bank Sulutgo', code: '127', digits: null },
+  { name: 'NTB Syariah', code: '128', digits: null },
+  { name: 'BPD Bali', code: '129', digits: null },
+  { name: 'BPD NTT', code: '130', digits: null },
+  { name: 'Bank Maluku Malut', code: '131', digits: null },
+  { name: 'Bank Papua', code: '132', digits: null },
+  { name: 'BPD Bengkulu', code: '133', digits: null },
+  { name: 'Bank Sulteng', code: '134', digits: null },
+  { name: 'Bank Sultra', code: '135', digits: null },
+  { name: 'Bank Banten', code: '137', digits: null },
+  { name: 'Bank Nusantara Parahyangan', code: '145', digits: null },
+  { name: 'Bank of India Indonesia', code: '146', digits: null },
   { name: 'Muamalat', code: '147', digits: [10] },
-  { name: 'Sinarmas Syariah', code: '153', digits: [10] }
+  { name: 'Bank Mestika Dharma', code: '151', digits: null },
+  { name: 'Bank Shinhan Indonesia', code: '152', digits: null },
+  { name: 'Bank Sinarmas', code: '153', digits: [10] },
+  { name: 'Bank Maspion', code: '157', digits: null },
+  { name: 'Bank Ganesha', code: '161', digits: null },
+  { name: 'ICBC Indonesia', code: '164', digits: null },
+  { name: 'QNB Indonesia', code: '167', digits: null },
+  { name: 'BTN', code: '200', digits: [16] },
+  { name: 'Bank Woori Saudara', code: '212', digits: null },
+  { name: 'BTPN', code: '213', digits: null },
+  { name: 'Bank Victoria Syariah', code: '405', digits: null },
+  { name: 'BJB Syariah', code: '425', digits: null },
+  { name: 'Bank Mega', code: '426', digits: null },
+  { name: 'Bukopin (KB Bank)', code: '441', digits: [10] },
+  { name: 'BSI (Bank Syariah Indonesia)', code: '451', digits: [10] },
+  { name: 'Bank Bisnis Internasional', code: '459', digits: null },
+  { name: 'Bank Jasa Jakarta', code: '472', digits: null },
+  { name: 'Bank KEB Hana', code: '484', digits: null },
+  { name: 'MNC Bank', code: '485', digits: null },
+  { name: 'Neo Commerce (BNC)', code: '490', digits: null },
+  { name: 'Bank Raya', code: '494', digits: null },
+  { name: 'Bank SBI Indonesia', code: '498', digits: null },
+  { name: 'BCA Digital (blu)', code: '501', digits: null },
+  { name: 'Bank Nationalnobu', code: '503', digits: null },
+  { name: 'Bank Mega Syariah', code: '506', digits: null },
+  { name: 'Bank Ina Perdana', code: '513', digits: null },
+  { name: 'Panin Dubai Syariah', code: '517', digits: null },
+  { name: 'Prima Master Bank', code: '520', digits: null },
+  { name: 'KB Bukopin Syariah', code: '521', digits: null },
+  { name: 'Bank Sahabat Sampoerna', code: '523', digits: null },
+  { name: 'Bank Oke Indonesia', code: '526', digits: null },
+  { name: 'Bank Amar Indonesia', code: '531', digits: null },
+  { name: 'SeaBank Indonesia', code: '535', digits: null },
+  { name: 'BCA Syariah', code: '536', digits: [10] },
+  { name: 'Bank Jago', code: '542', digits: null },
+  { name: 'BTPN Syariah', code: '547', digits: null },
+  { name: 'Bank Multiarta Sentosa', code: '548', digits: null },
+  { name: 'Bank Mayora', code: '553', digits: null },
+  { name: 'Bank Index Selindo', code: '555', digits: null },
+  { name: 'Superbank', code: '562', digits: null },
+  { name: 'Bank Mandiri Taspen', code: '564', digits: null },
+  { name: 'Bank Victoria International', code: '566', digits: null },
+  { name: 'Allo Bank', code: '567', digits: null },
+  { name: 'BPR Supra Artapersada', code: '600', digits: null },
+  { name: 'BPR Karyajatnika Sadaya', code: '688', digits: null },
+  { name: 'Bank DKI Syariah', code: '724', digits: null },
+  { name: 'Bank IBK Indonesia', code: '945', digits: null },
+  { name: 'Aladin Syariah', code: '947', digits: null },
+  { name: 'CTBC Indonesia', code: '949', digits: null },
+  { name: 'Bank Commonwealth', code: '950', digits: null },
+  { name: 'BTN Syariah', code: '200', digits: [10] }
 ];
 (function initRekBank() {
   const sel = $('#rekBank');
@@ -1202,7 +1301,7 @@ const BANK_RULES = [
   for (const b of [...BANK_RULES].sort((a, c) => a.name.localeCompare(c.name))) {
     const o = document.createElement('option');
     o.value = b.name;
-    o.textContent = b.name + ' · ' + b.digits.join('/') + ' digit';
+    o.textContent = b.name + (b.digits ? ' · ' + b.digits.join('/') + ' digit' : '');
     sel.appendChild(o);
   }
 })();
@@ -1233,13 +1332,14 @@ function cekRekening() {
     out.innerHTML = pretty + '<b>Tidak valid</b> — angkanya berulang/berurutan, kemungkinan cuma contoh atau salah ketik.';
     return;
   }
-  const cands = BANK_RULES.filter(b => b.digits.includes(norm.length));
+  const cands = BANK_RULES.filter(b => b.digits && b.digits.includes(norm.length));
   if (selName) {
     const bank = BANK_RULES.find(b => b.name === selName);
-    if (bank && bank.digits.includes(norm.length)) {
+    if (bank && (!bank.digits || bank.digits.includes(norm.length))) {
       out.className = 'res ok';
       out.innerHTML = '<b>Format sesuai pola ' + escHtml(bank.name) + '</b> (kode bank ' + bank.code + ', ' + norm.length + ' digit)' + pretty;
       notes.push('format doang — belum tentu rekening aktif atau nama pemiliknya benar');
+      if (!bank.digits) notes.push('panjang digit bank ini belum dipetakan, cuma dicek wajar 10–16 digit');
     } else {
       out.innerHTML = '<b>Panjang tidak sesuai ' + escHtml(bank.name) + '</b> — umumnya ' + bank.digits.join('/') + ' digit, ini ' + norm.length + ' digit' + pretty;
       return;
@@ -1257,7 +1357,7 @@ async function cekRekApi() {
   const selName = $('#rekBank').value;
   const bank = BANK_RULES.find(b => b.name === selName);
   const norm = ($('#rekNo').value || '').trim().replace(/[\s.\-]/g, '').replace(/[oO]/g, '0');
-  if (!bank || !/^\d+$/.test(norm) || !bank.digits.includes(norm.length)) {
+  if (!bank || !/^\d+$/.test(norm) || !(bank.digits ? bank.digits.includes(norm.length) : (norm.length >= 10 && norm.length <= 16))) {
     toast('Pilih bank dulu & pastikan panjang digit sesuai'); cekRekening(); return;
   }
   if (!REK_API_URL) { toast('Worker belum dihubungkan'); return; }
