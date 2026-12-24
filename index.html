@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-22';
+const BUILD = '20261222-23';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -350,7 +350,7 @@ const ALIASES = {
   'member number': 'No Member', 'id member': 'No Member', 'member': 'No Member',
   'address': 'Alamat', 'shipping address': 'Alamat',
   'order date': 'Tanggal Order', 'tanggal order': 'Tanggal Order', 'tgl order': 'Tanggal Order', 'order time': 'Tanggal Order',
-  'payment date': 'Tanggal Bayar', 'payment method': 'Metode Bayar', 'payment status': 'Status Bayar',
+  'payment date': 'Tanggal Bayar', 'peyment date': 'Tanggal Bayar', 'peyment': 'Tanggal Bayar', 'payment method': 'Metode Bayar', 'payment status': 'Status Bayar',
   'transaction no': 'No Transaksi', 'awb': 'AWB', 'courier': 'Kurir',
   'seller name': 'Nama Seller', 'seller email': 'Email Seller', 'seller address': 'Alamat Seller',
   'sub total': 'Sub Total', 'subtotal': 'Sub Total', 'discount': 'Diskon', 'diskon': 'Diskon',
@@ -433,7 +433,9 @@ function pairsInLine(line) {
   const out = [];
   for (let i = 0; i < kept.length; i++) {
     const end = i + 1 < kept.length ? kept[i + 1].keyStart : line.length;
-    const val = line.slice(kept[i].valStart, end).trim().replace(/[,;|]+$/, '').trim();
+    let val = line.slice(kept[i].valStart, end).trim().replace(/[,;|]+$/, '').trim();
+    const cut = val.search(/\s+[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]{1,24}\s*[:：]/);
+    if (cut > 0) val = val.slice(0, cut).trim();
     if (!val) continue;
     out.push([kept[i].key, val]);
   }
@@ -565,6 +567,13 @@ function parseKV(record) {
   }
   // rapikan nomor order/shipment (termasuk typo OCR: 0- -> O-, 5- -> S-)
   const code = s => { const m = String(s).match(/\d{6}-[A-Z0-9]{4,12}/i); return m ? m[0].toUpperCase() : null; };
+  if (rec['Nama']) {
+    rec['Nama'] = String(rec['Nama'])
+      .replace(/\s+[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\S*.*$/i, '')
+      .replace(/\s+[A-Za-z0-9]{5,}\s+id\b.*$/i, '')
+      .replace(/\s+(?:ponta|points?|poin)\b.*$/i, '')
+      .trim();
+  }
   if (rec['Store']) rec['Store'] = String(rec['Store']).replace(/^TO(?=\d)/, 'T0').replace(/\s*-\s*/, ' - ');
   if (rec['Store PIC']) rec['Store PIC'] = String(rec['Store PIC']).replace(/(\d)\s*-\s*/, '$1 - ');
   if (rec['No Order']) { const c = code(rec['No Order']); rec['No Order'] = c ? 'O-' + c : rec['No Order']; }
