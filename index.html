@@ -267,7 +267,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-21';
+const BUILD = '20261222-22';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -468,6 +468,8 @@ function parseKV(record) {
     if (/\binformation\b/i.test(line) && !/[:：=]\s*\S/.test(line)) {
       inRecipient = /^\s*(recipient|receiver|penerima)\b/i.test(line);
     }
+    const isSectionHeader = /\b(information|summary)\b/i.test(line) && !/[:：=]\s*\S/.test(line) && !/,/.test(line) && !/\d{4,}/.test(line);
+    if (isSectionHeader) { lastKey = null; continue; }
     const pairs = pairsInLine(line);
     if (pairs.length) {
       for (const [k, v] of pairs) {
