@@ -315,8 +315,9 @@
           <div id="rekBankList" class="combo-list hidden" role="listbox"></div>
         </div>
       </label>
-      <button class="sm" id="btnRekApi" style="align-self:flex-end" disabled title="Cek nama pemilik rekening (50 ACoin)">Check</button>
+      <button class="sm" id="btnRekApi" style="align-self:flex-end" disabled title="Langsung cek pemilik rekening (50 ACoin kalau ketemu)">Check</button>
     </div>
+    <p class="hint" style="margin:8px 0 0">Klik <b>Check</b> langsung jalan tanpa konfirmasi. Kalau nama ketemu, saldo ApiValidasi kepotong 50 ACoin (Rp50); nomor yang sama dalam 24 jam gratis. Tekan Enter di nomor rekening juga langsung cek.</p>
     <div id="rekOut" class="res hidden"></div>
   </section>
 
@@ -417,7 +418,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-34';
+const BUILD = '20261222-35';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -1605,7 +1606,6 @@ async function cekRekApi() {
     toast('Pilih bank dulu & pastikan panjang digit sesuai'); cekRekening(); return;
   }
   if (!REK_API_URL) { toast('Worker belum dihubungkan'); return; }
-  if (!confirm('Cek nama pemilik lewat ApiValidasi. Kalau ketemu, saldo terpotong 50 ACoin (Rp50). Nomor yang sama dicek ulang gratis 24 jam (cache). Lanjut?')) return;
   btn.disabled = true; const old = btn.textContent; btn.textContent = 'Mencari…';
   try {
     const r = await fetch(REK_API_URL + '?code=' + encodeURIComponent(bank.code) + '&no=' + encodeURIComponent(norm));
@@ -1645,9 +1645,9 @@ async function cekRekApi() {
 (function initRekEvents() {
   const inp = $('#rekNo'), sel = $('#rekBank');
   const apiBtn = $('#btnRekApi');
-  if (apiBtn && REK_API_URL) { apiBtn.disabled = false; apiBtn.title = 'Cek nama pemilik rekening (50 ACoin)'; apiBtn.addEventListener('click', cekRekApi); }
+  if (apiBtn && REK_API_URL) { apiBtn.disabled = false; apiBtn.title = 'Langsung cek pemilik rekening (50 ACoin kalau ketemu)'; apiBtn.addEventListener('click', cekRekApi); }
   if (inp) inp.addEventListener('input', () => { if (inp.value.replace(/[\s.\-]/g, '').length >= 8) cekRekening(); else { const o = $('#rekOut'); o.className = 'res hidden'; o.innerHTML = ''; } });
-  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cekRekening(); } });
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cekRekening(); if (!$('#btnRekApi').disabled) cekRekApi(); } });
 
 })();
 
