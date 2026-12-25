@@ -489,7 +489,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-41';
+const BUILD = '20261222-42';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -828,11 +828,11 @@ function parseKV(record) {
   }
   // cadangan Poin & Voucher: label ketutup noise / typo OCR / ada embel-embel
   if (!rec['Voucher'] || !/\S/.test(rec['Voucher'])) {
-    const m = record.match(/(?:^|\n)[^\n]{0,20}\b(?:v[o0]u?c?h?e?r?s?|vocer)\b[^\d\n]{0,20}?((?:rp\.?\s*)?-?\d[\d.,]*)/i);
+    const m = record.match(/(?:^|[^a-z])(?:v[o0]u?c?h?e?r?s?|vocer)(?![a-z])[^\d\n]{0,20}?((?:rp\.?\s*)?-?\d[\d.,]*)/i);
     if (m) rec['Voucher'] = m[1].trim();
   }
   if (!rec['Poin'] || !/\S/.test(rec['Poin'])) {
-    const m = record.match(/(?:^|\n)[^\n]{0,20}\b(?:p[o0][il1]?n?t?s?|ponta)\b[^\d\n]{0,20}?(-?\d[\d.,]*)/i);
+    const m = record.match(/(?:^|[^a-z])(?:p[o0][il1]?n?t?s?|ponta)(?![a-z])[^\d\n]{0,20}?(-?\d[\d.,]*)/i);
     if (m) rec['Poin'] = m[1].trim();
   }
   // rapikan nomor order/shipment (termasuk typo OCR: 0- -> O-, 5- -> S-)
