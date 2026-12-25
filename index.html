@@ -462,7 +462,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-38';
+const BUILD = '20261222-39';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -768,6 +768,12 @@ function parseKV(record) {
     const m = record.match(/shipment\s*[-–—]?\s*information[^\n]*?(\d{6})\s*[-–—]\s*([A-Z0-9]{4,12})/i);
     if (m) rec['No Shipment'] = 'S-' + m[1] + '-' + m[2].toUpperCase();
   }
+  if (!rec['No Shipment'] || !shipCode(rec['No Shipment'])) {
+    const h = record.match(/shipment[\s\S]{0,60}?([S5$]\s*[-–—]?\s*[0-9OoIl]{6}\s*[-–—]?\s*[A-Za-z0-9]{4,20})(?![A-Za-z0-9])/i);
+    const any = record.match(/[S5$]\s*[-–—]?\s*[0-9OoIl]{6}\s*[-–—]?\s*[A-Za-z0-9]{4,20}(?![A-Za-z0-9])/);
+    const mm = h || any;
+    if (mm) rec['No Shipment'] = mm[1] || mm[0];
+  }
   if (state.autodetect) {
     if (rec['No HP'] === undefined) {
       const m = record.match(PHONE_RE);
@@ -804,6 +810,12 @@ function parseKV(record) {
   }
   // rapikan nomor order/shipment (termasuk typo OCR: 0- -> O-, 5- -> S-)
   const code = s => { const m = String(s).match(/\d{6}-[A-Z0-9]{4,12}/i); return m ? m[0].toUpperCase() : null; };
+  // No Shipment tahan OCR: prefix S/5/$, spasi/tanda hubung acak, l/I -> 1, O -> 0
+  function shipCode(s) {
+    const m = String(s || '').match(/[S5$]\s*[-–—]?\s*([0-9OoIl]{6})\s*[-–—]?\s*([A-Za-z0-9]{4,20})(?![A-Za-z0-9])/);
+    if (!m) return null;
+    return 'S-' + m[1].replace(/[Oo]/g, '0').replace(/[Il]/g, '1') + '-' + m[2].toUpperCase();
+  }
   if (rec['Nama']) {
     rec['Nama'] = String(rec['Nama'])
       .replace(/\s+[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\S*.*$/i, '')
@@ -814,7 +826,11 @@ function parseKV(record) {
   if (rec['Store']) rec['Store'] = String(rec['Store']).replace(/^TO(?=\d)/, 'T0').replace(/\s*-\s*/, ' - ');
   if (rec['Store PIC']) rec['Store PIC'] = String(rec['Store PIC']).replace(/^(\d{3,})\s+(?![-–—])([A-Za-z])/, '$1 - $2').replace(/(\d)\s*-\s*/, '$1 - ');
   if (rec['No Order']) { const c = code(rec['No Order']); rec['No Order'] = c ? 'O-' + c : rec['No Order']; }
-  if (rec['No Shipment']) { const c = code(rec['No Shipment']); rec['No Shipment'] = c ? 'S-' + c : rec['No Shipment']; }
+  if (rec['No Shipment']) {
+    const sc = shipCode(rec['No Shipment']);
+    if (sc) rec['No Shipment'] = sc;
+    else if (!/\d{6}/.test(rec['No Shipment']) || /information/i.test(rec['No Shipment'])) rec['No Shipment'] = '';
+  }
   if (ocrHints) {
     if (ocrHints.receiveDate) rec['Receive Date'] = ocrHints.receiveDate;
     if (ocrHints.storePic) rec['Store PIC'] = String(ocrHints.storePic).replace(/(\d)\s*-\s*/, '$1 - ');
