@@ -462,7 +462,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-37';
+const BUILD = '20261222-38';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -549,12 +549,13 @@ const ALIASES = {
   'transaction no': 'No Transaksi', 'awb': 'AWB', 'courier': 'Kurir',
   'seller name': 'Nama Seller', 'seller email': 'Email Seller', 'seller address': 'Alamat Seller',
   'sub total': 'Sub Total', 'subtotal': 'Sub Total', 'discount': 'Diskon', 'diskon': 'Diskon',
-  'ongkir': 'Ongkir', 'delivery cost': 'Ongkir', 'delivery date': 'Receive Date', 'receive date': 'Receive Date', 'tanggal terima': 'Receive Date',
+  'ongkir': 'Ongkir', 'delivery cost': 'Ongkir', 'delivery date': 'Delivery Date', 'tanggal kirim': 'Delivery Date', 'receive date': 'Receive Date', 'tanggal terima': 'Receive Date',
   'product type': 'Tipe Produk', 'dc': 'DC', 'customer type': 'Tipe Pelanggan',
   'application': 'Aplikasi', 'product name': 'Nama Produk', 'price': 'Harga', 'sku': 'SKU',
   'sku seller': 'SKU Seller', 'net': 'Net', 'date sent': 'Tanggal Kirim', 'process date': 'Tanggal Proses',
   'store pic': 'Store PIC', 'pic toko': 'Store PIC', 'pic store': 'Store PIC', 'supplier code': 'Kode Supplier', 'va number': 'VA Number', 'expired time': 'Kedaluwarsa',
-  'voucher': 'Voucher', 'points': 'Poin', 'poin': 'Poin', 'point': 'Poin', 'ponta': 'Poin', 'total points': 'Poin', 'service fee': 'Biaya Layanan', 'promo credit card': 'Promo Kartu Kredit',
+  'voucher': 'Voucher', 'vouchers': 'Voucher', 'voucher code': 'Voucher', 'kode voucher': 'Voucher', 'voucher discount': 'Voucher', 'voucher diskon': 'Voucher', 'potongan voucher': 'Voucher', 'total voucher': 'Voucher',
+  'points': 'Poin', 'point': 'Poin', 'poin': 'Poin', 'ponta': 'Poin', 'total points': 'Poin', 'total poin': 'Poin', 'poin didapat': 'Poin', 'points earned': 'Poin', 'service fee': 'Biaya Layanan', 'promo credit card': 'Promo Kartu Kredit',
   'delivery cost disc': 'Diskon Ongkir'
 };
 const ABBR = { 'Hp': 'HP', 'Wa': 'WA', 'Nik': 'NIK', 'Rt': 'RT', 'Rw': 'RW', 'Kk': 'KK', 'Id': 'ID', 'No': 'No', 'Ktp': 'KTP', 'Prov': 'Prov', 'Kab': 'Kab', 'Dc': 'DC', 'Sku': 'SKU', 'Awb': 'AWB' };
@@ -573,7 +574,7 @@ function canon(label) {
       if (k.length < 4) continue;
       const kc = k.replace(/\s+/g, '');
       if (compact === kc || key === k || key.endsWith(' ' + k) || key.startsWith(k + ' ') ||
-          new RegExp('(^|[^a-z])' + kc + '($|[^a-z])').test(compact)) return ALIASES[k];
+          new RegExp('(^|[^a-z])' + kc + 's?($|[^a-z])').test(compact)) return ALIASES[k];
     }
   }
   return titleRaw(key).split(' ').map(w => ABBR[w] || w).join(' ');
@@ -675,7 +676,12 @@ function parseKV(record) {
         const fromRecipient = inRecipient && ['No HP', 'Nama', 'Alamat', 'Schedule', 'Receive Date'].includes(name);
         const vClean = String(v).replace(/^[\u00A9\u00AE\u2122\u2022\u00B7\u00B0\u00BA\u00AB\u00BB\u2018\u2019\u201C\u201D\s]+/, '').trim();
         const isRecipientName = name === 'Nama' && /(?:recipient|recepient|receiver|penerima)/i.test(k) && /name/i.test(k);
-        if (rec[name] === undefined || fromRecipient || isRecipientName) rec[name] = vClean;   // duplikat: simpan yang pertama, kecuali dari Recipient Information
+        let vv = vClean;
+        if ((name === 'Voucher' || name === 'Poin') && /^-?(?:rp\.?\s*)?\d/i.test(vv)) {
+          const mm = vv.match(/^-?(?:rp\.?\s*)?\d[\d.,]*/i);
+          if (mm) vv = mm[0].trim();   // buang embel-embel kayak "Lihat Detail"
+        }
+        if (rec[name] === undefined || fromRecipient || isRecipientName) rec[name] = vv;   // duplikat: simpan yang pertama, kecuali dari Recipient Information
         lastKey = name;
       }
     } else if (lastKey && MULTILINE_KEYS.includes(lastKey)) {
@@ -730,11 +736,17 @@ function parseKV(record) {
         if (!row || /receive\s*date/i.test(row)) continue;
         const dts = [...row.matchAll(/\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}(?:\s*,?\s*(?:\d{1,2}[:.]\d{2}(?:[:.]?\d{2})?|\d{6}))?/g)];
         if (dts.length >= 2) {
-          const pick = dts.length >= 4 ? dts[3] : dts[dts.length - 1];
-          let rd = pick[0].replace(/\s+/g, ' ').trim();
-          rd = rd.replace(/(\d{2})(\d{2})(\d{2})$/, '$1:$2:$3');
-          if (!rec['Receive Date']) rec['Receive Date'] = rd;
-          const rest = row.slice(pick.index + pick[0].length).trim();
+          // Kolom tabel: Data Sent, Process Date, Delivery Date, Receive Date.
+          // Receive Date cuma diisi kalau tanggalnya beneran ada (4 tanggal);
+          // kalau cuma 3, sel Receive Date kosong -> jangan comot Delivery Date.
+          if (dts.length >= 4) {
+            const pick = dts[3];
+            let rd = pick[0].replace(/\s+/g, ' ').trim();
+            rd = rd.replace(/(\d{2})(\d{2})(\d{2})$/, '$1:$2:$3');
+            if (!rec['Receive Date']) rec['Receive Date'] = rd;
+          }
+          const lastDt = dts[dts.length - 1];
+          const rest = row.slice(lastDt.index + lastDt[0].length).trim();
           const pic = rest.replace(/^[\s\-–—]+/, '').replace(/\s+/g, ' ').trim().slice(0, 45);
           if (pic && /\d/.test(pic) && !rec['Store PIC']) rec['Store PIC'] = pic.replace(/^(\d{3,})\s+(?![-–—])([A-Za-z])/, '$1 - $2');
           break;
@@ -780,6 +792,15 @@ function parseKV(record) {
   if (!rec['Grand Total'] || !/\d/.test(rec['Grand Total'])) {
     const m = record.match(/grand\s*t[o0]tal[^\d\n]{0,24}(?:rp\.?\s*)?([\d][\d.,]*)/i);
     if (m) rec['Grand Total'] = m[1].replace(/[.,]+$/, '');
+  }
+  // cadangan Poin & Voucher: label ketutup noise / typo OCR / ada embel-embel
+  if (!rec['Voucher'] || !/\S/.test(rec['Voucher'])) {
+    const m = record.match(/(?:^|\n)[^\n]{0,20}\b(?:v[o0]u?c?h?e?r?s?|vocer)\b[^\d\n]{0,20}?((?:rp\.?\s*)?-?\d[\d.,]*)/i);
+    if (m) rec['Voucher'] = m[1].trim();
+  }
+  if (!rec['Poin'] || !/\S/.test(rec['Poin'])) {
+    const m = record.match(/(?:^|\n)[^\n]{0,20}\b(?:p[o0][il1]?n?t?s?|ponta)\b[^\d\n]{0,20}?(-?\d[\d.,]*)/i);
+    if (m) rec['Poin'] = m[1].trim();
   }
   // rapikan nomor order/shipment (termasuk typo OCR: 0- -> O-, 5- -> S-)
   const code = s => { const m = String(s).match(/\d{6}-[A-Z0-9]{4,12}/i); return m ? m[0].toUpperCase() : null; };
