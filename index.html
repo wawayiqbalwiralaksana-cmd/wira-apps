@@ -489,7 +489,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-40';
+const BUILD = '20261222-41';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -1327,21 +1327,54 @@ function clearPreview() {
 $('#btnPreviewClose').addEventListener('click', clearPreview);
 $('#imgPreview').addEventListener('click', () => $('#imgPreviewWrap').classList.toggle('zoom'));
 
+const ocrCache = new Map(); // hasil scan yang sama dalam 1 sesi langsung pakai ulang
+// screenshot HP resolusi tinggi dipotong ke sisi maks 1600px — OCR ~2x lebih cepat, teks tetap kebaca
+async function shrinkForOcr(file, maxSide = 1600) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const w0 = bmp.width, h0 = bmp.height, m = Math.max(w0, h0);
+    if (m <= maxSide) { if (bmp.close) bmp.close(); return file; }
+    const sc = maxSide / m;
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(w0 * sc); cv.height = Math.round(h0 * sc);
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, cv.width, cv.height);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+    if (!blob) return file;
+    return new File([blob], (file.name || 'screenshot').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch (e) { return file; }
+}
 async function runOcr(file) {
   showPreview(file);
+  const key = [file.name, file.size, file.lastModified].join('|');
+  const cached = ocrCache.get(key);
   const btn = $('#btnOcr');
-  btn.disabled = true; btn.textContent = 'Menyiapkan OCR…';
+  btn.disabled = true; btn.textContent = 'Membaca gambar…';
   try {
+    if (cached) {
+      ocrHints = cached.hints;
+      $('#raw').value = cached.txt;
+      rawAutoHidden = true; setRawVisible(false);
+      render();
+      toast('Gambar dibaca — cek hasilnya');
+      return;
+    }
+    btn.textContent = paddleOCR ? 'Membaca gambar…' : 'Menyiapkan OCR…';
     await new Promise(r => setTimeout(r, 30));
     const ocr = await loadPaddle();
     btn.textContent = 'Membaca gambar…';
     await new Promise(r => setTimeout(r, 30));
-    const out = await ocr.predict(file);
+    const img = await shrinkForOcr(file, 1600);
+    const out = await ocr.predict(img);
     const res = out && out[0];
     const lines = itemsToLines(res);
     const txt = lines.join('\n').trim();
     if (!txt) throw new Error('Tidak ada teks terbaca');
     try { ocrHints = extractTableHints(res); } catch (e) { ocrHints = null; }
+    ocrCache.set(key, { txt, hints: ocrHints });
+    if (ocrCache.size > 10) ocrCache.delete(ocrCache.keys().next().value);
     $('#raw').value = txt;
     rawAutoHidden = true; setRawVisible(false);
     render();
@@ -1351,6 +1384,21 @@ async function runOcr(file) {
   } finally {
     btn.disabled = false; btn.textContent = 'Dari gambar';
   }
+}
+// SW cache aset (model/vendor/jsdelivr) + preload OCR di latar biar scan pertama nggak nunggu
+async function warmupOcr() {
+  if (!navigator.onLine) return;
+  const conn = navigator.connection;
+  if (conn && conn.saveData) return;
+  try {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      await navigator.serviceWorker.register('./sw.js');
+      await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 1200))]);
+    }
+  } catch (e) {}
+  const go = () => { loadPaddle().catch(() => {}); };
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 });
+  else setTimeout(go, 600);
 }
 $('#btnOcr').addEventListener('click', () => $('#fileOcr').click());
 $('#fileOcr').addEventListener('change', e => {
@@ -1912,6 +1960,7 @@ $('#verTag').textContent = BUILD;
 })();
 applyControls();
 render();
+setTimeout(() => { warmupOcr(); }, 350);
 // kalau versi di server lebih baru, reload sekali (cache-busting) biar nggak stuck di versi lama
 try {
   fetch(location.href, { cache: 'no-store' }).then(r => r.text()).then(t => {
