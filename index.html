@@ -295,6 +295,33 @@
     .grid{grid-template-columns:1fr}
     .rek-pop{top:78px;left:14px;right:14px;width:auto}
   }
+  /* ===== Responsif fluid: kartu ikut ukuran layar ===== */
+  :root{ --f: clamp(14.5px, .5vw + 9.5px, 18.5px); }
+  .wrap{max-width:1720px}
+  body{font-size:var(--f);padding:clamp(12px,1.2vw,26px) clamp(10px,1.6vw,30px) clamp(32px,4vw,64px)}
+  header h1{font-size:clamp(21px,1.1vw + 12px,34px)}
+  header .sub{font-size:calc(var(--f) - 1.5px)}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:clamp(12px,1.2vw,22px)}
+  .card{padding:clamp(14px,1.15vw,24px);border-radius:clamp(18px,1.2vw,24px)}
+  .st{font-size:calc(var(--f) + 1px)}
+  .st .n{width:calc(var(--f)*1.7);height:calc(var(--f)*1.7);font-size:calc(var(--f) - 2px)}
+  textarea{font-size:calc(var(--f) - 1px);padding:clamp(10px,.9vw,15px)}
+  button{font-size:calc(var(--f) - 1px);padding:clamp(7px,.6vw,10px) clamp(12px,.9vw,16px)}
+  button.sm{font-size:calc(var(--f) - 2px);padding:clamp(5px,.45vw,8px) clamp(9px,.7vw,12px)}
+  button.big{font-size:calc(var(--f) + 1px);padding:clamp(12px,1vw,16px)}
+  label.f,div.f{font-size:calc(var(--f) - 2px)}
+  input[type=text],input[type=password],select{font-size:calc(var(--f) - 1px);padding:clamp(6px,.5vw,9px) clamp(8px,.7vw,11px)}
+  .hint{font-size:calc(var(--f) - 2px)}
+  .preview img{max-height:clamp(300px,38vh,560px)}
+  .rek-pop{width:min(clamp(330px,32vw,520px),calc(100vw - 28px))}
+  .rule{grid-template-columns:clamp(120px,10vw,170px) 1fr clamp(90px,8vw,120px) 30px}
+  .res{font-size:calc(var(--f) - 1px)}
+  .res .rekno{font-size:calc(var(--f) + 1px)}
+  .hitem .t1{font-size:calc(var(--f) - 1.5px)}
+  .hitem .t2,.hitem .detail{font-size:calc(var(--f) - 2.5px)}
+  .bal{font-size:calc(var(--f) - 2px)}
+  .hist .hd h4{font-size:calc(var(--f) - 2.5px)}
+  @media (max-width:640px){ .rule{grid-template-columns:1fr 1fr} }
   *{scrollbar-width:thin;scrollbar-color:rgba(110,215,255,.35) transparent}
   ::-webkit-scrollbar{width:9px;height:9px}
   ::-webkit-scrollbar-thumb{background:linear-gradient(#6fe6ff,#9b8cff);border-radius:99px}
@@ -462,7 +489,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-39';
+const BUILD = '20261222-40';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
