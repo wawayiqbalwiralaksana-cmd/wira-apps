@@ -489,7 +489,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-43';
+const BUILD = '20261222-44';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -643,6 +643,7 @@ function pairsInLine(line) {
   }
   for (const m of line.matchAll(knownLabelRe())) {
     const keyStart = m.index;
+    if (keyStart > 0 && /[A-Za-z0-9\/-]/.test(line[keyStart - 1])) continue; // label nempel di kata lain, mis. "A-Poin"
     const valStart = m.index + m[0].length;
     if (starts.some(s => s.valStart === valStart)) continue;
     starts.push({ keyStart, valStart, key: m[1].trim() });
@@ -827,14 +828,26 @@ function parseKV(record) {
     if (m) rec['Grand Total'] = m[1].replace(/[.,]+$/, '');
   }
   // cadangan Poin & Voucher: label ketutup noise / typo OCR / ada embel-embel
-  if (!rec['Voucher'] || !/\S/.test(rec['Voucher'])) {
-    const m = record.match(/(?:^|[^a-z0-9-])(?:v[o0]u?c?h?e?r?s?|vocer)(?![a-z])[ \t:：=~-]{0,6}((?:rp\.?\s*)?-?\d[\d.,]*)/i);
-    if (m) rec['Voucher'] = m[1].trim();
-  }
-  if (!rec['Poin'] || !/\S/.test(rec['Poin'])) {
-    const m = record.match(/(?:^|[^a-z0-9-])(?:p[o0][il1]?n?t?s?|ponta)(?![a-z])[ \t:：=~-]{0,6}((?:rp\.?\s*)?-?\d[\d.,]*)/i);
-    if (m) rec['Poin'] = m[1].trim();
-  }
+  // Voucher & Poin: nilai wajib angka (buang sampah non-angka), lalu cari label di mana pun dalam baris.
+  // Toleran typo OCR (Ponta/Pomta/Polnt/Point(s)/Vouchar/Vocer) & abaikan token metode bayar "A-Poin".
+  const onlyNum = v => {
+    const m = String(v || '').trim().match(/^-?(?:rp\.?\s*)?\d[\d.,]*/i);
+    return m ? m[0].trim() : '';
+  };
+  const lastLabelledNum = (text, re) => {
+    let last = '', m;
+    re.lastIndex = 0;
+    while ((m = re.exec(text))) { last = m[1].trim(); if (!m[0].length) re.lastIndex++; }
+    return last;
+  };
+  const recNoApoin = record.replace(/\bA[-\s]?p[o0][il1][mn]?t?(?:a|s|sa)?\b/gi, ' ');
+  const VOUCHER_NUM_RE = /(?:^|[^a-z0-9-])(?:v[o0a4]u?c?h?[ae]?r?s?|vocer)(?![a-z])[ \t:：=~-]{0,6}((?:rp\.?\s*)?-?\d[\d.,]*)/gi;
+  const POIN_NUM_RE = /(?:^|[^a-z0-9-])(?:p[o0][il1]?[mn]?t?(?:a|s|sa)?)(?![a-z])[ \t:：=~-]{0,6}((?:rp\.?\s*)?-?\d[\d.,]*)/gi;
+  if ('Voucher' in rec) rec['Voucher'] = onlyNum(rec['Voucher']);
+  if ('Poin' in rec) rec['Poin'] = onlyNum(rec['Poin']);
+  // utamakan kemunculan terakhir yang valid (baris Order Summary asli ada di bawah; label lama dari panel kanan diabaikan)
+  const vLast = lastLabelledNum(recNoApoin, VOUCHER_NUM_RE); if (vLast) rec['Voucher'] = vLast;
+  const pLast = lastLabelledNum(recNoApoin, POIN_NUM_RE); if (pLast) rec['Poin'] = pLast;
   // rapikan nomor order/shipment (termasuk typo OCR: 0- -> O-, 5- -> S-)
   const code = s => { const m = String(s).match(/\d{6}-[A-Z0-9]{4,12}/i); return m ? m[0].toUpperCase() : null; };
   // No Shipment tahan OCR: prefix S/5/$, spasi/tanda hubung acak, l/I -> 1, O -> 0
