@@ -378,7 +378,10 @@
   .rp-tktmeta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .rp-tktno{font-size:11.5px;font-weight:700;color:#eef4ff;font-variant-numeric:tabular-nums;letter-spacing:.1px}
   .rp-tktdt{font-size:10px;color:#8b95a8;font-variant-numeric:tabular-nums}
-  .rp-tktcat{display:block;font-size:10px;color:#8b95a8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rp-tktcat{display:flex;align-items:flex-start;gap:6px;width:100%;max-width:100%;margin-top:5px;padding:3px 7px 4px;border-radius:7px;background:rgba(124,108,240,.16);border:1px solid rgba(124,108,240,.4);color:#ece7ff;font-size:11px;font-weight:700;line-height:1.45;white-space:normal;overflow-wrap:anywhere;text-align:left}
+  .rp-tktcat b{flex:none;font-size:8.5px;font-weight:750;letter-spacing:.55px;text-transform:uppercase;color:#b9a9ff;padding-top:2px}
+  .rp-tktcat span{min-width:0}
+  .rp-dcat{margin-top:8px}
   .rp-snip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;line-height:1.5;color:#a9b6c9;margin-top:4px;overflow-wrap:anywhere}
   .rp-snip.none{color:#66748a;font-style:italic}
   .rp-catfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 14px 12px;font-size:10.5px;color:#77869c}
@@ -612,7 +615,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-51';
+const BUILD = '20261227-52';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -2164,7 +2167,7 @@ function repoTicketHtml(cat, e, opts) {
   return '<button type="button" class="rp-tkt' + (sel ? ' sel' : '') + '" data-rp-ticket="' + escHtml(String(e[1])) + '" data-rp-date="' + escHtml(String(e[0])) + '" data-rp-cat="' + escHtml(cat) + '" title="' + (has ? 'Klik buat lihat comment' : 'Nggak ada comment') + '">' +
     '<span class="rp-dot' + (has ? '' : ' none') + '"></span>' +
     '<span class="rp-tktbody"><span class="rp-tktmeta"><span class="rp-tktno">' + escHtml(String(e[1])) + '</span><span class="rp-tktdt">' + repoFmtDate(e[0]) + '</span></span>' +
-    (opts && opts.showCat ? '<span class="rp-tktcat">' + escHtml(cat) + '</span>' : '') +
+    (opts && opts.showCat ? '<span class="rp-tktcat"><b>Kategori</b><span>' + escHtml(cat) + '</span></span>' : '') +
     '<span class="rp-snip' + (has ? '' : ' none') + '">' + escHtml(snip) + '</span></span></button>';
 }
 function repoRenderPills() {
@@ -2203,7 +2206,8 @@ function repoRenderDrawer() {
   const has = !!e[2];
   box.innerHTML = head +
     '<div class="rp-did">' + escHtml(String(e[1])) + '</div>' +
-    '<div class="rp-dsub">' + repoFmtDate(e[0]) + ' · ' + escHtml(s.cat) + '</div>' +
+    '<div class="rp-dsub">' + repoFmtDate(e[0]) + '</div>' +
+    '<div class="rp-tktcat rp-dcat"><b>Kategori</b><span>' + escHtml(s.cat) + '</span></div>' +
     '<div class="rp-dlabel"><i></i>COMMENT DARI EXCEL</div>' +
     (has ? '<p class="rp-dtext">' + escHtml(e[2]) + '</p>' : '<div class="rp-dempty">Tiket ini nggak punya comment di cell Excel.</div>') +
     '<div class="rp-dnote">Tanda oranye = tiket punya comment · klik kartu lain buat ganti detail</div>';
