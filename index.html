@@ -472,6 +472,94 @@
     .th-fab svg{width:26px;height:26px}
     .th-panel{left:10px;right:10px;bottom:126px;width:auto;height:min(72vh,calc(100vh - 144px));border-radius:16px}
   }
+  /* ===== Bank Data: index & search teks/tabel ===== */
+  #viewBank{position:relative;left:50%;width:min(1180px,calc(100vw - 28px));margin-left:calc(min(1180px,calc(100vw - 28px)) / -2)}
+  .bk-shell{background:#11131a;border:1px solid rgba(126,214,255,.16);border-radius:18px;padding:0;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .bk-top{min-height:56px;display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(9,12,18,.65);flex-wrap:wrap}
+  .bk-logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#177f8d,#74e6ff);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#06232a;flex:none}
+  .bk-brand{font-size:13.5px;font-weight:700;letter-spacing:-.1px;color:#eef4ff}
+  .bk-brand span{color:#8b95a8;font-weight:500;margin-left:5px}
+  .bk-topright{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  #bankStats{font-size:10.5px;color:#b8c6dc;background:rgba(7,22,32,.7);border:1px solid rgba(126,214,255,.2);border-radius:999px;padding:3px 9px;line-height:1.45;white-space:normal;text-align:right}
+  .bk-sub{display:flex;align-items:center;gap:12px;padding:18px 20px 12px;flex-wrap:wrap}
+  .bk-subleft{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .bk-sub h2{margin:0;font-size:20px;line-height:1.2;font-weight:750;letter-spacing:-.3px;color:#f1f6ff}
+  .bk-subleft > span{font-size:11.5px;color:#8b95a8}
+  .bk-searchwrap{position:relative;flex:1;min-width:220px;margin-left:auto}
+  .bk-searchwrap > svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#7f93aa;pointer-events:none}
+  #bankSearch{width:100%;box-sizing:border-box;padding:10px 34px 10px 34px;background:#0c1118;border:1px solid rgba(126,214,255,.22);border-radius:12px;color:#eef4ff;font:inherit;font-size:13px;line-height:1.4;outline:none;-webkit-appearance:none;appearance:none}
+  #bankSearch::-webkit-search-cancel-button{display:none}
+  #bankSearch::placeholder{color:#6f8398}
+  #bankSearch:focus{border-color:#74e6ff;box-shadow:0 0 0 3px rgba(116,230,255,.12)}
+  .bk-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;padding:0;border-radius:50%;border:1px solid transparent;background:rgba(126,214,255,.08);color:#a9bdd2;font:inherit;font-size:16px;line-height:1;cursor:pointer}
+  .bk-clear:hover{background:rgba(126,214,255,.18);color:#fff}
+  .bk-pills{display:flex;gap:7px;flex-wrap:wrap;padding:0 20px 12px}
+  .bk-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid rgba(126,214,255,.18);background:rgba(126,214,255,.06);color:#aebfd4;font:inherit;font-size:11px;line-height:1.4;padding:5px 11px;cursor:pointer;white-space:nowrap}
+  .bk-pill b{font-weight:650;font-size:9.5px;opacity:.65}
+  .bk-pill:hover{border-color:rgba(126,214,255,.36);color:#eafaff}
+  .bk-pill.on{background:rgba(116,230,255,.18);border-color:rgba(116,230,255,.58);color:#f1fdff;font-weight:650}
+  .bk-meta{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 20px;border-top:1px solid rgba(126,214,255,.09);border-bottom:1px solid rgba(126,214,255,.09);background:rgba(9,12,18,.38);font-size:11px;line-height:1.5;color:#8fa3b8}
+  .bk-meta b{color:#dce9f7;font-weight:650}
+  .bk-ocrnote{font-size:10.5px;color:#ffd166;background:rgba(255,209,102,.07);border:1px solid rgba(255,209,102,.18);border-radius:999px;padding:2px 8px}
+  .bk-list{padding:14px 14px 94px;display:flex;flex-direction:column;gap:8px}
+  .bk-item{background:#0d141d;border:1px solid rgba(126,214,255,.13);border-radius:12px;overflow:hidden;transition:border-color .15s ease,background .15s ease}
+  .bk-item.open{border-color:rgba(126,214,255,.36);background:#0f1923}
+  .bk-head{display:flex;width:100%;gap:10px;align-items:flex-start;padding:10px 12px;background:transparent;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .bk-head:hover{background:rgba(126,214,255,.04)}
+  .bk-head:focus-visible{outline:2px solid rgba(116,230,255,.55);outline-offset:-2px}
+  .bk-badge{flex:none;margin-top:1px;border-radius:5px;padding:3px 7px;font-size:9px;font-weight:700;letter-spacing:.35px;line-height:1.4;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(255,255,255,.14);color:#c9d6e6;background:rgba(255,255,255,.05)}
+  .bk-badge[data-b="People"]{color:#cfc8ff;background:rgba(124,108,240,.16);border-color:rgba(124,108,240,.4)}
+  .bk-badge[data-b="Product"]{color:#a9f7d9;background:rgba(92,240,184,.11);border-color:rgba(92,240,184,.34)}
+  .bk-badge[data-b="Process"]{color:#ffe0a3;background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.3)}
+  .bk-badge[data-b="Place"]{color:#ffc0c0;background:rgba(255,138,138,.1);border-color:rgba(255,138,138,.3)}
+  .bk-badge[data-b="Alfagift"]{color:#bcefff;background:rgba(116,230,255,.12);border-color:rgba(116,230,255,.34)}
+  .bk-badge[data-b="Info Terbaru"]{color:#ffd9ae;background:rgba(255,184,107,.13);border-color:rgba(255,184,107,.36)}
+  .bk-badge[data-b="Umum"]{color:#c9d6e6;background:rgba(184,198,220,.08);border-color:rgba(184,198,220,.24)}
+  .bk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .bk-title{font-size:12.5px;font-weight:650;line-height:1.45;color:#eef4ff;overflow-wrap:anywhere}
+  .bk-subline{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:10px;line-height:1.45;color:#7e92a8}
+  .bk-subline span{white-space:nowrap}
+  .bk-tag{font-size:9px;line-height:1.45;color:#ffd166;border:1px solid rgba(255,209,102,.24);background:rgba(255,209,102,.06);border-radius:999px;padding:1px 6px;white-space:nowrap}
+  .bk-chev{flex:none;color:#6f849b;font-size:16px;line-height:1;margin-top:3px;transition:transform .15s ease,color .15s ease}
+  .bk-item.open .bk-chev{transform:rotate(90deg);color:#9ef0ff}
+  .bk-snippet{margin:0 12px 10px 12px;padding:8px 10px;border-radius:8px;background:rgba(8,14,22,.62);border:1px solid rgba(126,214,255,.08);font-size:11px;line-height:1.6;color:#aebccd;overflow-wrap:anywhere}
+  .bk-snippet mark,.bk-detail mark,.bk-title mark{background:rgba(255,209,102,.22);color:#ffe6a6;border-radius:3px;padding:0 2px}
+  .bk-detail{padding:2px 12px 13px;border-top:1px solid rgba(126,214,255,.1)}
+  .bk-detail.hidden{display:none!important}
+  .bk-detail p{margin:9px 0 0;font-size:12px;line-height:1.65;color:#cfdae8;white-space:pre-line;overflow-wrap:anywhere}
+  .bk-tw{overflow-x:auto;margin-top:9px;border:1px solid rgba(126,214,255,.13);border-radius:9px;background:#0a1018}
+  .bk-table{width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.55;color:#cfdae8;min-width:420px}
+  .bk-table th{padding:7px 9px;text-align:left;font-weight:650;color:#dff6ff;background:rgba(126,214,255,.07);border-bottom:1px solid rgba(126,214,255,.16);white-space:nowrap}
+  .bk-table td{padding:8px 9px;border-top:1px solid rgba(126,214,255,.08);vertical-align:top;white-space:pre-line;overflow-wrap:anywhere;min-width:110px}
+  .bk-table tbody tr:first-child td{border-top:0}
+  .bk-table.kv td:first-child{width:28%;font-weight:600;color:#e6f1fb;background:rgba(126,214,255,.035);min-width:130px}
+  .bk-fields{margin-top:9px;border:1px solid rgba(126,214,255,.13);border-radius:9px;background:#0a1018;overflow:hidden}
+  .bk-field{padding:9px 10px;border-top:1px solid rgba(126,214,255,.08)}
+  .bk-field:first-child{border-top:0}
+  .bk-fk{font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#7f99b0;margin-bottom:4px}
+  .bk-fv{font-size:12px;line-height:1.65;color:#d7e2ef;white-space:pre-line;overflow-wrap:anywhere}
+  .bk-visualnote{margin:10px 0 0;padding:8px 10px;border-radius:8px;font-size:11px;line-height:1.6;color:#ffd166;background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.18)}
+  .bk-macros{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .bk-macro{display:flex;gap:8px;align-items:flex-start;padding:8px 9px;border-radius:8px;border:1px solid rgba(92,240,184,.22);background:rgba(92,240,184,.05)}
+  .bk-macro code{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10.5px;line-height:1.55;color:#bdf7df;white-space:pre-wrap;overflow-wrap:anywhere}
+  .bk-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
+  .bk-btn{border:1px solid rgba(126,214,255,.24);background:rgba(126,214,255,.07);color:#bfeaff;border-radius:8px;padding:5px 9px;font:inherit;font-size:10.5px;line-height:1.4;cursor:pointer;white-space:nowrap}
+  .bk-btn:hover{background:rgba(126,214,255,.15);border-color:rgba(126,214,255,.42);color:#fff}
+  .bk-btn.ok{color:#7df5c4;border-color:rgba(92,240,184,.45);background:rgba(92,240,184,.08)}
+  .bk-footline{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(126,214,255,.1);font-size:10px;line-height:1.55;color:#7f93aa;display:flex;gap:7px;flex-wrap:wrap}
+  .bk-empty{padding:34px 18px;text-align:center;color:#8fa3b8;font-size:12.5px;line-height:1.65}
+  .bk-empty b{color:#eef4ff}
+  @media (max-width:640px){
+    #viewBank{width:calc(100vw - 20px);margin-left:calc((100vw - 20px) / -2)}
+    .bk-top,.bk-sub,.bk-pills,.bk-meta{padding-left:13px;padding-right:13px}
+    .bk-list{padding:10px 8px 82px}
+    .bk-head{gap:8px;padding:10px}
+    .bk-title{font-size:12px}
+    .bk-snippet{margin:0 10px 9px}
+    .bk-detail{padding:2px 10px 12px}
+    .bk-table{font-size:11px;min-width:360px}
+    .bk-searchwrap{min-width:100%;margin-left:0}
+  }
 </style>
 </head>
 <body>
@@ -488,6 +576,7 @@
   <div class="tabbar" role="tablist" aria-label="Menu Wira Apps">
     <button class="tab on" id="tabToolBtn" data-tab="tool" role="tab" aria-selected="true">Parser Order</button>
     <button class="tab" id="tabRepoBtn" data-tab="repo" role="tab" aria-selected="false">Repositori Escalated 2026</button>
+    <button class="tab" id="tabBankBtn" data-tab="bank" role="tab" aria-selected="false">Bank Data</button>
   </div>
 
   <div id="viewTool">
@@ -659,6 +748,27 @@
     </div>
   </section>
 
+  <section id="viewBank" class="hidden" role="tabpanel" aria-label="Bank Data">
+    <div class="card bk-shell">
+      <div class="bk-top">
+        <span class="bk-logo" aria-hidden="true">B</span>
+        <div class="bk-brand">Bank Data <span>penentuan kategori &amp; respon</span></div>
+        <div class="bk-topright"><span id="bankStats">—</span></div>
+      </div>
+      <div class="bk-sub">
+        <div class="bk-subleft"><h2>Cari panduan</h2><span id="bankUpdated">—</span></div>
+        <div class="bk-searchwrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="bankSearch" placeholder="Cari keyword, mis. qris batpay, poin terpotong, paklaring..." aria-label="Cari di Bank Data" autocomplete="off" spellcheck="false">
+          <button type="button" id="bankClear" class="bk-clear hidden" aria-label="Hapus pencarian">×</button>
+        </div>
+      </div>
+      <div class="bk-pills" id="bankPills" aria-label="Filter pilar Bank Data"></div>
+      <div class="bk-meta" id="bankMeta" aria-live="polite"></div>
+      <div class="bk-list" id="bankList"><div class="bk-empty">Buka tab Bank Data buat memuat index</div></div>
+    </div>
+  </section>
+
   <!-- Thread: perbaiki kalimat buat konsumen -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <symbol id="th-logo" viewBox="0 0 32 32">
@@ -718,7 +828,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-55';
+const BUILD = '20261227-56';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -2472,23 +2582,36 @@ function repoInit() {
   const repoBtn = document.getElementById('tabRepoBtn');
   const viewTool = document.getElementById('viewTool');
   const viewRepo = document.getElementById('viewRepo');
+  const bankBtn = document.getElementById('tabBankBtn');
+  const viewBank = document.getElementById('viewBank');
   if (!toolBtn || !repoBtn || !viewTool || !viewRepo) return;
   const showTab = tab => {
     const isRepo = tab === 'repo';
-    toolBtn.classList.toggle('on', !isRepo);
+    const isBank = tab === 'bank';
+    const isTool = !isRepo && !isBank;
+    toolBtn.classList.toggle('on', isTool);
     repoBtn.classList.toggle('on', isRepo);
-    toolBtn.setAttribute('aria-selected', String(!isRepo));
+    toolBtn.setAttribute('aria-selected', String(isTool));
     repoBtn.setAttribute('aria-selected', String(isRepo));
-    viewTool.classList.toggle('hidden', isRepo);
+    viewTool.classList.toggle('hidden', !isTool);
     viewRepo.classList.toggle('hidden', !isRepo);
-    if (isRepo) {
+    if (bankBtn) {
+      bankBtn.classList.toggle('on', isBank);
+      bankBtn.setAttribute('aria-selected', String(isBank));
+    }
+    if (viewBank) viewBank.classList.toggle('hidden', !isBank);
+    if (!isTool) {
       const rek = document.getElementById('rekCard');
       if (rek) rek.classList.remove('open');
-      if (!repoLoaded) repoInit();
+    }
+    if (isRepo && !repoLoaded) repoInit();
+    if (isBank) {
+      try { window.dispatchEvent(new Event('banktab:open')); } catch (e) {}
     }
   };
   toolBtn.addEventListener('click', () => showTab('tool'));
   repoBtn.addEventListener('click', () => showTab('repo'));
+  if (bankBtn) bankBtn.addEventListener('click', () => showTab('bank'));
 
   const search = document.getElementById('repoSearch');
   if (search) search.addEventListener('input', () => {
@@ -2576,7 +2699,8 @@ function repoInit() {
   });
   const rekBtn = document.getElementById('btnRekToggle');
   if (rekBtn) rekBtn.addEventListener('click', () => {
-    if (!viewRepo.classList.contains('hidden')) showTab('tool');
+    const vb = document.getElementById('viewBank');
+    if (!viewRepo.classList.contains('hidden') || (vb && !vb.classList.contains('hidden'))) showTab('tool');
   }, true);
 })();
 
@@ -2797,6 +2921,390 @@ try {
       fab.focus();
     }
   }, true);
+})();
+
+// === Bank Data: index & search teks/tabel ===
+(function initBank() {
+  const view = document.getElementById('viewBank');
+  const input = document.getElementById('bankSearch');
+  const clearBtn = document.getElementById('bankClear');
+  const pillsEl = document.getElementById('bankPills');
+  const metaEl = document.getElementById('bankMeta');
+  const listEl = document.getElementById('bankList');
+  const statsEl = document.getElementById('bankStats');
+  const updatedEl = document.getElementById('bankUpdated');
+  if (!view || !input || !pillsEl || !metaEl || !listEl) return;
+
+  const FILTER_ORDER = ['People', 'Product', 'Process', 'Place', 'Alfagift', 'Info Terbaru', 'Umum'];
+  const STORE_OPEN = 'wira.bank.open.v1';
+  let loaded = false, loading = false, loadError = '';
+  let data = null, all = [], byId = new Map();
+  let q = '', filter = 'all';
+  let lastTerms = [];
+  let openIds = new Set();
+  try {
+    const savedOpen = JSON.parse(localStorage.getItem(STORE_OPEN) || '[]');
+    if (Array.isArray(savedOpen)) openIds = new Set(savedOpen.filter(x => typeof x === 'string'));
+  } catch (e) {}
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function saveOpen() {
+    try { localStorage.setItem(STORE_OPEN, JSON.stringify(Array.from(openIds).slice(-80))); } catch (e) {}
+  }
+  function tokensOf(query) {
+    const out = [];
+    const rx = /"([^"]+)"|([^\s,]+)/g;
+    let m;
+    while ((m = rx.exec(String(query || '')))) {
+      let t = (m[1] || m[2] || '').replace(/^[()'"“”]+|[()'"“”.,;:]+$/g, '').trim().toLowerCase();
+      if (t && out.indexOf(t) < 0) out.push(t);
+    }
+    return out;
+  }
+  function highlight(raw, terms) {
+    const text = String(raw == null ? '' : raw);
+    if (!terms || !terms.length) return esc(text);
+    const pats = terms.slice().sort((a, b) => b.length - a.length)
+      .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(Boolean);
+    if (!pats.length) return esc(text);
+    const rx = new RegExp('(' + pats.join('|') + ')', 'gi');
+    let out = '', last = 0, m;
+    while ((m = rx.exec(text))) {
+      if (m[0].length === 0) { rx.lastIndex++; continue; }
+      if (m.index > last) out += esc(text.slice(last, m.index));
+      out += '<mark>' + esc(m[0]) + '</mark>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(text.slice(last));
+  }
+  function entryHay(e) {
+    return [e.text || '', e.title || '', e.group || '', e.pilar || '', e.bucket || '', e.updated || '', e.pic || ''].join('\n').toLowerCase();
+  }
+  function scoreEntry(e, terms) {
+    const title = (e.title || '').toLowerCase();
+    let score = 0;
+    for (const t of terms) {
+      const idx = e._hay.indexOf(t);
+      if (idx < 0) return null;
+      score += 4;
+      if (title.indexOf(t) >= 0) score += 12;
+      let occ = 0, pos = idx;
+      while (pos >= 0 && occ < 6) { occ++; pos = e._hay.indexOf(t, pos + t.length); }
+      score += occ;
+    }
+    return score;
+  }
+  function scorePartial(e, terms) {
+    const title = (e.title || '').toLowerCase();
+    let score = 0, hit = 0;
+    for (const t of terms) {
+      const idx = e._hay.indexOf(t);
+      if (idx < 0) continue;
+      hit++;
+      score += 3;
+      if (title.indexOf(t) >= 0) score += 8;
+    }
+    return hit ? score : null;
+  }
+  function computeResults() {
+    const terms = tokensOf(q);
+    lastTerms = terms;
+    const scoped = all.filter(e => filter === 'all' || e.bucket === filter);
+    if (!terms.length) return { items: scoped.map(e => ({ e, score: 0 })), partial: false, terms };
+    const exact = [];
+    for (const e of scoped) {
+      const s = scoreEntry(e, terms);
+      if (s !== null) exact.push({ e, score: s });
+    }
+    if (exact.length) {
+      exact.sort((a, b) => b.score - a.score || a.e.order - b.e.order);
+      return { items: exact, partial: false, terms };
+    }
+    const partial = [];
+    for (const e of scoped) {
+      const s = scorePartial(e, terms);
+      if (s !== null) partial.push({ e, score: s });
+    }
+    partial.sort((a, b) => b.score - a.score || a.e.order - b.e.order);
+    return { items: partial, partial: partial.length > 0, terms };
+  }
+  function makeSnippet(e, terms) {
+    if (!terms || !terms.length) return '';
+    const text = String(e.text || '');
+    const low = text.toLowerCase();
+    let hit = -1;
+    const sorted = terms.slice().sort((a, b) => b.length - a.length);
+    for (const t of sorted) {
+      const idx = low.indexOf(t);
+      if (idx >= 0 && (hit < 0 || idx < hit)) hit = idx;
+    }
+    if (hit < 0) return '';
+    let start = Math.max(0, hit - 85);
+    let end = Math.min(text.length, hit + 230);
+    if (start > 0) {
+      const sp = text.indexOf(' ', start);
+      if (sp >= 0 && sp - start < 24) start = sp + 1;
+    }
+    if (end < text.length) {
+      const sp = text.lastIndexOf(' ', end);
+      if (sp > start + 120) end = sp;
+    }
+    const snip = text.slice(start, end).replace(/[ \t]+/g, ' ').replace(/\n+/g, ' / ').trim();
+    return (start > 0 ? '… ' : '') + highlight(snip, terms) + (end < text.length ? ' …' : '');
+  }
+  function tableHtml(b, terms) {
+    const headers = Array.isArray(b.headers) ? b.headers : [];
+    const rows = Array.isArray(b.rows) ? b.rows : [];
+    const kv = !headers.length;
+    let html = '<div class="bk-tw"><table class="bk-table' + (kv ? ' kv' : '') + '">';
+    if (headers.length) {
+      html += '<thead><tr>' + headers.map(h => '<th>' + highlight(h, terms) + '</th>').join('') + '</tr></thead>';
+    }
+    html += '<tbody>' + rows.map(r => '<tr>' + (r || []).map(c => '<td>' + highlight(c, terms) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    return html;
+  }
+  function detailHtml(e, terms) {
+    let html = '';
+    for (const b of (e.blocks || [])) {
+      if (b.t === 'p') {
+        html += '<p>' + highlight(b.text, terms) + '</p>';
+      } else if (b.t === 'fields') {
+        html += '<div class="bk-fields">' + (b.items || []).map(it =>
+          '<div class="bk-field"><div class="bk-fk">' + esc(it.k) + '</div><div class="bk-fv">' + highlight(it.v, terms) + '</div></div>'
+        ).join('') + '</div>';
+      } else if (b.t === 'table') {
+        html += tableHtml(b, terms);
+      }
+    }
+    const hasBlocks = !!(e.blocks && e.blocks.length);
+    if (!hasBlocks && e.imageCount) {
+      html += '<div class="bk-visualnote">Isi bagian ini berupa gambar/matrix (' + e.imageCount + ' gambar). Teks di dalam gambar belum ikut dicari — masuk tahap OCR berikutnya.</div>';
+    } else if (!hasBlocks) {
+      html += '<div class="bk-visualnote">Belum ada konten teks di dokumen untuk bagian ini.</div>';
+    } else if (e.imageCount) {
+      html += '<div class="bk-visualnote">+' + e.imageCount + ' gambar/matrix di bagian ini — teks di dalam gambar belum ikut dicari (tahap OCR berikutnya).</div>';
+    }
+    if (e.macros && e.macros.length) {
+      html += '<div class="bk-macros">' + e.macros.map((m, i) =>
+        '<div class="bk-macro"><code>' + highlight(m, terms) + '</code><button type="button" class="bk-btn" data-bk-macro="' + i + '">Copy macro</button></div>'
+      ).join('') + '</div>';
+    }
+    html += '<div class="bk-actions"><button type="button" class="bk-btn" data-bk-copy="1">Copy teks bagian</button></div>';
+    const foot = [];
+    if (e.pic) foot.push('<span>PIC: ' + esc(e.pic) + '</span>');
+    if (e.updated) foot.push('<span>Update: ' + esc(String(e.updated).replace(/\s+/g, ' ')) + '</span>');
+    foot.push('<span>Sumber: Bank Data.docx</span>');
+    html += '<div class="bk-footline">' + foot.join('') + '</div>';
+    return html;
+  }
+  function sublineBits(e, terms) {
+    const bits = [];
+    if (e.group && e.group !== e.bucket && e.group !== e.title && e.group !== 'Informasi Terbaru') {
+      bits.push('<span>' + esc(e.group) + '</span>');
+    }
+    if (e.updated) bits.push('<span>' + esc(String(e.updated).replace(/\s+/g, ' ')) + '</span>');
+    if (e.imageCount) bits.push('<span class="bk-tag">' + e.imageCount + ' gambar</span>');
+    return bits.join('');
+  }
+  function cardHtml(e, terms) {
+    const open = openIds.has(e.id);
+    const title = highlight(e.title, terms);
+    const snip = makeSnippet(e, terms);
+    return '<article class="bk-item' + (open ? ' open' : '') + '" data-bk-id="' + esc(e.id) + '">' +
+      '<button type="button" class="bk-head" aria-expanded="' + String(open) + '">' +
+        '<span class="bk-badge" data-b="' + esc(e.bucket) + '">' + esc(e.bucket) + '</span>' +
+        '<span class="bk-main"><span class="bk-title">' + title + '</span>' +
+        '<span class="bk-subline">' + sublineBits(e, terms) + '</span></span>' +
+        '<span class="bk-chev" aria-hidden="true">›</span>' +
+      '</button>' +
+      (snip ? '<div class="bk-snippet">' + snip + '</div>' : '') +
+      '<div class="bk-detail' + (open ? '' : ' hidden') + '">' + (open ? detailHtml(e, terms) : '') + '</div>' +
+    '</article>';
+  }
+  function renderPills() {
+    const counts = (data && data.meta && data.meta.buckets) || {};
+    const total = all.length;
+    let html = '<button type="button" class="bk-pill' + (filter === 'all' ? ' on' : '') + '" data-bk-filter="all">Semua <b>' + total + '</b></button>';
+    for (const b of FILTER_ORDER) {
+      const n = counts[b] || 0;
+      if (!n) continue;
+      html += '<button type="button" class="bk-pill' + (filter === b ? ' on' : '') + '" data-bk-filter="' + esc(b) + '">' + esc(b) + ' <b>' + n + '</b></button>';
+    }
+    pillsEl.innerHTML = html;
+  }
+  function metaContent(res) {
+    const filterLabel = filter === 'all' ? '' : filter;
+    let left;
+    if (q.trim()) {
+      left = (res.partial ? 'Nggak ada yang cocok semua kata — ' : '') + '<b>' + res.items.length + '</b> hasil untuk “' + esc(q.trim()) + '”';
+    } else {
+      left = '<b>' + res.items.length + '</b> bagian' + (filterLabel ? ' · filter ' + esc(filterLabel) : '');
+    }
+    if (filterLabel && q.trim()) left += ' · filter ' + esc(filterLabel);
+    const imgOnly = all.filter(e => !e.blocks.length && e.imageCount > 0).length;
+    const right = imgOnly ? '<span class="bk-ocrnote">' + imgOnly + ' bagian masih berupa gambar — belum di-OCR</span>' : '';
+    return '<span>' + left + '</span>' + right;
+  }
+  function render() {
+    if (!loaded) {
+      renderPills();
+      statsEl.textContent = '—';
+      if (loading) {
+        metaEl.innerHTML = '<span>Memuat index Bank Data…</span>';
+        listEl.innerHTML = '<div class="bk-empty">Memuat index…</div>';
+      } else if (loadError) {
+        metaEl.innerHTML = '<span>Gagal memuat index</span>';
+        listEl.innerHTML = '<div class="bk-empty"><b>' + esc(loadError) + '</b><br>Cek koneksi lalu coba lagi.<br><br><button type="button" class="bk-btn" data-bk-retry="1">Coba lagi</button></div>';
+      } else {
+        metaEl.innerHTML = '';
+        listEl.innerHTML = '<div class="bk-empty">Klik tab Bank Data buat memuat index</div>';
+      }
+      return;
+    }
+    renderPills();
+    const res = computeResults();
+    metaEl.innerHTML = metaContent(res);
+    if (updatedEl) updatedEl.textContent = 'Update ' + ((data.meta && data.meta.docUpdated) || '—');
+    if (!res.items.length) {
+      let msg = 'Nggak ada yang cocok';
+      if (q.trim()) msg += ' untuk “' + esc(q.trim()) + '”' + (filter !== 'all' ? ' di ' + esc(filter) : '');
+      msg += '.<br>Coba keyword lain, kurangi kata, atau ganti filter pilar.';
+      if (all.some(e => !e.blocks.length && e.imageCount > 0)) {
+        msg += '<br><span style="color:#ffd166;font-size:11px">Ingat: isi bagian yang berupa gambar/matrix belum di-OCR, jadi keyword di dalam gambar belum ketemu.</span>';
+      }
+      listEl.innerHTML = '<div class="bk-empty"><b>' + msg + '</b></div>';
+      return;
+    }
+    listEl.innerHTML = res.items.map(it => cardHtml(it.e, res.terms)).join('');
+  }
+  function plainText(e) {
+    const lines = [];
+    if (e.group && e.group !== 'Informasi Terbaru' && e.group !== e.title) lines.push(e.group);
+    lines.push(e.title);
+    if (e.date) lines.push(e.date);
+    else if (e.updated) lines.push('Update: ' + e.updated);
+    for (const b of (e.blocks || [])) {
+      if (b.t === 'p') lines.push(b.text);
+      else if (b.t === 'fields') {
+        for (const it of (b.items || [])) lines.push(it.k + ': ' + it.v);
+      } else if (b.t === 'table') {
+        if (b.headers && b.headers.length) lines.push(b.headers.join(' | '));
+        for (const r of (b.rows || [])) lines.push((r || []).join(' | '));
+      }
+    }
+    if (e.macros && e.macros.length) {
+      for (const m of e.macros) lines.push('Macro: ' + m);
+    }
+    return lines.filter(x => x && String(x).trim()).join('\n');
+  }
+  function setup(bankData) {
+    data = bankData;
+    all = (bankData.entries || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    byId = new Map();
+    all.forEach(e => {
+      e._hay = entryHay(e);
+      byId.set(e.id, e);
+    });
+    loaded = true;
+    loading = false;
+    loadError = '';
+    statsEl.textContent = all.length + ' bagian · ' + ((bankData.meta && bankData.meta.info) || 0) + ' info terbaru';
+    if (updatedEl) updatedEl.textContent = 'Update ' + ((bankData.meta && bankData.meta.docUpdated) || '—');
+    render();
+  }
+  function ensureLoad(force) {
+    if (loaded || loading) return;
+    if (!force && window.BANK_DATA && Array.isArray(window.BANK_DATA.entries)) {
+      setup(window.BANK_DATA);
+      return;
+    }
+    loading = true;
+    loadError = '';
+    render();
+    const s = document.createElement('script');
+    s.src = 'bankdata.js?v=' + encodeURIComponent(BUILD) + (force ? '&t=' + Date.now() : '');
+    s.async = true;
+    s.onload = () => {
+      loading = false;
+      if (window.BANK_DATA && Array.isArray(window.BANK_DATA.entries)) setup(window.BANK_DATA);
+      else { loadError = 'Format index Bank Data nggak kebaca'; render(); }
+    };
+    s.onerror = () => {
+      loading = false;
+      loadError = 'Gagal memuat bankdata.js — cek koneksi atau deploy ulang';
+      render();
+    };
+    document.head.appendChild(s);
+  }
+
+  window.addEventListener('banktab:open', () => ensureLoad(false));
+  input.addEventListener('input', () => {
+    q = input.value;
+    if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+    render();
+  });
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    input.value = '';
+    q = '';
+    clearBtn.classList.add('hidden');
+    input.focus();
+    render();
+  });
+  pillsEl.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-bk-filter]') : null;
+    if (!b) return;
+    filter = b.getAttribute('data-bk-filter') || 'all';
+    render();
+  });
+  listEl.addEventListener('click', e => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const retry = t.closest('[data-bk-retry]');
+    if (retry) { loading = false; loadError = ''; ensureLoad(true); return; }
+    const copyAll = t.closest('[data-bk-copy]');
+    if (copyAll) {
+      const art = copyAll.closest('.bk-item');
+      const entry = art ? byId.get(art.getAttribute('data-bk-id')) : null;
+      if (!entry) return;
+      copy(plainText(entry), 'Teks bagian di-copy');
+      copyAll.textContent = 'Tersalin';
+      copyAll.classList.add('ok');
+      setTimeout(() => { if (copyAll.isConnected) { copyAll.textContent = 'Copy teks bagian'; copyAll.classList.remove('ok'); } }, 1400);
+      return;
+    }
+    const macroBtn = t.closest('[data-bk-macro]');
+    if (macroBtn) {
+      const art = macroBtn.closest('.bk-item');
+      const entry = art ? byId.get(art.getAttribute('data-bk-id')) : null;
+      const idx = Number(macroBtn.getAttribute('data-bk-macro'));
+      if (!entry || !entry.macros || !entry.macros[idx]) return;
+      copy(entry.macros[idx], 'Macro di-copy');
+      macroBtn.textContent = 'Tersalin';
+      macroBtn.classList.add('ok');
+      setTimeout(() => { if (macroBtn.isConnected) { macroBtn.textContent = 'Copy macro'; macroBtn.classList.remove('ok'); } }, 1400);
+      return;
+    }
+    const head = t.closest('.bk-head');
+    if (head) {
+      const art = head.closest('.bk-item');
+      if (!art) return;
+      const id = art.getAttribute('data-bk-id');
+      const entry = byId.get(id);
+      if (!entry) return;
+      const detail = art.querySelector('.bk-detail');
+      const willOpen = !art.classList.contains('open');
+      if (detail) {
+        if (willOpen) detail.innerHTML = detailHtml(entry, lastTerms);
+        detail.classList.toggle('hidden', !willOpen);
+      }
+      art.classList.toggle('open', willOpen);
+      head.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) openIds.add(id); else openIds.delete(id);
+      saveOpen();
+    }
+  });
 })();
 })();
 </script>
