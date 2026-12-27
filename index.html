@@ -718,7 +718,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-54';
+const BUILD = '20261227-55';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -1297,20 +1297,29 @@ function render() {
   const tpl = $('#tpl').value;
   let out = '';
   let reason = '';
-  if (rows.length && !tpl.trim()) {
-    reason = 'Format output masih kosong — pilih Template di Pengaturan di bawah, nanti data muncul otomatis.';
-  } else if (rows.length && tpl.trim()) {
-    out = rows.map(r => fillTemplate(tpl, r)).join(state.joinSep);
-    if (!out.trim()) {
-      out = '';
-      reason = 'Data kebaca, tapi nggak ada kolom yang cocok sama format — cek placeholder di Pengaturan di bawah.';
+  if (rows.length) {
+    if (tpl.trim()) {
+      out = rows.map(r => fillTemplate(tpl, r)).join(state.joinSep);
+      if (!out.trim()) {
+        out = rows.map(r => fillTemplate(PRESETS.alfagift, r)).join(state.joinSep);
+        if (out.trim()) {
+          reason = 'Format nggak cocok sama kolom data — sementara pakai template Alfagift. Cek placeholder di Pengaturan di bawah.';
+        }
+      }
+      if (!out.trim()) {
+        out = rows.map(r => Object.keys(r).map(k => k + ': ' + r[k]).join('\n')).join(state.joinSep);
+        if (out.trim()) reason = 'Placeholder nggak ada yang cocok — ini data mentah yang kebaca, cek format di Pengaturan di bawah.';
+      }
+    } else {
+      out = rows.map(r => fillTemplate(PRESETS.alfagift, r)).join(state.joinSep);
+      reason = 'Format output masih kosong — sementara pakai template Alfagift. Pilih Template di Pengaturan di bawah.';
     }
   } else if (text.trim()) {
     reason = 'Belum ada data yang kebaca dari teks ini — cek mode/aturan di Pengaturan di bawah.';
   }
   const outEl = $('#tplOut');
   outEl.value = out;
-  outEl.placeholder = rows.length && !tpl.trim() ? 'Format output kosong — buka Pengaturan di bawah' : 'Hasil muncul di sini';
+  outEl.placeholder = 'Hasil muncul di sini';
   const hintEl = $('#outHint');
   if (hintEl) {
     hintEl.textContent = reason || 'Kotak di atas bisa diedit langsung sebelum di-copy. Kolom yang kosong atau salah? Buka pengaturan di bawah.';
