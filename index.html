@@ -547,6 +547,23 @@
   .bk-btn:hover{background:rgba(126,214,255,.15);border-color:rgba(126,214,255,.42);color:#fff}
   .bk-btn.ok{color:#7df5c4;border-color:rgba(92,240,184,.45);background:rgba(92,240,184,.08)}
   .bk-footline{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(126,214,255,.1);font-size:10px;line-height:1.55;color:#7f93aa;display:flex;gap:7px;flex-wrap:wrap}
+  .bk-gallerybox{margin-top:10px}
+  .bk-galtitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:10px;font-weight:650;letter-spacing:.3px;text-transform:uppercase;color:#8fa3b8}
+  .bk-galtitle span:last-child{font-weight:500;letter-spacing:0;text-transform:none;color:#6f849b}
+  .bk-gallery{display:flex;flex-direction:column;gap:8px}
+  .bk-shot{display:flex;align-items:center;justify-content:center;width:100%;padding:0;margin:0;border:1px solid rgba(126,214,255,.16);border-radius:9px;background:#080d14;overflow:hidden;cursor:zoom-in;transition:border-color .15s ease}
+  .bk-shot:hover{border-color:rgba(116,230,255,.52)}
+  .bk-shot:focus-visible{outline:2px solid rgba(116,230,255,.55);outline-offset:2px}
+  .bk-shot img{display:block;width:auto;height:auto;max-width:100%;max-height:520px;object-fit:contain;background:#080d14}
+  body.bk-lock{overflow:hidden!important}
+  .bk-lightbox{position:fixed;inset:0;z-index:9999;background:rgba(3,6,10,.94);display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(4px);overflow:hidden}
+  .bk-lightbox.hidden{display:none!important}
+  .bk-lightbox.zoomed{display:block;overflow:auto;padding:58px 12px 84px}
+  .bk-lightbox img{display:block;max-width:96vw;max-height:80vh;width:auto;height:auto;object-fit:contain;border-radius:9px;border:1px solid rgba(126,214,255,.22);background:#080d14;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+  .bk-lightbox.zoomed img{max-width:none;max-height:none;width:auto;height:auto;margin:0 auto;cursor:zoom-out}
+  .bk-lb-close{position:fixed;top:12px;right:12px;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(126,214,255,.3);background:rgba(12,18,28,.92);color:#eafaff;font:inherit;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+  .bk-lb-close:hover{background:rgba(126,214,255,.2)}
+  .bk-lb-cap{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);max-width:92vw;text-align:center;font-size:11px;line-height:1.5;color:#c6d4e4;background:rgba(8,12,18,.82);border:1px solid rgba(126,214,255,.16);border-radius:14px;padding:6px 12px;overflow-wrap:anywhere;z-index:2;pointer-events:none}
   .bk-empty{padding:34px 18px;text-align:center;color:#8fa3b8;font-size:12.5px;line-height:1.65}
   .bk-empty b{color:#eef4ff}
   @media (max-width:640px){
@@ -558,6 +575,8 @@
     .bk-snippet{margin:0 10px 9px}
     .bk-detail{padding:2px 10px 12px}
     .bk-table{font-size:11px;min-width:360px}
+    .bk-shot img{max-height:380px}
+    .bk-lightbox img{max-height:74vh}
     .bk-searchwrap{min-width:100%;margin-left:0}
   }
 </style>
@@ -828,7 +847,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-56';
+const BUILD = '20261227-57';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -2950,6 +2969,65 @@ try {
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+  // --- lightbox gambar ---
+  let lbReturnFocus = null;
+  let lbState = null;
+  const lightbox = document.createElement('div');
+  lightbox.className = 'bk-lightbox hidden';
+  lightbox.setAttribute('role', 'dialog');
+  lightbox.setAttribute('aria-modal', 'true');
+  lightbox.setAttribute('aria-label', 'Pratinjau gambar');
+  lightbox.innerHTML = '<button type="button" class="bk-lb-close" aria-label="Tutup pratinjau">×</button><img alt=""><div class="bk-lb-cap"></div>';
+  const lbClose = lightbox.querySelector('.bk-lb-close');
+  const lbImg = lightbox.querySelector('img');
+  const lbCap = lightbox.querySelector('.bk-lb-cap');
+  document.body.appendChild(lightbox);
+  function lbCapText() {
+    if (!lbState) return '';
+    const entry = lbState.entry, idx = lbState.idx;
+    const imgs = entry.images || [];
+    return entry.title + ' · Gambar ' + (idx + 1) + '/' + imgs.length + ' · klik gambar buat ' + (lightbox.classList.contains('zoomed') ? 'fit' : 'zoom');
+  }
+  function openLightbox(entry, idx) {
+    const imgs = entry && Array.isArray(entry.images) ? entry.images : [];
+    const im = imgs[idx];
+    if (!im) return;
+    lbState = { entry, idx };
+    lbImg.src = im.src;
+    lbImg.alt = entry.title + ' — gambar ' + (idx + 1);
+    lightbox.classList.remove('zoomed');
+    lbCap.textContent = lbCapText();
+    lbReturnFocus = document.activeElement;
+    lightbox.classList.remove('hidden');
+    document.body.classList.add('bk-lock');
+    requestAnimationFrame(() => lbClose.focus());
+  }
+  function closeLightbox() {
+    if (lightbox.classList.contains('hidden')) return;
+    lightbox.classList.add('hidden');
+    lightbox.classList.remove('zoomed');
+    lbImg.removeAttribute('src');
+    lbState = null;
+    document.body.classList.remove('bk-lock');
+    if (lbReturnFocus && lbReturnFocus.isConnected) lbReturnFocus.focus();
+    lbReturnFocus = null;
+  }
+  lbImg.addEventListener('click', () => {
+    if (!lbState) return;
+    lightbox.classList.toggle('zoomed');
+    lbCap.textContent = lbCapText();
+  });
+  lightbox.addEventListener('click', ev => {
+    if (ev.target === lightbox) closeLightbox();
+  });
+  lbClose.addEventListener('click', closeLightbox);
+  window.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      closeLightbox();
+    }
+  }, true);
   function saveOpen() {
     try { localStorage.setItem(STORE_OPEN, JSON.stringify(Array.from(openIds).slice(-80))); } catch (e) {}
   }
@@ -3065,6 +3143,18 @@ try {
     html += '<tbody>' + rows.map(r => '<tr>' + (r || []).map(c => '<td>' + highlight(c, terms) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
     return html;
   }
+  function imagesHtml(e) {
+    const imgs = Array.isArray(e.images) ? e.images : [];
+    if (!imgs.length) return '';
+    let html = '<div class="bk-gallerybox"><div class="bk-galtitle"><span>Gambar' + (imgs.length > 1 ? ' (' + imgs.length + ')' : '') + '</span><span>klik buat zoom</span></div><div class="bk-gallery">';
+    imgs.forEach((im, i) => {
+      const dims = im.w && im.h ? ' width="' + im.w + '" height="' + im.h + '"' : '';
+      html += '<button type="button" class="bk-shot" data-bk-img="' + i + '" aria-label="Perbesar gambar ' + (i + 1) + '">' +
+        '<img src="' + esc(im.src) + '" alt="' + esc(e.title + ' — gambar ' + (i + 1)) + '" loading="lazy" decoding="async"' + dims + '>' +
+      '</button>';
+    });
+    return html + '</div></div>';
+  }
   function detailHtml(e, terms) {
     let html = '';
     for (const b of (e.blocks || [])) {
@@ -3078,13 +3168,15 @@ try {
         html += tableHtml(b, terms);
       }
     }
+    const hasImages = !!(e.images && e.images.length);
+    if (hasImages) html += imagesHtml(e);
     const hasBlocks = !!(e.blocks && e.blocks.length);
-    if (!hasBlocks && e.imageCount) {
-      html += '<div class="bk-visualnote">Isi bagian ini berupa gambar/matrix (' + e.imageCount + ' gambar). Teks di dalam gambar belum ikut dicari — masuk tahap OCR berikutnya.</div>';
+    if (!hasBlocks && hasImages) {
+      html += '<div class="bk-visualnote">Isi bagian ini berupa gambar (' + e.images.length + ' gambar). Teks di dalam gambar belum ikut dicari — tahap OCR berikutnya.</div>';
     } else if (!hasBlocks) {
       html += '<div class="bk-visualnote">Belum ada konten teks di dokumen untuk bagian ini.</div>';
-    } else if (e.imageCount) {
-      html += '<div class="bk-visualnote">+' + e.imageCount + ' gambar/matrix di bagian ini — teks di dalam gambar belum ikut dicari (tahap OCR berikutnya).</div>';
+    } else if (hasImages) {
+      html += '<div class="bk-visualnote">+' + e.images.length + ' gambar di bagian ini — teks di dalam gambar belum ikut dicari (tahap OCR berikutnya).</div>';
     }
     if (e.macros && e.macros.length) {
       html += '<div class="bk-macros">' + e.macros.map((m, i) =>
@@ -3144,7 +3236,7 @@ try {
     }
     if (filterLabel && q.trim()) left += ' · filter ' + esc(filterLabel);
     const imgOnly = all.filter(e => !e.blocks.length && e.imageCount > 0).length;
-    const right = imgOnly ? '<span class="bk-ocrnote">' + imgOnly + ' bagian masih berupa gambar — belum di-OCR</span>' : '';
+    const right = imgOnly ? '<span class="bk-ocrnote">' + imgOnly + ' bagian isinya gambar — teks belum di-OCR</span>' : '';
     return '<span>' + left + '</span>' + right;
   }
   function render() {
@@ -3210,7 +3302,7 @@ try {
     loaded = true;
     loading = false;
     loadError = '';
-    statsEl.textContent = all.length + ' bagian · ' + ((bankData.meta && bankData.meta.info) || 0) + ' info terbaru';
+    statsEl.textContent = all.length + ' bagian · ' + ((bankData.meta && bankData.meta.info) || 0) + ' info terbaru' + (bankData.meta && bankData.meta.images ? ' · ' + bankData.meta.images + ' gambar' : '');
     if (updatedEl) updatedEl.textContent = 'Update ' + ((bankData.meta && bankData.meta.docUpdated) || '—');
     render();
   }
@@ -3261,6 +3353,14 @@ try {
   listEl.addEventListener('click', e => {
     const t = e.target;
     if (!t || !t.closest) return;
+    const shot = t.closest('[data-bk-img]');
+    if (shot) {
+      const art = shot.closest('.bk-item');
+      const entry = art ? byId.get(art.getAttribute('data-bk-id')) : null;
+      if (!entry) return;
+      openLightbox(entry, Number(shot.getAttribute('data-bk-img')));
+      return;
+    }
     const retry = t.closest('[data-bk-retry]');
     if (retry) { loading = false; loadError = ''; ensureLoad(true); return; }
     const copyAll = t.closest('[data-bk-copy]');

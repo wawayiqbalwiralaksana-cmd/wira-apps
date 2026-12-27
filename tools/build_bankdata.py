@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """Build bankdata.js from Bank Data.docx for the Wira Apps Bank Data tab.
 
-Indexes headings, paragraphs and tables (text-only phase; images are counted
-per section so OCR can be layered in later without changing the schema).
+Indexes headings, paragraphs, tables and images. Text/tables go into the search
+haystack; images are extracted from word/media, optimized (WebP when smaller)
+into bankdata-img/ and attached per section so the UI can show them in detail.
+OCR of text inside images is still a later phase.
 """
+import io
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
 import docx
 from docx.table import Table
 from docx.text.paragraph import Paragraph
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SRC = Path('/data/workspace/Bank Data.docx')
@@ -21,6 +26,13 @@ LEGACY_SRC = Path('/data/home/.hermes/cache/documents/native-inputs/'
 if not DEFAULT_SRC.exists() and LEGACY_SRC.exists():
     DEFAULT_SRC = LEGACY_SRC
 OUT = ROOT / 'bankdata.js'
+IMG_DIR = ROOT / 'bankdata-img'
+IMG_REL = 'bankdata-img'
+A_NS = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
+R_NS = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
+WP_NS = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
+MAX_IMG_WIDTH = 1440
+WEBP_QUALITY = 82
 DATE_TAIL = re.compile(
     r'\s+((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s*\d{4})\s*$', re.I)
 MONTH_DATE = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s*\d{4}'
@@ -89,8 +101,71 @@ def block_array_plain(entry) -> str:
     return '\n'.join(x for x in parts if x)
 
 
+def blip_refs(el):
+    """Yield relationship ids for images inside a paragraph/table element, in doc order."""
+    for blip in el.iter(A_NS + 'blip'):
+        rid = blip.get(R_NS + 'embed') or blip.get(R_NS + 'link')
+        if rid:
+            yield rid
+
+
+def prepare_image(part, cache):
+    """Write an optimized copy of the docx image into bankdata-img/ and cache metadata."""
+    name = Path(str(part.partname)).name
+    if name in cache:
+        return cache[name]
+    raw = part.blob
+    try:
+        im = Image.open(io.BytesIO(raw))
+        im.load()
+        try:
+            from PIL import ImageOps
+            im = ImageOps.exif_transpose(im)
+        except Exception:
+            pass
+        w, h = im.size
+        if w > MAX_IMG_WIDTH:
+            nh = max(1, round(h * MAX_IMG_WIDTH / w))
+            new_size = (MAX_IMG_WIDTH, nh)
+        else:
+            new_size = (w, h)
+        has_alpha = im.mode in ('RGBA', 'LA') or (im.mode == 'P' and 'transparency' in im.info)
+        out_im = im.convert('RGBA' if has_alpha else 'RGB')
+        if new_size != im.size:
+            resample = getattr(getattr(Image, 'Resampling', Image), 'LANCZOS')
+            out_im = out_im.resize(new_size, resample)
+        buf = io.BytesIO()
+        out_im.save(buf, 'WEBP', quality=WEBP_QUALITY, method=4)
+        webp_bytes = buf.getvalue()
+        ext = Path(name).suffix.lower()
+        browser_ready = ext in ('.png', '.jpg', '.jpeg', '.webp', '.gif')
+        if browser_ready and len(raw) <= len(webp_bytes):
+            out_name = Path(name).stem + ext
+            (IMG_DIR / out_name).write_bytes(raw)
+            meta = {'src': IMG_REL + '/' + out_name, 'w': w, 'h': h}
+        else:
+            out_name = Path(name).stem + '.webp'
+            (IMG_DIR / out_name).write_bytes(webp_bytes)
+            meta = {'src': IMG_REL + '/' + out_name, 'w': new_size[0], 'h': new_size[1]}
+    except Exception as exc:
+        # Fallback: keep original bytes if browser-friendly, otherwise skip
+        ext = Path(name).suffix.lower()
+        if ext not in ('.png', '.jpg', '.jpeg', '.gif', '.webp'):
+            print(f"  warn: unsupported image {name}: {exc}", file=sys.stderr)
+            meta = None
+        else:
+            (IMG_DIR / name).write_bytes(raw)
+            meta = {'src': IMG_REL + '/' + name, 'w': 0, 'h': 0}
+    cache[name] = meta
+    return meta
+
+
 def build(src: Path):
     doc = docx.Document(str(src))
+    if IMG_DIR.exists():
+        shutil.rmtree(IMG_DIR)
+    IMG_DIR.mkdir(parents=True, exist_ok=True)
+    img_cache = {}
     meta = {'title': 'Bank Data', 'docUpdated': '', 'description': '', 'pilars': {}}
     entries = []
     ids = set()
@@ -113,12 +188,28 @@ def build(src: Path):
         e = {
             'id': eid, 'pilar': pilar, 'bucket': bucket or pilar,
             'group': group, 'title': title, 'updated': updated,
-            'imageCount': 0, 'blocks': [], 'macros': [],
+            'imageCount': 0, 'images': [], 'blocks': [], 'macros': [],
             # isGroup marks an empty parent heading (e.g. "Refund"); pruned if empty
             'isGroup': is_group,
         }
         entries.append(e)
         return e
+
+    def attach_images(entry, el):
+        """Convert and append images referenced inside el to entry.images."""
+        if entry is None:
+            return 0
+        added = 0
+        for rid in blip_refs(el):
+            part = doc.part.related_parts.get(rid)
+            if part is None:
+                continue
+            img = prepare_image(part, img_cache)
+            if not img:
+                continue
+            entry['images'].append(dict(img))
+            added += 1
+        return added
 
     for block in iter_blocks(doc):
         if isinstance(block, Paragraph):
@@ -126,6 +217,8 @@ def build(src: Path):
             text = clean_text(block.text)
             if style.startswith('Heading'):
                 if not text:
+                    # empty heading paragraphs often carry images for the previous section
+                    attach_images(current_entry, block._p)
                     continue
                 # reset info mode whenever a new heading starts
                 info_mode = False
@@ -164,6 +257,7 @@ def build(src: Path):
                         current_pilar = 'Umum'
                         current_group = ''
                     current_entry = add_entry(current_pilar, title, updated, current_group)
+                    attach_images(current_entry, block._p)
                     in_front = False
                     continue
                 if style == 'Heading 2':
@@ -172,17 +266,19 @@ def build(src: Path):
                     if current_pilar == 'Alfagift' and title.strip().lower() == 'refund':
                         current_group = title
                         current_entry = add_entry(current_pilar, title, updated, current_group, is_group=True)
+                        attach_images(current_entry, block._p)
                         continue
                     current_group = ''
                     current_entry = add_entry(current_pilar, title, updated, '')
+                    attach_images(current_entry, block._p)
                     continue
                 # Heading 3+
                 title, updated = split_title_date(text)
                 current_entry = add_entry(current_pilar, title, updated, current_group)
+                attach_images(current_entry, block._p)
                 continue
 
             # normal paragraph
-            has_img = len(re.findall(r'<w:drawing>|<w:pict>', block._p.xml))
             if in_front and not meta['docUpdated'] and text.lower().startswith('last updated'):
                 meta['docUpdated'] = text.split(':', 1)[1].strip() if ':' in text else text.replace('Last updated', '').strip()
                 continue
@@ -196,7 +292,7 @@ def build(src: Path):
                         m = re.search(r'^Di (Alfagift|Toko)(?:\s+(' + MONTH_DATE + r'))?$', text, re.I)
                         if m and m.group(2):
                             current_entry['updated'] = m.group(2)
-                current_entry['imageCount'] += has_img
+                attach_images(current_entry, block._p)
             continue
 
         # ---- table ----
@@ -238,7 +334,7 @@ def build(src: Path):
                     'pilar': 'Alfagift', 'bucket': 'Info Terbaru',
                     'group': 'Informasi Terbaru', 'title': title,
                     'date': date_cell, 'updated': date_cell,
-                    'imageCount': 0,
+                    'imageCount': 0, 'images': [],
                     'blocks': [{'t': 'fields', 'items': fields}] if fields else [],
                     'macros': [], 'isGroup': False,
                 }
@@ -246,8 +342,8 @@ def build(src: Path):
             continue
         if current_entry is None:
             continue
-        # count images inside table cells
-        current_entry['imageCount'] += len(re.findall(r'<w:drawing>|<w:pict>', block._tbl.xml))
+        # images inside table cells belong to the table's section
+        attach_images(current_entry, block._tbl)
         # normalize first cell label variants
         rows[0][0] = re.sub(r'^Kondis$', 'Kondisi', rows[0][0].strip())
         first = rows[0][0].strip().lower()
@@ -262,8 +358,10 @@ def build(src: Path):
             block_out['rows'] = rows[1:]
         current_entry['blocks'].append(block_out)
 
-    # prune empty parent group headings
-    entries = [e for e in entries if not (e.get('isGroup') and not e.get('blocks') and not e.get('imageCount'))]
+    # finalize counts, prune empty parent group headings
+    for e in entries:
+        e['imageCount'] = len(e.get('images') or [])
+    entries = [e for e in entries if not (e.get('isGroup') and not e.get('blocks') and not e.get('images'))]
 
     # post-process: links to pilar meta, macros, plain text
     slot = 0
@@ -298,9 +396,10 @@ def build(src: Path):
             'entries': len(entries),
             'info': info_count,
             'buckets': buckets,
+            'images': sum(len(e.get('images') or []) for e in entries),
             'source': src.name,
-            'phase': 'text-tables',
-            'note': 'Teks & tabel sudah di-index. Isi yang berupa gambar/matrix belum di-OCR; bagian image-only cuma bisa dicari lewat judul.',
+            'phase': 'text-tables+images',
+            'note': 'Teks, tabel, dan gambar sudah ditampilkan. Teks di dalam gambar (OCR) belum ikut dicari; bagian image-only cuma bisa dicari lewat judul.',
         },
         'entries': entries,
     }

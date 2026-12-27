@@ -51,9 +51,10 @@ window.BANK_DATA = {
    "Alfagift": 8,
    "Info Terbaru": 19
   },
+  "images": 35,
   "source": "Bank Data.docx",
-  "phase": "text-tables",
-  "note": "Teks & tabel sudah di-index. Isi yang berupa gambar/matrix belum di-OCR; bagian image-only cuma bisa dicari lewat judul."
+  "phase": "text-tables+images",
+  "note": "Teks, tabel, dan gambar sudah ditampilkan. Teks di dalam gambar (OCR) belum ikut dicari; bagian image-only cuma bisa dicari lewat judul."
  },
  "entries": [
   {
@@ -63,7 +64,19 @@ window.BANK_DATA = {
    "group": "",
    "title": "Penentuan Kategori",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 2,
+   "images": [
+    {
+     "src": "bankdata-img/image2.webp",
+     "w": 995,
+     "h": 349
+    },
+    {
+     "src": "bankdata-img/image7.webp",
+     "w": 740,
+     "h": 698
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 1,
@@ -78,6 +91,13 @@ window.BANK_DATA = {
    "title": "Sopan",
    "updated": "Oct 27, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image27.png",
+     "w": 874,
+     "h": 127
+    }
+   ],
    "blocks": [
     {
      "t": "p",
@@ -97,6 +117,13 @@ window.BANK_DATA = {
    "title": "Tidak melakukan Delivery sesuai prosedur",
    "updated": "",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image8.webp",
+     "w": 845,
+     "h": 362
+    }
+   ],
    "blocks": [
     {
      "t": "p",
@@ -124,6 +151,18 @@ window.BANK_DATA = {
    "title": "Promo Bonus/Free produk",
    "updated": "Oct 16, 2026",
    "imageCount": 2,
+   "images": [
+    {
+     "src": "bankdata-img/image20.png",
+     "w": 895,
+     "h": 256
+    },
+    {
+     "src": "bankdata-img/image15.png",
+     "w": 937,
+     "h": 387
+    }
+   ],
    "blocks": [
     {
      "t": "p",
@@ -147,6 +186,13 @@ window.BANK_DATA = {
    "title": "Penyalahgunaan Voucher",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image19.png",
+     "w": 912,
+     "h": 223
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 5,
@@ -161,6 +207,7 @@ window.BANK_DATA = {
    "title": "Transaksi Debit",
    "updated": "Oct 16, 2026",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "table",
@@ -195,7 +242,14 @@ window.BANK_DATA = {
    "group": "",
    "title": "Transaksi Manual",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image32.png",
+     "w": 586,
+     "h": 220
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 7,
@@ -209,7 +263,14 @@ window.BANK_DATA = {
    "group": "",
    "title": "Kantong Plastik",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image33.png",
+     "w": 684,
+     "h": 173
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 8,
@@ -223,7 +284,14 @@ window.BANK_DATA = {
    "group": "",
    "title": "Jumlah belanja vs Penyalahgunaan Promo",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image35.png",
+     "w": 1019,
+     "h": 394
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 9,
@@ -237,7 +305,14 @@ window.BANK_DATA = {
    "group": "",
    "title": "Harga berbeda antara rak dan kasir",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image3.png",
+     "w": 980,
+     "h": 272
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 10,
@@ -252,6 +327,13 @@ window.BANK_DATA = {
    "title": "Harga berbeda antara rak dan mesin kasir VS Promo tidak memotong (promo di atas pukul 22:00)",
    "updated": "Nov 30, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image12.webp",
+     "w": 1035,
+     "h": 544
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 11,
@@ -266,6 +348,7 @@ window.BANK_DATA = {
    "title": "Donasi",
    "updated": "Oct 16, 2026",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "table",
@@ -297,7 +380,14 @@ window.BANK_DATA = {
    "group": "",
    "title": "Tidak menerima e-receipt/nama member tidak tercetak di struk",
    "updated": "Nov 10, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image28.webp",
+     "w": 846,
+     "h": 1024
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 13,
@@ -312,6 +402,13 @@ window.BANK_DATA = {
    "title": "Status belum POD",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image11.webp",
+     "w": 985,
+     "h": 577
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 14,
@@ -326,6 +423,13 @@ window.BANK_DATA = {
    "title": "Uang Kembalian Kurang",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image34.webp",
+     "w": 1282,
+     "h": 724
+    }
+   ],
    "blocks": [
     {
      "t": "p",
@@ -344,7 +448,14 @@ window.BANK_DATA = {
    "group": "",
    "title": "Isi/Jumlah/Kualitas/Gramasi",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image10.png",
+     "w": 955,
+     "h": 579
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 16,
@@ -358,7 +469,14 @@ window.BANK_DATA = {
    "group": "",
    "title": "Cut Fruit Kadaluwarsa/kualitas tidak baik",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image4.webp",
+     "w": 913,
+     "h": 302
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 17,
@@ -373,6 +491,13 @@ window.BANK_DATA = {
    "title": "Perbedaan Hadiah dan Bonus",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image18.webp",
+     "w": 908,
+     "h": 586
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 18,
@@ -387,6 +512,13 @@ window.BANK_DATA = {
    "title": "Pengisian Pulsa",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image29.webp",
+     "w": 1217,
+     "h": 585
+    }
+   ],
    "blocks": [
     {
      "t": "p",
@@ -405,7 +537,14 @@ window.BANK_DATA = {
    "group": "",
    "title": "Alfastar",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image1.png",
+     "w": 1412,
+     "h": 233
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 20,
@@ -420,6 +559,13 @@ window.BANK_DATA = {
    "title": "Update data",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image21.webp",
+     "w": 1159,
+     "h": 236
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 21,
@@ -434,6 +580,13 @@ window.BANK_DATA = {
    "title": "Poin Member tidak bertambah/tidak sesuai",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image25.webp",
+     "w": 1225,
+     "h": 748
+    }
+   ],
    "blocks": [
     {
      "t": "table",
@@ -474,6 +627,13 @@ window.BANK_DATA = {
    "title": "Poin terpotong/redeem gagal",
    "updated": "Nov 11, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image14.webp",
+     "w": 441,
+     "h": 272
+    }
+   ],
    "blocks": [
     {
      "t": "table",
@@ -524,6 +684,13 @@ window.BANK_DATA = {
    "title": "Pengajuan supply produk",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image6.webp",
+     "w": 1085,
+     "h": 579
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 24,
@@ -538,6 +705,18 @@ window.BANK_DATA = {
    "title": "Stok di Aplikasi vs di Toko",
    "updated": "Oct 16, 2026",
    "imageCount": 2,
+   "images": [
+    {
+     "src": "bankdata-img/image24.webp",
+     "w": 1440,
+     "h": 549
+    },
+    {
+     "src": "bankdata-img/image5.webp",
+     "w": 1440,
+     "h": 291
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 25,
@@ -552,6 +731,13 @@ window.BANK_DATA = {
    "title": "QRIS vs Dana",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image9.webp",
+     "w": 984,
+     "h": 762
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 26,
@@ -566,6 +752,7 @@ window.BANK_DATA = {
    "title": "QRIS Soundbox (merchant) + Qris Wallet/sebaliknya",
    "updated": "Nov 24, 2026",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "table",
@@ -606,6 +793,13 @@ window.BANK_DATA = {
    "title": "Pembelian Voucher Digital/Non Digital",
    "updated": "Nov 24, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image31.webp",
+     "w": 1414,
+     "h": 917
+    }
+   ],
    "blocks": [
     {
      "t": "table",
@@ -642,6 +836,13 @@ window.BANK_DATA = {
    "title": "Refund pesanan COD",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image23.webp",
+     "w": 876,
+     "h": 591
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 29,
@@ -655,7 +856,14 @@ window.BANK_DATA = {
    "group": "Refund",
    "title": "Jumlah tiket untuk refund",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image26.webp",
+     "w": 1332,
+     "h": 434
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 30,
@@ -670,6 +878,13 @@ window.BANK_DATA = {
    "title": "Penentuan kategori refund",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image13.png",
+     "w": 843,
+     "h": 454
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 31,
@@ -684,6 +899,13 @@ window.BANK_DATA = {
    "title": "Karena Force Majeure/Kendala operasional/Kendala non-operasional",
    "updated": "Nov 14, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image17.png",
+     "w": 873,
+     "h": 257
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 32,
@@ -697,7 +919,14 @@ window.BANK_DATA = {
    "group": "Refund",
    "title": "Melebihi Jadwal Antar",
    "updated": "Oct 16, 2026",
-   "imageCount": 0,
+   "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image30.webp",
+     "w": 1440,
+     "h": 347
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 33,
@@ -712,6 +941,13 @@ window.BANK_DATA = {
    "title": "Refund Tag I",
    "updated": "Oct 16, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image16.webp",
+     "w": 1175,
+     "h": 530
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 34,
@@ -726,6 +962,13 @@ window.BANK_DATA = {
    "title": "Refund QRIS Batpay",
    "updated": "Nov 23, 2026",
    "imageCount": 1,
+   "images": [
+    {
+     "src": "bankdata-img/image22.webp",
+     "w": 1008,
+     "h": 1067
+    }
+   ],
    "blocks": [],
    "macros": [],
    "order": 35,
@@ -740,6 +983,7 @@ window.BANK_DATA = {
    "title": "Pengiriman pesanan",
    "updated": "Oct 16, 2026",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "table",
@@ -777,6 +1021,7 @@ window.BANK_DATA = {
    "date": "22 Agustus 2026 (Grup WA)",
    "updated": "22 Agustus 2026 (Grup WA)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -808,6 +1053,7 @@ window.BANK_DATA = {
    "date": "13-14 Okt 2026\n(forum edisi 20)",
    "updated": "13-14 Okt 2026\n(forum edisi 20)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -837,6 +1083,7 @@ window.BANK_DATA = {
    "date": "13-14 Okt 2026\n(forum edisi 20)",
    "updated": "13-14 Okt 2026\n(forum edisi 20)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -866,6 +1113,7 @@ window.BANK_DATA = {
    "date": "13-14 Okt 2026\n(forum edisi 20)",
    "updated": "13-14 Okt 2026\n(forum edisi 20)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -895,6 +1143,7 @@ window.BANK_DATA = {
    "date": "27-28 Okt 2026\n(forum edisi 21)",
    "updated": "27-28 Okt 2026\n(forum edisi 21)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -926,6 +1175,7 @@ window.BANK_DATA = {
    "date": "03 Nov 2026\n(grup WA dan briefing, dan forum edisi 22)",
    "updated": "03 Nov 2026\n(grup WA dan briefing, dan forum edisi 22)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -955,6 +1205,7 @@ window.BANK_DATA = {
    "date": "04 Nov 2026\n(grup WA Alfacare)",
    "updated": "04 Nov 2026\n(grup WA Alfacare)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -984,6 +1235,7 @@ window.BANK_DATA = {
    "date": "07 Nov 2026\n(grup WA Alfacare)",
    "updated": "07 Nov 2026\n(grup WA Alfacare)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1015,6 +1267,7 @@ window.BANK_DATA = {
    "date": "10-11 Nov 2026\n(Forum edisi 22)",
    "updated": "10-11 Nov 2026\n(Forum edisi 22)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1044,6 +1297,7 @@ window.BANK_DATA = {
    "date": "10-11 Nov 2026\n(Forum edisi 22)",
    "updated": "10-11 Nov 2026\n(Forum edisi 22)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1073,6 +1327,7 @@ window.BANK_DATA = {
    "date": "14 Nov 2026\n(grup WA Alfacare)",
    "updated": "14 Nov 2026\n(grup WA Alfacare)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1104,6 +1359,7 @@ window.BANK_DATA = {
    "date": "23/11/2026\n(Grup WA Alfacare)",
    "updated": "23/11/2026\n(Grup WA Alfacare)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1133,6 +1389,7 @@ window.BANK_DATA = {
    "date": "24-25 Nov 2026\n(Forum edisi 23)",
    "updated": "24-25 Nov 2026\n(Forum edisi 23)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1162,6 +1419,7 @@ window.BANK_DATA = {
    "date": "24-25 Nov 2026\n(Forum edisi 23)",
    "updated": "24-25 Nov 2026\n(Forum edisi 23)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1191,6 +1449,7 @@ window.BANK_DATA = {
    "date": "24-25 Nov 2026\n(Forum edisi 23)",
    "updated": "24-25 Nov 2026\n(Forum edisi 23)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1220,6 +1479,7 @@ window.BANK_DATA = {
    "date": "24-25 Nov 2026\n(Forum edisi 23)",
    "updated": "24-25 Nov 2026\n(Forum edisi 23)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1245,6 +1505,7 @@ window.BANK_DATA = {
    "date": "24-25 Nov 2026\n(Forum edisi 23)",
    "updated": "24-25 Nov 2026\n(Forum edisi 23)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1274,6 +1535,7 @@ window.BANK_DATA = {
    "date": "14 Desember 2026\n(Chat Alfacare)",
    "updated": "14 Desember 2026\n(Chat Alfacare)",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
@@ -1303,6 +1565,7 @@ window.BANK_DATA = {
    "date": "17/12/2026",
    "updated": "17/12/2026",
    "imageCount": 0,
+   "images": [],
    "blocks": [
     {
      "t": "fields",
