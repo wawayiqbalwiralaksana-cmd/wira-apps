@@ -330,25 +330,90 @@
   .tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 14px}
   .tabbar .tab{border-radius:999px;padding:7px 14px;font-weight:600}
   .tabbar .tab.on{background:var(--acc);border-color:var(--acc);color:#0b1020}
-  .repo-list{display:flex;flex-direction:column;gap:10px}
-  .repo-cat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
-  .repo-cat-h{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
-  .repo-cat-name{flex:1;min-width:160px;font-weight:650;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
-  .repo-cnt{flex:none}
-  .repo-cmt-badge{flex:none;color:#7ff0c9;border-color:rgba(127,240,201,.32);background:rgba(7,32,27,.7)}
-  #repoStats{white-space:normal;text-align:right;line-height:1.35}
-  .repo-tickets{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-  .repo-tkt{display:inline-flex;align-items:center;gap:5px;background:#0b0e13;border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:11.5px;line-height:1.2;white-space:nowrap}
-  .repo-tkt b{font-weight:650;color:#dfe8ff;font-variant-numeric:tabular-nums}
-  .repo-tkt small{color:var(--mut);font-size:10.5px}
-  .repo-tkt.has-comment{position:relative;cursor:pointer;border-color:rgba(255,176,92,.42);padding-right:10px;font-family:inherit;color:inherit}
-  .repo-tkt.has-comment:hover,.repo-tkt.has-comment:focus-visible{border-color:#ffb05c;background:#1a130b;outline:none}
-  .repo-tkt.has-comment::after{content:"";position:absolute;top:-1px;right:-1px;width:0;height:0;border-top:8px solid #ffb05c;border-left:8px solid transparent;border-top-right-radius:7px}
-  .modal{position:fixed;inset:0;z-index:160;background:rgba(5,8,14,.78);display:flex;align-items:center;justify-content:center;padding:16px}
-  .modal-card{width:100%;max-width:720px;max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
-  .repo-comment-meta{font-size:12px;color:var(--mut);margin:-4px 0 10px;line-height:1.5;overflow-wrap:anywhere}
-  .repo-comment-meta b{color:#dfe8ff}
-  .repo-comment-text{font-size:13px;line-height:1.6;color:#dbe6f2;white-space:pre-wrap;overflow-wrap:anywhere}
+  /* Repositori Escalated 2026 — accordion + grid + detail drawer (dark) */
+  #viewRepo{position:relative;left:50%;width:min(1180px,calc(100vw - 28px));margin-left:calc(min(1180px,calc(100vw - 28px)) / -2)}
+  .rp-shell{background:#11131a;border:1px solid rgba(126,214,255,.16);border-radius:18px;padding:0;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .rp-top{min-height:56px;display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(9,12,18,.65);flex-wrap:wrap}
+  .rp-logo{width:26px;height:26px;border-radius:7px;background:#7c6cf0;display:inline-flex;align-items:center;justify-content:center;font-weight:750;font-size:12px;color:#fff;flex:none}
+  .rp-title{font-size:13.5px;font-weight:700;letter-spacing:-.1px;color:#eef4ff}
+  .rp-title span{color:#8b95a8;font-weight:500;margin-left:5px}
+  .rp-topright{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  #repoStats{font-size:10.5px;color:#b8c6dc;background:rgba(7,22,32,.7);border:1px solid rgba(126,214,255,.2);border-radius:999px;padding:3px 9px;line-height:1.45;white-space:normal;text-align:right}
+  .rp-sub{display:flex;align-items:center;gap:12px;padding:18px 20px 12px;flex-wrap:wrap}
+  .rp-subleft{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .rp-sub h2{margin:0;font-size:20px;line-height:1.2;font-weight:750;letter-spacing:-.3px;color:#f1f6ff}
+  .rp-subleft > span{font-size:11.5px;color:#8b95a8}
+  .rp-subright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rp-subright input{width:260px;max-width:100%;background:#0d1118;border:1px solid #2a3345;border-radius:9px;padding:7px 10px;font-size:12px;color:#dfe8ff}
+  .rp-subright input::placeholder{color:#66748a}
+  .rp-sort{font-size:10.5px;color:#9fb0c6;border:1px solid #2a3345;border-radius:8px;padding:6px 9px;background:#0f141d;white-space:nowrap}
+  .rp-pills{display:flex;gap:6px;padding:0 20px 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+  .rp-pills::-webkit-scrollbar{display:none}
+  .rp-pill{flex:none;display:inline-flex;align-items:center;max-width:240px;font-family:inherit;font-size:11px;border:1px solid #2b3547;border-radius:999px;padding:4px 10px;color:#9fb0c6;background:#12161f;cursor:pointer;white-space:nowrap;line-height:1.5}
+  .rp-pillname{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rp-pill:hover{background:#1b2230;border-color:#3a4860}
+  .rp-pill.on{background:rgba(124,108,240,.2);border-color:rgba(124,108,240,.58);color:#e5e0ff}
+  .rp-pill .n{color:#6f7e94;margin-left:4px;font-variant-numeric:tabular-nums}
+  .rp-pill.on .n{color:#bdb2ff}
+  .rp-body{display:flex;align-items:flex-start;gap:14px;padding:0 20px 20px}
+  .rp-stream{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .rp-cat{background:#141923;border:1px solid #273042;border-radius:12px;overflow:hidden}
+  .rp-chead{display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;background:transparent;border:0;border-radius:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:46px}
+  .rp-chead:hover{background:rgba(255,255,255,.025)}
+  .rp-chead.static{cursor:default}
+  .rp-chev{width:7px;height:7px;border-right:1.5px solid #8b95a8;border-bottom:1.5px solid #8b95a8;transform:rotate(-45deg);flex:none;transition:transform .15s;margin:0 2px 0 1px}
+  .rp-cat.open .rp-chev{transform:rotate(45deg) translate(-1px,-1px)}
+  .rp-cname{flex:1;min-width:0;font-size:13px;font-weight:650;color:#eef4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rp-badge{flex:none;font-size:10px;color:#9fc6d8;background:rgba(126,214,255,.08);border:1px solid rgba(126,214,255,.16);border-radius:999px;padding:2px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rp-badge.warn{color:#ffbd75;background:rgba(255,176,92,.09);border-color:rgba(255,176,92,.24)}
+  .rp-badge.warn::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#ffb05c;margin-right:4px;vertical-align:1px}
+  .rp-cright{margin-left:auto;font-size:10px;color:#77869c;white-space:nowrap;flex:none}
+  .rp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(126,214,255,.08)}
+  .rp-tkt{display:flex;align-items:flex-start;gap:9px;width:100%;min-width:0;padding:10px 11px;background:#181e29;border:1px solid #273042;border-radius:10px;text-align:left;white-space:normal;font:inherit;color:inherit;cursor:pointer}
+  .rp-tkt:hover{background:#1d2532;border-color:#3a4860}
+  .rp-tkt.sel{border-color:rgba(124,108,240,.85);background:rgba(124,108,240,.11);box-shadow:0 0 0 1px rgba(124,108,240,.18)}
+  .rp-dot{width:6px;height:6px;border-radius:50%;background:#ffb05c;box-shadow:0 0 0 3px rgba(255,176,92,.10);margin-top:5px;flex:none}
+  .rp-dot.none{background:#3a465b;box-shadow:none}
+  .rp-tktbody{display:block;min-width:0;flex:1}
+  .rp-tktmeta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .rp-tktno{font-size:11.5px;font-weight:700;color:#eef4ff;font-variant-numeric:tabular-nums;letter-spacing:.1px}
+  .rp-tktdt{font-size:10px;color:#8b95a8;font-variant-numeric:tabular-nums}
+  .rp-tktcat{display:block;font-size:10px;color:#8b95a8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rp-snip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;line-height:1.5;color:#a9b6c9;margin-top:4px;overflow-wrap:anywhere}
+  .rp-snip.none{color:#66748a;font-style:italic}
+  .rp-catfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 14px 12px;font-size:10.5px;color:#77869c}
+  .rp-more{border:0;background:transparent;color:#b9a9ff;font-size:10.5px;font-weight:600;padding:2px 0;cursor:pointer;border-radius:4px}
+  .rp-more:hover{color:#d8ceff;background:transparent}
+  .rp-catsmore{align-self:center;border:1px dashed #33405a;background:transparent;color:#b8c6dc;font-size:11px;border-radius:999px;padding:6px 12px;cursor:pointer;margin-top:2px}
+  .rp-catsmore:hover{background:#181e29;border-color:#4a5b78}
+  .rp-drawer{width:336px;flex:none;background:#151a24;border:1px solid #273042;border-radius:12px;padding:15px 16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  .rp-dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid rgba(126,214,255,.1);font-size:11px;color:#8b95a8}
+  .rp-dhead b{color:#c9d6e8;font-weight:650}
+  .rp-dclose{border:0;background:transparent;color:#8b95a8;font-size:10px;padding:2px 4px;border-radius:5px;cursor:pointer}
+  .rp-dclose:hover{color:#e7ebf3;background:rgba(255,255,255,.06)}
+  .rp-did{font-size:23px;font-weight:750;letter-spacing:-.4px;margin:16px 0 3px;color:#f1f6ff;font-variant-numeric:tabular-nums}
+  .rp-dsub{font-size:11px;color:#8b95a8;line-height:1.45;overflow-wrap:anywhere}
+  .rp-dlabel{font-size:9.5px;letter-spacing:.8px;color:#7f8da3;font-weight:700;margin:18px 0 7px;display:flex;align-items:center;gap:6px}
+  .rp-dlabel i{width:5px;height:5px;border-radius:50%;background:#ffb05c;display:inline-block}
+  .rp-dtext{font-size:12.5px;line-height:1.65;color:#c8d4e6;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .rp-dempty{font-size:12px;line-height:1.6;color:#8b95a8;margin:0}
+  .rp-dnote{margin-top:16px;border-top:1px solid rgba(126,214,255,.1);padding-top:11px;font-size:10.5px;color:#7f8da3;line-height:1.5}
+  @media (max-width:1020px){
+    .rp-body{flex-direction:column}
+    .rp-drawer{position:static;width:100%;max-height:none}
+  }
+  @media (max-width:640px){
+    .rp-top{padding:10px 14px}
+    .rp-sub{padding:14px 14px 10px;align-items:stretch}
+    .rp-subright{margin-left:0;width:100%}
+    .rp-subright input{flex:1;width:auto;min-width:0}
+    .rp-pills{padding:0 14px 12px}
+    .rp-body{padding:0 12px 14px}
+    .rp-grid{grid-template-columns:1fr;padding:9px 10px 10px}
+    .rp-cname{font-size:12.5px}
+    .rp-cright{display:none}
+    .rp-drawer{padding:13px}
+  }
 </style>
 </head>
 <body>
@@ -515,23 +580,26 @@
   </div><!-- /viewTool -->
 
   <section id="viewRepo" class="hidden" role="tabpanel" aria-label="Repositori Escalated 2026">
-    <div class="card">
-      <div class="st"><span class="n">R</span>Repositori Escalated 2026 <span class="spacer"></span><span class="pill" id="repoStats">—</span></div>
-      <div class="row" style="margin-bottom:10px">
-        <input type="text" id="repoSearch" placeholder="Cari kategori, nomor tiket, tanggal, atau comment..." style="flex:1;min-width:180px" autocomplete="off">
-        <span class="hint" id="repoSortHint">Urut: Kategori A–Z · Tanggal DD/MM/YYYY · Tanda oranye = ada comment</span>
+    <div class="card rp-shell">
+      <div class="rp-top">
+        <span class="rp-logo">R</span>
+        <div class="rp-title">Repositori <span>Escalated 2026</span></div>
+        <div class="rp-topright"><span id="repoStats">—</span></div>
       </div>
-      <div id="repoList" class="repo-list"><div class="empty">Klik tab Repositori Escalated 2026 buat memuat data</div></div>
+      <div class="rp-sub">
+        <div class="rp-subleft"><h2>Jelajahi tiket</h2><span>Januari–November 2026</span></div>
+        <div class="rp-subright">
+          <input type="text" id="repoSearch" placeholder="Cari tiket, kategori, comment..." aria-label="Cari kategori, tiket, atau comment" autocomplete="off">
+          <span class="rp-sort">Urut: Tanggal ↑</span>
+        </div>
+      </div>
+      <div class="rp-pills" id="repoPills" aria-label="Filter kategori cepat"></div>
+      <div class="rp-body">
+        <div class="rp-stream" id="repoList"><div class="rp-dempty">Klik tab Repositori Escalated 2026 buat memuat data</div></div>
+        <aside class="rp-drawer" id="repoDrawer" aria-live="polite"></aside>
+      </div>
     </div>
   </section>
-
-  <div class="modal hidden" id="repoCommentModal" role="dialog" aria-modal="true" aria-labelledby="repoCommentTitle">
-    <div class="modal-card">
-      <div class="st"><span class="n">C</span><span id="repoCommentTitle">Comment</span><span class="spacer"></span><button class="sm" id="repoCommentClose" type="button" title="Tutup" aria-label="Tutup">×</button></div>
-      <div class="repo-comment-meta" id="repoCommentMeta"></div>
-      <div class="repo-comment-text" id="repoCommentText"></div>
-    </div>
-  </div>
 
   <p class="hint">Semua diproses di browser kamu, data nggak dikirim ke mana-mana. Pengaturan tersimpan otomatis di perangkat ini.<br><span style="opacity:.6">Versi: <span id="verTag"></span></span></p>
 </div>
@@ -544,7 +612,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-50';
+const BUILD = '20261227-51';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -2067,11 +2135,19 @@ async function cekRekApi() {
 /* ---------------- Repositori Escalated 2026 ---------------- */
 let repoCache = null;
 let repoLoaded = false;
+const repoState = { selectedCat: null, openCat: null, selected: null, query: '', openLimit: 10, searchShown: 30, catShown: 20 };
+
 function repoGetData() {
   if (repoCache) return repoCache;
   const el = document.getElementById('repoData');
   repoCache = el ? JSON.parse(el.textContent) : {};
   return repoCache;
+}
+function repoCats() {
+  return Object.keys(repoGetData()).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+}
+function repoEntries(cat) {
+  return (repoGetData()[cat] || []).slice().sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
 }
 function repoFmtDate(n) {
   n = String(n).padStart(8, '0');
@@ -2080,60 +2156,162 @@ function repoFmtDate(n) {
 function repoCommentCount(entries) {
   return entries.reduce((a, e) => a + (e[2] ? 1 : 0), 0);
 }
-function repoRender(q) {
+function repoTicketHtml(cat, e, opts) {
+  const has = !!e[2];
+  const s = repoState.selected;
+  const sel = !!(s && s.cat === cat && s.ticket === String(e[1]) && s.date === String(e[0]));
+  const snip = has ? String(e[2]).replace(/\s+/g, ' ').slice(0, 200) : 'Tanpa comment di Excel';
+  return '<button type="button" class="rp-tkt' + (sel ? ' sel' : '') + '" data-rp-ticket="' + escHtml(String(e[1])) + '" data-rp-date="' + escHtml(String(e[0])) + '" data-rp-cat="' + escHtml(cat) + '" title="' + (has ? 'Klik buat lihat comment' : 'Nggak ada comment') + '">' +
+    '<span class="rp-dot' + (has ? '' : ' none') + '"></span>' +
+    '<span class="rp-tktbody"><span class="rp-tktmeta"><span class="rp-tktno">' + escHtml(String(e[1])) + '</span><span class="rp-tktdt">' + repoFmtDate(e[0]) + '</span></span>' +
+    (opts && opts.showCat ? '<span class="rp-tktcat">' + escHtml(cat) + '</span>' : '') +
+    '<span class="rp-snip' + (has ? '' : ' none') + '">' + escHtml(snip) + '</span></span></button>';
+}
+function repoRenderPills() {
+  const box = document.getElementById('repoPills');
+  if (!box) return;
   const data = repoGetData();
-  const cats = Object.keys(data).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
-  const query = String(q || '').trim().toLowerCase();
-  let html = '', shownCats = 0, shownTickets = 0, shownComments = 0;
-  for (const cat of cats) {
-    const all = (data[cat] || []).slice().sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
-    let entries = all;
-    if (query) {
-      const catHit = cat.toLowerCase().includes(query);
-      if (!catHit) {
-        entries = all.filter(e => String(e[1]).includes(query) || repoFmtDate(e[0]).includes(query) || String(e[2] || '').toLowerCase().includes(query));
-        if (!entries.length) continue;
+  const cats = repoCats();
+  const top = cats.map(c => [c, (data[c] || []).length])
+    .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'id', { sensitivity: 'base' }))
+    .slice(0, 5).map(x => x[0]);
+  if (repoState.selectedCat && !top.includes(repoState.selectedCat)) top.unshift(repoState.selectedCat);
+  const hasQuery = !!repoState.query.trim();
+  let h = '<button type="button" class="rp-pill' + (repoState.selectedCat === null && !hasQuery ? ' on' : '') + '" data-rp-pill="">Semua kategori<span class="n">' + cats.length + '</span></button>';
+  for (const cat of top) {
+    const n = (data[cat] || []).length;
+    h += '<button type="button" class="rp-pill' + (repoState.selectedCat === cat && !hasQuery ? ' on' : '') + '" data-rp-pill="' + escHtml(cat) + '" title="' + escHtml(cat) + '"><span class="rp-pillname">' + escHtml(cat) + '</span><span class="n">' + n + '</span></button>';
+  }
+  box.innerHTML = h;
+}
+function repoRenderDrawer() {
+  const box = document.getElementById('repoDrawer');
+  if (!box) return;
+  const s = repoState.selected;
+  const head = '<div class="rp-dhead"><b>Detail tiket</b>' + (s ? '<button type="button" class="rp-dclose" data-rp-clear="1" title="Tutup detail">ESC</button>' : '<span>PILIH TIKET</span>') + '</div>';
+  if (!s) {
+    box.innerHTML = head + '<div style="margin-top:14px" class="rp-dempty">Klik salah satu kartu tiket buat lihat comment lengkap dari cell Excel di sini.</div>' +
+      '<div class="rp-dnote">Tanda oranye = tiket punya comment · titik abu = tanpa comment</div>';
+    return;
+  }
+  const arr = repoGetData()[s.cat] || [];
+  const e = arr.find(x => String(x[1]) === s.ticket && String(x[0]) === s.date);
+  if (!e) {
+    box.innerHTML = head + '<div style="margin-top:14px" class="rp-dempty">Tiket nggak ditemukan.</div>';
+    return;
+  }
+  const has = !!e[2];
+  box.innerHTML = head +
+    '<div class="rp-did">' + escHtml(String(e[1])) + '</div>' +
+    '<div class="rp-dsub">' + repoFmtDate(e[0]) + ' · ' + escHtml(s.cat) + '</div>' +
+    '<div class="rp-dlabel"><i></i>COMMENT DARI EXCEL</div>' +
+    (has ? '<p class="rp-dtext">' + escHtml(e[2]) + '</p>' : '<div class="rp-dempty">Tiket ini nggak punya comment di cell Excel.</div>') +
+    '<div class="rp-dnote">Tanda oranye = tiket punya comment · klik kartu lain buat ganti detail</div>';
+}
+function repoApplySelected() {
+  const s = repoState.selected;
+  document.querySelectorAll('#repoList .rp-tkt').forEach(b => {
+    const on = !!(s && b.getAttribute('data-rp-cat') === s.cat && b.getAttribute('data-rp-ticket') === s.ticket && b.getAttribute('data-rp-date') === s.date);
+    b.classList.toggle('sel', on);
+  });
+}
+function repoSelect(cat, ticket, date, scrollToDrawer) {
+  repoState.selected = { cat: cat, ticket: String(ticket), date: String(date) };
+  repoApplySelected();
+  repoRenderDrawer();
+  if (scrollToDrawer && window.innerWidth <= 1020) {
+    const d = document.getElementById('repoDrawer');
+    if (d) setTimeout(() => d.scrollIntoView({ block: 'start' }), 0);
+  }
+}
+function repoRender() {
+  const data = repoGetData();
+  const cats = repoCats();
+  const q = repoState.query.trim().toLowerCase();
+  let html = '';
+  if (q) {
+    const hits = [];
+    let hitComments = 0;
+    for (const cat of cats) {
+      const catHit = cat.toLowerCase().includes(q);
+      for (const e of repoEntries(cat)) {
+        if (catHit || String(e[1]).includes(q) || repoFmtDate(e[0]).includes(q) || String(e[2] || '').toLowerCase().includes(q)) {
+          hits.push({ cat: cat, e: e });
+          if (e[2]) hitComments++;
+        }
       }
     }
-    shownCats++;
-    shownTickets += entries.length;
-    const cc = repoCommentCount(entries);
-    shownComments += cc;
-    html += '<article class="repo-cat" data-cat="' + escHtml(cat) + '">' +
-      '<div class="repo-cat-h"><div class="repo-cat-name">' + escHtml(cat) + '</div>' +
-      '<span class="pill repo-cnt">' + entries.length + ' tiket</span>' +
-      (cc ? '<span class="pill repo-cmt-badge">' + cc + ' comment</span>' : '') + '</div>' +
-      '<div class="repo-tickets">' +
-      entries.map(e => {
-        const label = '<b>' + escHtml(String(e[1])) + '</b><small>' + repoFmtDate(e[0]) + '</small>';
-        if (e[2]) {
-          return '<button type="button" class="repo-tkt has-comment" data-cat="' + escHtml(cat) + '" data-ticket="' + escHtml(String(e[1])) + '" data-date="' + escHtml(String(e[0])) + '" title="Klik buat lihat comment">' + label + '</button>';
-        }
-        return '<span class="repo-tkt">' + label + '</span>';
-      }).join('') +
-      '</div></article>';
+    const total = hits.length;
+    const shown = hits.slice(0, repoState.searchShown);
+    html += '<div class="rp-cat open"><div class="rp-chead static">' +
+      '<span class="rp-cname">Hasil pencarian “' + escHtml(repoState.query.trim()) + '”</span>' +
+      '<span class="rp-badge">' + total + ' tiket</span>' +
+      (hitComments ? '<span class="rp-badge warn">' + hitComments + ' comment</span>' : '') +
+      '<span class="rp-cright">' + shown.length + ' dari ' + total + '</span></div>';
+    if (!total) {
+      html += '<div class="rp-catfoot" style="padding:4px 14px 14px">Nggak ada kategori/tiket yang cocok</div>';
+    } else {
+      html += '<div class="rp-grid">' + shown.map(x => repoTicketHtml(x.cat, x.e, { showCat: true })).join('') + '</div>';
+      html += '<div class="rp-catfoot"><span>Menampilkan ' + shown.length + ' dari ' + total + ' tiket</span>' +
+        (total > shown.length ? '<button type="button" class="rp-more" data-rp-search-more="1">Tampilkan 30 lagi →</button>' : '') + '</div>';
+    }
+    html += '</div>';
+  } else {
+    const list = repoState.selectedCat ? [repoState.selectedCat] : cats;
+    const visible = list.slice(0, repoState.catShown);
+    for (const cat of visible) {
+      const entries = repoEntries(cat);
+      const isOpen = repoState.openCat === cat;
+      const cc = repoCommentCount(entries);
+      const shown = isOpen ? entries.slice(0, repoState.openLimit) : [];
+      html += '<article class="rp-cat' + (isOpen ? ' open' : '') + '">' +
+        '<button type="button" class="rp-chead" data-rp-toggle="' + escHtml(cat) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+        '<span class="rp-chev"></span><span class="rp-cname" title="' + escHtml(cat) + '">' + escHtml(cat) + '</span>' +
+        '<span class="rp-badge">' + entries.length + ' tiket</span>' +
+        (cc ? '<span class="rp-badge warn">' + cc + ' comment</span>' : '') +
+        '<span class="rp-cright">' + (isOpen ? 'Tutup' : 'Klik buat buka') + '</span></button>';
+      if (isOpen) {
+        html += '<div class="rp-grid">' + shown.map(e => repoTicketHtml(cat, e)).join('') + '</div>' +
+          '<div class="rp-catfoot"><span>Menampilkan ' + shown.length + ' dari ' + entries.length + ' tiket</span>' +
+          (entries.length > shown.length ? '<button type="button" class="rp-more" data-rp-more="' + escHtml(cat) + '">Tampilkan ' + Math.min(10, entries.length - shown.length) + ' lagi →</button>' : '') +
+          '</div>';
+      }
+      html += '</article>';
+    }
+    if (!repoState.selectedCat && visible.length < cats.length) {
+      html += '<button type="button" class="rp-catsmore" data-rp-cats-more="1">Tampilkan ' + Math.min(30, cats.length - visible.length) + ' kategori lagi (' + (cats.length - visible.length) + ' tersisa)</button>';
+    }
+    if (!html) html = '<div class="rp-dempty">Nggak ada data</div>';
   }
-  const list = document.getElementById('repoList');
-  if (list) list.innerHTML = html || '<div class="empty">Nggak ada kategori/tiket yang cocok</div>';
+  const listEl = document.getElementById('repoList');
+  if (listEl) listEl.innerHTML = html;
   const stats = document.getElementById('repoStats');
-  if (stats) stats.textContent = shownCats + ' kategori · ' + shownTickets + ' tiket · ' + shownComments + ' comment' + (query ? ' (difilter)' : '');
+  if (stats) {
+    let tc = 0, tcomm = 0;
+    for (const c of cats) { const a = data[c] || []; tc += a.length; tcomm += repoCommentCount(a); }
+    stats.textContent = cats.length.toLocaleString('id-ID') + ' kategori · ' + tc.toLocaleString('id-ID') + ' tiket · ' + tcomm.toLocaleString('id-ID') + ' comment';
+  }
+  repoRenderPills();
+  repoRenderDrawer();
   repoLoaded = true;
 }
-function repoOpenComment(cat, ticket, date) {
+function repoInit() {
   const data = repoGetData();
-  const arr = data[cat] || [];
-  const e = arr.find(x => String(x[1]) === String(ticket) && String(x[0]) === String(date) && x[2]);
-  if (!e) return;
-  const meta = document.getElementById('repoCommentMeta');
-  const text = document.getElementById('repoCommentText');
-  if (meta) meta.innerHTML = '<b>' + escHtml(String(e[1])) + '</b> · ' + repoFmtDate(e[0]) + ' · ' + escHtml(cat);
-  if (text) text.textContent = e[2];
-  const modal = document.getElementById('repoCommentModal');
-  if (modal) modal.classList.remove('hidden');
-}
-function repoCloseComment() {
-  const modal = document.getElementById('repoCommentModal');
-  if (modal) modal.classList.add('hidden');
+  const cats = repoCats();
+  const top = cats.slice().sort((a, b) => ((data[b] || []).length - (data[a] || []).length) || a.localeCompare(b, 'id', { sensitivity: 'base' }))[0] || null;
+  repoState.selectedCat = top;
+  repoState.openCat = top;
+  repoState.selected = null;
+  repoState.query = '';
+  repoState.openLimit = 10;
+  repoState.searchShown = 30;
+  repoState.catShown = 20;
+  repoRender();
+  if (top) {
+    const arr = repoEntries(top);
+    const first = arr.find(e => e[2]) || arr[0];
+    if (first) repoSelect(top, first[1], first[0], false);
+  }
 }
 (function initRepo() {
   const toolBtn = document.getElementById('tabToolBtn');
@@ -2152,27 +2330,95 @@ function repoCloseComment() {
     if (isRepo) {
       const rek = document.getElementById('rekCard');
       if (rek) rek.classList.remove('open');
-      if (!repoLoaded) repoRender('');
+      if (!repoLoaded) repoInit();
     }
   };
   toolBtn.addEventListener('click', () => showTab('tool'));
   repoBtn.addEventListener('click', () => showTab('repo'));
+
   const search = document.getElementById('repoSearch');
-  if (search) search.addEventListener('input', () => repoRender(search.value));
-  const listEl = document.getElementById('repoList');
-  if (listEl) listEl.addEventListener('click', e => {
-    const btn = e.target.closest && e.target.closest('.repo-tkt.has-comment');
-    if (btn) {
-      e.preventDefault();
-      repoOpenComment(btn.getAttribute('data-cat'), btn.getAttribute('data-ticket'), btn.getAttribute('data-date'));
+  if (search) search.addEventListener('input', () => {
+    repoState.query = search.value;
+    repoState.searchShown = 30;
+    repoState.selected = null;
+    repoRender();
+  });
+
+  const pills = document.getElementById('repoPills');
+  if (pills) pills.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-rp-pill]');
+    if (!b) return;
+    const cat = b.getAttribute('data-rp-pill');
+    if (search) search.value = '';
+    repoState.query = '';
+    repoState.searchShown = 30;
+    repoState.openLimit = 10;
+    repoState.catShown = 20;
+    repoState.selected = null;
+    if (cat) {
+      repoState.selectedCat = cat;
+      repoState.openCat = cat;
+      repoRender();
+      const arr = repoEntries(cat);
+      const first = arr.find(x => x[2]) || arr[0];
+      if (first) repoSelect(cat, first[1], first[0], false);
+    } else {
+      repoState.selectedCat = null;
+      repoState.openCat = null;
+      repoRender();
     }
   });
-  const closeBtn = document.getElementById('repoCommentClose');
-  if (closeBtn) closeBtn.addEventListener('click', repoCloseComment);
-  const modal = document.getElementById('repoCommentModal');
-  if (modal) modal.addEventListener('click', e => { if (e.target === modal) repoCloseComment(); });
+
+  const listEl = document.getElementById('repoList');
+  if (listEl) listEl.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('[data-rp-more]')) {
+      repoState.openLimit += 10;
+      repoRender();
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-rp-search-more]')) {
+      repoState.searchShown += 30;
+      repoRender();
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-rp-cats-more]')) {
+      repoState.catShown += 30;
+      repoRender();
+      return;
+    }
+    const hdr = e.target.closest && e.target.closest('[data-rp-toggle]');
+    if (hdr) {
+      const cat = hdr.getAttribute('data-rp-toggle');
+      if (repoState.openCat === cat) {
+        repoState.openCat = null;
+      } else {
+        repoState.openCat = cat;
+        repoState.openLimit = 10;
+      }
+      repoRender();
+      return;
+    }
+    const card = e.target.closest && e.target.closest('[data-rp-ticket]');
+    if (card) {
+      e.preventDefault();
+      repoSelect(card.getAttribute('data-rp-cat'), card.getAttribute('data-rp-ticket'), card.getAttribute('data-rp-date'), true);
+    }
+  });
+
+  const drawer = document.getElementById('repoDrawer');
+  if (drawer) drawer.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('[data-rp-clear]')) {
+      repoState.selected = null;
+      repoApplySelected();
+      repoRenderDrawer();
+    }
+  });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) repoCloseComment();
+    if (e.key === 'Escape' && repoState.selected) {
+      repoState.selected = null;
+      repoApplySelected();
+      repoRenderDrawer();
+    }
   });
   const rekBtn = document.getElementById('btnRekToggle');
   if (rekBtn) rekBtn.addEventListener('click', () => {
