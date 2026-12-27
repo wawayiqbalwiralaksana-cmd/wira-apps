@@ -417,6 +417,61 @@
     .rp-cright{display:none}
     .rp-drawer{padding:13px}
   }
+
+  /* === Thread: perbaiki kalimat buat konsumen === */
+  .th-fab{position:fixed;right:22px;bottom:22px;z-index:96;width:54px;height:54px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#dff8ff;background:radial-gradient(circle at 30% 24%,#1d5069 0%,#0d2231 58%,#091722 100%);border:1px solid rgba(126,214,255,.58);box-shadow:0 14px 34px rgba(0,0,0,.52),0 0 0 5px rgba(116,230,255,.07);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+  .th-fab:hover{transform:translateY(-2px) scale(1.04);border-color:var(--acc,#74e6ff);box-shadow:0 18px 38px rgba(0,0,0,.58),0 0 0 6px rgba(116,230,255,.12)}
+  .th-fab:active{transform:scale(.97)}
+  .th-fab svg{width:30px;height:30px;display:block;pointer-events:none}
+  .th-fab .th-live{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#5cf0b8;border:2px solid #0b1c29;box-sizing:content-box}
+  .th-fab[aria-expanded="true"]{border-color:var(--acc,#74e6ff);box-shadow:0 0 0 2px rgba(116,230,255,.25),0 12px 30px rgba(0,0,0,.5)}
+  .th-panel{position:fixed;right:22px;bottom:88px;z-index:95;width:min(392px,calc(100vw - 28px));height:min(590px,calc(100vh - 112px));display:flex;flex-direction:column;overflow:hidden;background:#0b1621;border:1px solid rgba(126,214,255,.26);border-radius:18px;box-shadow:0 28px 80px rgba(0,0,0,.66),0 0 0 1px rgba(116,230,255,.05);color:#e8f7ff;animation:thPanelIn .16s ease-out}
+  .th-panel.hidden{display:none !important}
+  @keyframes thPanelIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .th-head{display:flex;align-items:center;gap:9px;flex:none;padding:11px 11px 10px 12px;border-bottom:1px solid rgba(126,214,255,.14);background:linear-gradient(180deg,rgba(18,46,63,.92),rgba(11,22,33,.35))}
+  .th-ava{width:34px;height:34px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#dff8ff;background:radial-gradient(circle at 30% 24%,#1d5069 0%,#0d2231 65%,#091722 100%);border:1px solid rgba(126,214,255,.45)}
+  .th-ava svg{width:21px;height:21px;display:block}
+  .th-ht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+  .th-ht b{font-size:13px;font-weight:700;letter-spacing:.1px;color:#f1fbff}
+  .th-ht span{font-size:10.5px;color:#8fb6c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .th-ibtn{width:29px;height:29px;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:transparent;border:1px solid transparent;color:#9fbdd0;font:inherit;font-size:17px;line-height:1;cursor:pointer}
+  .th-ibtn:hover{background:rgba(126,214,255,.1);border-color:rgba(126,214,255,.2);color:#fff}
+  .th-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 10px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(120% 75% at 95% 0,rgba(116,230,255,.055),transparent 62%);scrollbar-width:thin;scrollbar-color:#284a5d transparent}
+  .th-row{display:flex;max-width:94%}
+  .th-row.user{align-self:flex-end;justify-content:flex-end}
+  .th-row.bot{align-self:flex-start}
+  .th-bubble{padding:9px 11px;border-radius:14px;font-size:12.5px;line-height:1.55;white-space:normal;overflow-wrap:anywhere;border:1px solid transparent}
+  .th-row.user .th-bubble{background:#1b4257;border-color:rgba(126,214,255,.25);color:#eefbff;border-bottom-right-radius:4px}
+  .th-row.bot .th-bubble{background:#111d29;border-color:rgba(126,214,255,.16);color:#dfeaf5;border-bottom-left-radius:4px}
+  .th-meta{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:9.5px;color:#6f8da0;line-height:1.4}
+  .th-copy{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(126,214,255,.22);background:rgba(126,214,255,.07);color:#bfeaff;border-radius:6px;padding:2px 7px;font:inherit;font-size:9.5px;line-height:1.4;cursor:pointer}
+  .th-copy:hover{background:rgba(126,214,255,.16);border-color:rgba(126,214,255,.42)}
+  .th-copy.ok{color:#7df5c4;border-color:rgba(92,240,184,.45);background:rgba(92,240,184,.08)}
+  .th-row.err .th-bubble{background:rgba(90,35,38,.42);border-color:rgba(255,130,130,.32);color:#ffd8d8;font-size:11.5px;line-height:1.5}
+  .th-typing .th-bubble{display:flex;align-items:center;gap:4px;padding:11px 13px}
+  .th-typing i{width:5px;height:5px;border-radius:50%;background:#8fb6c9;display:inline-block;animation:thDot 1.05s infinite}
+  .th-typing i:nth-child(2){animation-delay:.15s}
+  .th-typing i:nth-child(3){animation-delay:.3s}
+  @keyframes thDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+  .th-modes{display:flex;gap:6px;overflow-x:auto;flex:none;padding:8px 12px 7px;background:#0b1621;border-top:1px solid rgba(126,214,255,.09);scrollbar-width:none}
+  .th-modes::-webkit-scrollbar{display:none}
+  .th-mode{flex:none;white-space:nowrap;border:1px solid rgba(126,214,255,.24);border-radius:999px;background:rgba(126,214,255,.07);color:#b9d3e2;font:inherit;font-size:10px;line-height:1.5;padding:4px 9px;cursor:pointer}
+  .th-mode:hover{color:#eafaff;border-color:rgba(126,214,255,.36)}
+  .th-mode.on{background:rgba(116,230,255,.18);border-color:rgba(116,230,255,.58);color:#f0fdff;font-weight:650}
+  .th-inbar{display:flex;gap:8px;align-items:flex-end;flex:none;padding:8px 12px 7px;background:#0b1621}
+  .th-inbar textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:110px;background:#08111a;border:1px solid rgba(126,214,255,.22);border-radius:11px;padding:9px 10px;color:#eafaff;font:inherit;font-size:12.5px;line-height:1.5;outline:none;box-shadow:none}
+  .th-inbar textarea::placeholder{color:#638095}
+  .th-inbar textarea:focus{border-color:var(--acc,#74e6ff)}
+  .th-send{width:42px;height:42px;flex:none;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--acc,#74e6ff);border:1px solid var(--acc,#74e6ff);color:#081722;cursor:pointer}
+  .th-send:hover{background:#9ef0ff;border-color:#9ef0ff}
+  .th-send:disabled{opacity:.45;cursor:progress}
+  .th-send svg{width:18px;height:18px;display:block}
+  .th-foot{display:flex;justify-content:space-between;gap:8px;flex:none;padding:0 13px 9px;background:#0b1621;font-size:9.5px;color:#638095}
+  @media (max-width:640px){
+    .th-fab{right:14px;bottom:72px;width:46px;height:46px}
+    .th-fab svg{width:26px;height:26px}
+    .th-panel{left:10px;right:10px;bottom:126px;width:auto;height:min(72vh,calc(100vh - 144px));border-radius:16px}
+  }
 </style>
 </head>
 <body>
@@ -604,6 +659,54 @@
     </div>
   </section>
 
+  <!-- Thread: perbaiki kalimat buat konsumen -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <symbol id="th-logo" viewBox="0 0 32 32">
+      <path d="M6.2 16.6v-2.4a9.8 9.8 0 0 1 19.6 0v2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <rect x="3.6" y="14.9" width="4.7" height="7.8" rx="2.2" fill="currentColor"/>
+      <rect x="23.7" y="14.9" width="4.7" height="7.8" rx="2.2" fill="currentColor"/>
+      <path d="M26 22.7c0 2.1-2.1 3.2-4.9 3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="24.6" cy="24.6" r="6.3" fill="#0b1c29"/>
+      <g transform="translate(24.6 24.6)" fill="#ffd166">
+        <rect x="-1.2" y="-5.9" width="2.4" height="2.7" rx=".7"/>
+        <rect x="-1.2" y="3.2" width="2.4" height="2.7" rx=".7"/>
+        <rect x="-5.9" y="-1.2" width="2.7" height="2.4" rx=".7"/>
+        <rect x="3.2" y="-1.2" width="2.7" height="2.4" rx=".7"/>
+        <rect x="-1.2" y="-5.9" width="2.4" height="2.7" rx=".7" transform="rotate(45)"/>
+        <rect x="-1.2" y="3.2" width="2.4" height="2.7" rx=".7" transform="rotate(45)"/>
+        <rect x="-5.9" y="-1.2" width="2.7" height="2.4" rx=".7" transform="rotate(45)"/>
+        <rect x="3.2" y="-1.2" width="2.7" height="2.4" rx=".7" transform="rotate(45)"/>
+        <circle r="3.45"/>
+      </g>
+      <circle cx="24.6" cy="24.6" r="1.35" fill="#0b1c29"/>
+    </symbol>
+  </defs></svg>
+  <button type="button" class="th-fab" id="thFab" aria-expanded="false" aria-controls="thPanel" aria-label="Buka Thread untuk perbaiki kalimat ke konsumen" title="Thread — perbaiki kalimat buat konsumen">
+    <svg aria-hidden="true"><use href="#th-logo"></use></svg>
+    <span class="th-live" aria-hidden="true"></span>
+  </button>
+  <aside class="th-panel hidden" id="thPanel" role="dialog" aria-label="Thread perbaiki kalimat ke konsumen">
+    <div class="th-head">
+      <span class="th-ava"><svg aria-hidden="true"><use href="#th-logo"></use></svg></span>
+      <div class="th-ht"><b>Thread</b><span>Perbaiki kalimat buat konsumen</span></div>
+      <button type="button" class="th-ibtn" id="thReset" title="Thread baru" aria-label="Mulai thread baru">↺</button>
+      <button type="button" class="th-ibtn" id="thClose" title="Tutup thread" aria-label="Tutup thread">×</button>
+    </div>
+    <div class="th-msgs" id="thMsgs" aria-live="polite"></div>
+    <div class="th-modes" id="thModes" role="group" aria-label="Mode perbaikan">
+      <button type="button" class="th-mode on" data-th-mode="fix">Perbaiki kalimat</button>
+      <button type="button" class="th-mode" data-th-mode="polite">Lebih sopan</button>
+      <button type="button" class="th-mode" data-th-mode="short">Singkat &amp; jelas</button>
+    </div>
+    <div class="th-inbar">
+      <textarea id="thInput" rows="2" placeholder="Tempel kalimat yang mau dikirim ke konsumen..." maxlength="4000" aria-label="Kalimat yang mau diperbaiki"></textarea>
+      <button type="button" class="th-send" id="thSend" title="Kirim" aria-label="Kirim">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l15-7-4.2 14-3.8-5.2L4 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="th-foot"><span>Enter kirim · Shift+Enter baris baru</span><span>Gabriel</span></div>
+  </aside>
+
   <p class="hint">Semua diproses di browser kamu, data nggak dikirim ke mana-mana. Pengaturan tersimpan otomatis di perangkat ini.<br><span style="opacity:.6">Versi: <span id="verTag"></span></span></p>
 </div>
 <div class="toast" id="toast"></div>
@@ -615,7 +718,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-52';
+const BUILD = '20261227-53';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -2458,6 +2561,195 @@ try {
     }
   }).catch(() => {});
 } catch (e) {}
+ 
+// === Thread: chat buat memperbaiki kalimat yang akan dikirim ke konsumen ===
+(function initThread() {
+  const fab = document.getElementById('thFab');
+  const panel = document.getElementById('thPanel');
+  const msgsEl = document.getElementById('thMsgs');
+  const input = document.getElementById('thInput');
+  const sendBtn = document.getElementById('thSend');
+  const resetBtn = document.getElementById('thReset');
+  const closeBtn = document.getElementById('thClose');
+  const modesEl = document.getElementById('thModes');
+  if (!fab || !panel || !msgsEl || !input || !sendBtn || !resetBtn || !closeBtn || !modesEl) return;
+
+  const STORE = 'wira.thread.v1';
+  const THREAD_URL = ORDER_RELAY_URL.replace(/\/order$/, '') + '/chat';
+  const WELCOME = 'Halo, tempel draft pesan ke konsumen di sini. Gue rapihin jadi siap kirim. Pilih mode di bawah kalau mau lebih sopan atau singkat.';
+  let mode = 'fix';
+  let pending = false;
+  let errText = '';
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE) || 'null');
+      const list = raw && Array.isArray(raw.messages) ? raw.messages : [];
+      const clean = list
+        .filter(m => m && typeof m.content === 'string' && (m.role === 'user' || m.role === 'assistant'))
+        .map(m => ({ role: m.role, content: m.content.slice(0, 6000), local: !!m.local }))
+        .slice(-40);
+      return { messages: clean };
+    } catch (e) { return { messages: [] }; }
+  }
+  function ensureWelcome() {
+    if (!state.messages.length) state.messages.push({ role: 'assistant', content: WELCOME, local: true });
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE, JSON.stringify({ messages: state.messages.slice(-40) })); } catch (e) {}
+  }
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function fmt(text) {
+    return escHtml(text).replace(/\n/g, '<br>');
+  }
+  function nearBottom() {
+    return msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 90;
+  }
+  function scrollBottom(force) {
+    if (force || nearBottom()) msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+  function render(forceScroll) {
+    ensureWelcome();
+    const stick = forceScroll || nearBottom();
+    let html = state.messages.map((m, i) => {
+      const isUser = m.role === 'user';
+      const meta = isUser ? '' : '<div class="th-meta"><span>' + (m.local ? 'Thread' : 'Siap kirim') + '</span>' +
+        (m.local ? '' : '<button type="button" class="th-copy" data-th-copy="' + i + '">Copy</button>') + '</div>';
+      return '<div class="th-row ' + (isUser ? 'user' : 'bot') + '"><div class="th-bubble">' + fmt(m.content) + meta + '</div></div>';
+    }).join('');
+    if (errText) html += '<div class="th-row bot err"><div class="th-bubble">' + fmt(errText) + '</div></div>';
+    if (pending) html += '<div class="th-row bot th-typing" aria-label="Thread lagi mikir"><div class="th-bubble"><i></i><i></i><i></i></div></div>';
+    msgsEl.innerHTML = html;
+    scrollBottom(stick);
+  }
+  function apiMessages() {
+    return state.messages
+      .filter(m => !m.local && (m.role === 'user' || m.role === 'assistant'))
+      .slice(-16)
+      .map(m => ({ role: m.role, content: m.content }));
+  }
+  function autoGrow() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(Math.max(input.scrollHeight, 44), 110) + 'px';
+  }
+  function setOpen(open) {
+    panel.classList.toggle('hidden', !open);
+    fab.setAttribute('aria-expanded', String(open));
+    if (open) {
+      render(true);
+      setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }, 60);
+    } else {
+      errText = '';
+      render(false);
+    }
+  }
+  async function sendMessage() {
+    if (pending) return;
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    errText = '';
+    state.messages.push({ role: 'user', content: text });
+    saveState();
+    input.value = '';
+    autoGrow();
+    pending = true;
+    sendBtn.disabled = true;
+    render(true);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 95000);
+    try {
+      const res = await fetch(THREAD_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Wira-Key': ORDER_RELAY_KEY },
+        body: JSON.stringify({ mode: mode, messages: apiMessages() }),
+        signal: ctrl.signal
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok || !data || !data.ok || !data.reply) {
+        throw new Error((data && data.error) || ('Server balas ' + res.status));
+      }
+      const reply = String(data.reply).trim();
+      if (!reply) throw new Error('Balasan kosong');
+      state.messages.push({ role: 'assistant', content: reply });
+      saveState();
+    } catch (err) {
+      if (state.messages.length && state.messages[state.messages.length - 1].role === 'user') {
+        const last = state.messages.pop();
+        if (!input.value.trim() && last.content.length <= 4000) {
+          input.value = last.content;
+          autoGrow();
+        }
+        saveState();
+      }
+      errText = err && err.name === 'AbortError'
+        ? 'Timeout nunggu balasan. Coba kirim lagi ya.'
+        : ('Gagal: ' + ((err && err.message) ? String(err.message).slice(0, 180) : 'koneksi bermasalah'));
+    } finally {
+      clearTimeout(timer);
+      pending = false;
+      sendBtn.disabled = false;
+      render(true);
+      if (!errText) setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 40);
+    }
+  }
+
+  fab.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+  closeBtn.addEventListener('click', () => { setOpen(false); fab.focus(); });
+  resetBtn.addEventListener('click', () => {
+    if (pending) return;
+    const hasChat = state.messages.some(m => !m.local);
+    if (hasChat && !confirm('Mulai thread baru? Percakapan di thread ini bakal dihapus.')) return;
+    state.messages = [];
+    errText = '';
+    saveState();
+    render(true);
+    try { input.focus({ preventScroll: true }); } catch (e) {}
+  });
+  modesEl.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-th-mode]') : null;
+    if (!b) return;
+    mode = b.getAttribute('data-th-mode') || 'fix';
+    Array.prototype.forEach.call(modesEl.querySelectorAll('.th-mode'), x => x.classList.toggle('on', x === b));
+    try { input.focus({ preventScroll: true }); } catch (e) {}
+  });
+  msgsEl.addEventListener('click', async e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-th-copy]') : null;
+    if (!b) return;
+    const i = Number(b.getAttribute('data-th-copy'));
+    const m = state.messages[i];
+    if (!m || m.role !== 'assistant') return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(m.content);
+      else throw new Error('no clipboard');
+    } catch (err) {
+      const ta = document.createElement('textarea');
+      ta.value = m.content;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    b.textContent = 'Tersalin';
+    b.classList.add('ok');
+    setTimeout(() => { if (b.isConnected) { b.textContent = 'Copy'; b.classList.remove('ok'); } }, 1400);
+  });
+  input.addEventListener('input', autoGrow);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+  });
+  sendBtn.addEventListener('click', sendMessage);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !panel.classList.contains('hidden')) {
+      e.stopImmediatePropagation();
+      setOpen(false);
+      fab.focus();
+    }
+  }, true);
+})();
 })();
 </script>
 </body>
