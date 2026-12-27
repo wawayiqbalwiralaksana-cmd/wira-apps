@@ -336,6 +336,8 @@
   .repo-cat-name{flex:1;min-width:160px;font-weight:650;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
   .repo-cnt{flex:none}
   .repo-comment-btn{flex:none}
+  .repo-no-comment{flex:none;font-size:11px;color:var(--mut);opacity:.65;padding:4px 2px;white-space:nowrap}
+  #repoStats{white-space:normal;text-align:right;line-height:1.35}
   .repo-tickets{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
   .repo-tkt{display:inline-flex;align-items:center;gap:5px;background:#0b0e13;border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:11.5px;line-height:1.2;white-space:nowrap}
   .repo-tkt b{font-weight:650;color:#dfe8ff;font-variant-numeric:tabular-nums}
@@ -542,7 +544,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-47';
+const BUILD = '20261227-48';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -2082,7 +2084,7 @@ function repoRender(q) {
   const data = repoGetData();
   const cats = Object.keys(data).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
   const query = String(q || '').trim().toLowerCase();
-  let html = '', shownCats = 0, shownTickets = 0;
+  let html = '', shownCats = 0, shownTickets = 0, shownCommentCats = 0;
   for (const cat of cats) {
     const all = (data[cat] || []).slice().sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
     let entries = all;
@@ -2096,10 +2098,13 @@ function repoRender(q) {
     shownCats++;
     shownTickets += entries.length;
     const cc = repoCommentCount(all);
+    if (cc) shownCommentCats++;
     html += '<article class="repo-cat" data-cat="' + escHtml(cat) + '">' +
       '<div class="repo-cat-h"><div class="repo-cat-name">' + escHtml(cat) + '</div>' +
       '<span class="pill repo-cnt">' + entries.length + ' tiket</span>' +
-      '<button class="sm repo-comment-btn" type="button" data-cat="' + escHtml(cat) + '">Comment' + (cc ? ' (' + cc + ')' : '') + '</button></div>' +
+      (cc
+        ? '<button class="sm repo-comment-btn" type="button" data-cat="' + escHtml(cat) + '">Comment (' + cc + ')</button>'
+        : '<span class="repo-no-comment">Tanpa comment</span>') + '</div>' +
       '<div class="repo-tickets">' +
       entries.map(e => '<span class="repo-tkt"><b>' + escHtml(String(e[1])) + '</b><small>' + repoFmtDate(e[0]) + '</small></span>').join('') +
       '</div></article>';
@@ -2107,7 +2112,7 @@ function repoRender(q) {
   const list = document.getElementById('repoList');
   if (list) list.innerHTML = html || '<div class="empty">Nggak ada kategori/tiket yang cocok</div>';
   const stats = document.getElementById('repoStats');
-  if (stats) stats.textContent = shownCats + ' kategori · ' + shownTickets + ' tiket' + (query ? ' (difilter)' : '');
+  if (stats) stats.textContent = shownCats + ' kategori · ' + shownTickets + ' tiket · ' + shownCommentCats + ' ada comment' + (query ? ' (difilter)' : '');
   repoLoaded = true;
 }
 function repoOpenComment(cat) {
