@@ -346,7 +346,11 @@
   .rp-subright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .rp-subright input{width:260px;max-width:100%;background:#0d1118;border:1px solid #2a3345;border-radius:9px;padding:7px 10px;font-size:12px;color:#dfe8ff}
   .rp-subright input::placeholder{color:#66748a}
-  .rp-sort{font-size:10.5px;color:#9fb0c6;border:1px solid #2a3345;border-radius:8px;padding:6px 9px;background:#0f141d;white-space:nowrap}
+  .rp-sortwrap{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:#9fb0c6;white-space:nowrap}
+  .rp-sort{font-size:10.5px;color:#c8d4e6;border:1px solid #2a3345;border-radius:8px;padding:6px 8px;background:#0f141d;white-space:nowrap;font-family:inherit;cursor:pointer;outline:none}
+  .rp-sort:hover{border-color:#3f4f6c;background:#141b26}
+  .rp-sort:focus{border-color:rgba(124,108,240,.7);box-shadow:0 0 0 2px rgba(124,108,240,.18)}
+  .rp-sort option{background:#0f141d;color:#dfe8ff}
   .rp-pills{display:flex;gap:6px;padding:0 20px 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
   .rp-pills::-webkit-scrollbar{display:none}
   .rp-pill{flex:none;display:inline-flex;align-items:center;max-width:240px;font-family:inherit;font-size:11px;border:1px solid #2b3547;border-radius:999px;padding:4px 10px;color:#9fb0c6;background:#12161f;cursor:pointer;white-space:nowrap;line-height:1.5}
@@ -410,6 +414,8 @@
     .rp-sub{padding:14px 14px 10px;align-items:stretch}
     .rp-subright{margin-left:0;width:100%}
     .rp-subright input{flex:1;width:auto;min-width:0}
+    .rp-sortwrap{width:100%;justify-content:space-between}
+    .rp-sortwrap .rp-sort{flex:1;min-width:0}
     .rp-pills{padding:0 14px 12px}
     .rp-body{padding:0 12px 14px}
     .rp-grid{grid-template-columns:1fr;padding:9px 10px 10px}
@@ -756,7 +762,12 @@
         <div class="rp-subleft"><h2>Jelajahi tiket</h2><span>Januari–November 2026</span></div>
         <div class="rp-subright">
           <input type="text" id="repoSearch" placeholder="Cari tiket, kategori, comment..." aria-label="Cari kategori, tiket, atau comment" autocomplete="off">
-          <span class="rp-sort">Urut: Tanggal ↑</span>
+          <label class="rp-sortwrap" for="repoSort">Urut
+            <select id="repoSort" class="rp-sort" aria-label="Urutkan tiket berdasarkan tanggal" title="Tanggal: pilih urutan sendiri, tersimpan di perangkat ini">
+              <option value="date-asc">Tanggal ↑ (terlama)</option>
+              <option value="date-desc">Tanggal ↓ (terbaru)</option>
+            </select>
+          </label>
         </div>
       </div>
       <div class="rp-pills" id="repoPills" aria-label="Filter kategori cepat"></div>
@@ -847,7 +858,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-57';
+const BUILD = '20261227-58';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -2417,7 +2428,16 @@ async function cekRekApi() {
 /* ---------------- Repositori Escalated 2026 ---------------- */
 let repoCache = null;
 let repoLoaded = false;
-const repoState = { selectedCat: null, openCat: null, selected: null, query: '', openLimit: 10, searchShown: 30, catShown: 20 };
+const REPO_SORT_KEY = 'wira.repo.sort.v1';
+const REPO_SORTS = ['date-asc', 'date-desc'];
+function repoStoredSort() {
+  try {
+    const v = localStorage.getItem(REPO_SORT_KEY);
+    if (REPO_SORTS.includes(v)) return v;
+  } catch (e) {}
+  return 'date-asc';
+}
+const repoState = { selectedCat: null, openCat: null, selected: null, query: '', openLimit: 10, searchShown: 30, catShown: 20, sort: repoStoredSort() };
 
 function repoGetData() {
   if (repoCache) return repoCache;
@@ -2428,8 +2448,13 @@ function repoGetData() {
 function repoCats() {
   return Object.keys(repoGetData()).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
 }
+function repoEntryCmp(a, b) {
+  // yyyymmdd is sortable numerically; ticket number breaks same-day ties.
+  const asc = (a[0] - b[0]) || (a[1] - b[1]);
+  return repoState.sort === 'date-desc' ? -asc : asc;
+}
 function repoEntries(cat) {
-  return (repoGetData()[cat] || []).slice().sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+  return (repoGetData()[cat] || []).slice().sort(repoEntryCmp);
 }
 function repoFmtDate(n) {
   n = String(n).padStart(8, '0');
@@ -2524,6 +2549,7 @@ function repoRender() {
         }
       }
     }
+    hits.sort((x, y) => repoEntryCmp(x.e, y.e) || String(x.cat).localeCompare(String(y.cat), 'id', { sensitivity: 'base' }));
     const total = hits.length;
     const shown = hits.slice(0, repoState.searchShown);
     html += '<div class="rp-cat open"><div class="rp-chead static">' +
@@ -2639,6 +2665,19 @@ function repoInit() {
     repoState.selected = null;
     repoRender();
   });
+
+  const sortSel = document.getElementById('repoSort');
+  if (sortSel) {
+    sortSel.value = repoState.sort;
+    sortSel.addEventListener('change', () => {
+      if (!REPO_SORTS.includes(sortSel.value)) return;
+      repoState.sort = sortSel.value;
+      try { localStorage.setItem(REPO_SORT_KEY, repoState.sort); } catch (e) {}
+      repoState.searchShown = 30;
+      repoState.openLimit = 10;
+      repoRender();
+    });
+  }
 
   const pills = document.getElementById('repoPills');
   if (pills) pills.addEventListener('click', e => {
