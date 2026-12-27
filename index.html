@@ -517,7 +517,7 @@
     <div class="st"><span class="n">2</span> Copy hasilnya</div>
     <textarea id="tplOut" rows="10" placeholder="Hasil muncul di sini"></textarea>
     <button class="primary big" id="btnCopyTpl">Copy hasil</button>
-    <p class="hint" style="margin:9px 0 0">Kotak di atas bisa diedit langsung sebelum di-copy. Kolom yang kosong atau salah? Buka pengaturan di bawah.</p>
+    <p class="hint" id="outHint" style="margin:9px 0 0">Kotak di atas bisa diedit langsung sebelum di-copy. Kolom yang kosong atau salah? Buka pengaturan di bawah.</p>
   </section>
   </main>
 
@@ -718,7 +718,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261227-53';
+const BUILD = '20261227-54';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -1233,6 +1233,18 @@ function fillTemplate(tpl, rec) {
   });
 }
 
+function defaultTemplate(force) {
+  if (!force && typeof state.template === 'string' && state.template.trim()) return false;
+  const p = state.preset in PRESETS ? state.preset : 'alfagift';
+  state.preset = p;
+  state.template = PRESETS[p];
+  const tplEl = $('#tpl');
+  if (tplEl) tplEl.value = state.template;
+  const sel = $('#selPreset');
+  if (sel) sel.value = p;
+  return true;
+}
+
 function render() {
   const text = $('#raw').value;
   const rows = records(text);
@@ -1283,7 +1295,27 @@ function render() {
   renderChips(cols);
 
   const tpl = $('#tpl').value;
-  $('#tplOut').value = tpl.trim() ? rows.map(r => fillTemplate(tpl, r)).join(state.joinSep) : '';
+  let out = '';
+  let reason = '';
+  if (rows.length && !tpl.trim()) {
+    reason = 'Format output masih kosong — pilih Template di Pengaturan di bawah, nanti data muncul otomatis.';
+  } else if (rows.length && tpl.trim()) {
+    out = rows.map(r => fillTemplate(tpl, r)).join(state.joinSep);
+    if (!out.trim()) {
+      out = '';
+      reason = 'Data kebaca, tapi nggak ada kolom yang cocok sama format — cek placeholder di Pengaturan di bawah.';
+    }
+  } else if (text.trim()) {
+    reason = 'Belum ada data yang kebaca dari teks ini — cek mode/aturan di Pengaturan di bawah.';
+  }
+  const outEl = $('#tplOut');
+  outEl.value = out;
+  outEl.placeholder = rows.length && !tpl.trim() ? 'Format output kosong — buka Pengaturan di bawah' : 'Hasil muncul di sini';
+  const hintEl = $('#outHint');
+  if (hintEl) {
+    hintEl.textContent = reason || 'Kotak di atas bisa diedit langsung sebelum di-copy. Kolom yang kosong atau salah? Buka pengaturan di bawah.';
+    hintEl.style.color = reason ? '#ffd166' : '';
+  }
   autosize($('#tpl'), 380);
   autosize($('#tplOut'), 520);
   $('#stat').textContent = rows.length + ' data · ' + cols.length + ' kolom';
@@ -1467,6 +1499,12 @@ $('#tpl').addEventListener('input', e => {
   state.preset = 'custom';
   if ($('#selPreset').value !== 'custom') $('#selPreset').value = 'custom';
   render();
+});
+$('#tpl').addEventListener('blur', () => {
+  if (defaultTemplate()) {
+    render();
+    toast('Format output kosong — dibalikin ke template ' + (state.preset === 'umum' ? 'Umum' : 'Alfagift'));
+  }
 });
 $('#selJoin').addEventListener('change', e => { state.joinSep = e.target.value; render(); });
 $('#selPreset').addEventListener('change', e => {
@@ -2544,6 +2582,7 @@ $('#verTag').textContent = BUILD;
       if (!state.rules || !state.rules.length) state.rules = [{ name: 'Nama', pattern: '', flags: 'i' }];
       if (!state.manual || typeof state.manual !== 'object') state.manual = {};
       if (state.preset === 'alfagift') state.template = PRESETS.alfagift;
+      if (typeof state.template !== 'string' || !state.template.trim()) defaultTemplate(true);
     }
   } catch (e) {}
 })();
