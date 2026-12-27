@@ -346,7 +346,11 @@
       <img id="imgPreview" alt="Preview screenshot">
       <button class="sm x" id="btnPreviewClose" title="Tutup preview">×</button>
     </div>
-    <textarea id="raw" rows="9" placeholder="Paste teks order di sini — atau klik &quot;Dari gambar&quot; untuk baca screenshot"></textarea>
+    <div class="row" style="margin-bottom:9px;gap:8px;flex-wrap:nowrap;align-items:stretch">
+      <input type="text" id="orderLink" inputmode="url" autocomplete="off" placeholder="Paste link detail pesanan (bos.alfacart.com/...)" style="flex:1;min-width:0">
+      <button id="btnLink">Ambil</button>
+    </div>
+    <textarea id="raw" rows="9" placeholder="Paste teks order di sini — atau tempel link detail pesanan BOS, atau klik &quot;Dari gambar&quot; untuk baca screenshot"></textarea>
     <button class="sm hidden" id="btnToggleRaw" style="margin-top:8px">Lihat teks mentah</button>
     <div class="row" style="margin-top:9px">
       <button id="btnOcr">Dari gambar</button>
@@ -489,7 +493,9 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261222-44';
+const BUILD = '20261227-45';
+const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
+const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
 const REK_API_URL = 'https://wira-rek-api.wawayiqbalwiralaksana.workers.dev/rek';
 
@@ -840,7 +846,9 @@ function parseKV(record) {
     while ((m = re.exec(text))) { last = m[1].trim(); if (!m[0].length) re.lastIndex++; }
     return last;
   };
-  const recNoApoin = record.replace(/\bA[-\s]?p[o0][il1][mn]?t?(?:a|s|sa)?\b/gi, ' ');
+  const recNoApoin = record
+    .replace(/\bA[-\s]?p[o0][il1][mn]?t?(?:a|s|sa)?\b/gi, ' ')
+    .replace(/\b(?:comp|purchase|reward|redeem)\s*p[o0][il1]?[mn]?t?(?:a|s|sa)?\b/gi, ' ');
   const VOUCHER_NUM_RE = /(?:^|[^a-z0-9-])(?:v[o0a4]u?c?h?[ae]?r?s?|vocer)(?![a-z])[ \t:：=~-]{0,6}((?:rp\.?\s*)?-?\d[\d.,]*)/gi;
   const POIN_NUM_RE = /(?:^|[^a-z0-9-])(?:p[o0][il1]?[mn]?t?(?:a|s|sa)?)(?![a-z])[ \t:：=~-]{0,6}((?:rp\.?\s*)?-?\d[\d.,]*)/gi;
   if ('Voucher' in rec) rec['Voucher'] = onlyNum(rec['Voucher']);
@@ -1171,7 +1179,47 @@ function applyControls() {
 
 /* ---------------- events ---------------- */
 let timer = null;
-$('#raw').addEventListener('input', () => { ocrHints = null; clearTimeout(timer); timer = setTimeout(render, 120); });
+$('#raw').addEventListener('input', () => {
+  const v = $('#raw').value.trim();
+  if (/^https?:\/\/bos\.alfacart\.com\/bov2\/order\/detail\/[A-Za-z0-9-]+\/?$/i.test(v)) {
+    $('#orderLink').value = v;
+    fetchOrderLink(v);
+    return;
+  }
+  ocrHints = null; clearTimeout(timer); timer = setTimeout(render, 120);
+});
+
+let linkBusy = false;
+async function fetchOrderLink(url) {
+  if (linkBusy) return;
+  url = String(url || '').trim();
+  if (!/^https?:\/\/bos\.alfacart\.com\/bov2\/order\/detail\/[A-Za-z0-9-]+\/?$/i.test(url)) { toast('Link detail pesanan BOS nggak valid'); return; }
+  linkBusy = true;
+  const btn = $('#btnLink'), oldLabel = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Mengambil...';
+  const rawEl = $('#raw');
+  if (rawEl.value.trim() === url) rawEl.value = 'Mengambil data pesanan dari link...';
+  try {
+    const res = await fetch(ORDER_RELAY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Wira-Key': ORDER_RELAY_KEY },
+      body: JSON.stringify({ url })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.text) throw new Error(data.error || ('HTTP ' + res.status));
+    ocrHints = null;
+    rawEl.value = data.text;
+    rawEl.dispatchEvent(new Event('input', { bubbles: true }));
+    toast('Data pesanan berhasil diambil dari link');
+  } catch (e) {
+    if (rawEl.value === 'Mengambil data pesanan dari link...') rawEl.value = '';
+    toast('Gagal ambil link: ' + (e && e.message ? e.message : e));
+  } finally {
+    btn.disabled = false; btn.textContent = oldLabel; linkBusy = false;
+  }
+}
+$('#btnLink').addEventListener('click', () => fetchOrderLink($('#orderLink').value));
+$('#orderLink').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchOrderLink($('#orderLink').value); } });
 
 for (const b of document.querySelectorAll('#modeSeg button')) {
   b.addEventListener('click', () => { state.mode = b.dataset.mode; applyMode(); render(); });
