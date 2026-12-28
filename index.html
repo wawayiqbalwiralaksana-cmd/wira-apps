@@ -437,6 +437,40 @@
   .rp-infoacts .rp-infosave{border:1px solid rgba(124,108,240,.6);background:rgba(124,108,240,.22);color:#ebe5ff;border-radius:7px;padding:5px 10px;font-weight:650}
   .rp-infoacts .rp-infosave:hover{background:rgba(124,108,240,.32);color:#fff}
   .rp-infoacts .rp-infocancel{padding:5px 8px}
+  .rp-addbtn{flex:none;border:1px solid rgba(124,108,240,.55);background:rgba(124,108,240,.18);color:#ebe7ff;border-radius:9px;padding:7px 10px;font:inherit;font-size:11.5px;font-weight:650;cursor:pointer;line-height:1.35;white-space:nowrap}
+  .rp-addbtn:hover{background:rgba(124,108,240,.28);border-color:rgba(185,169,255,.75)}
+  .rp-modal{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,6,12,.72);backdrop-filter:blur(3px)}
+  .rp-modal.hidden{display:none!important}
+  .rp-modalcard{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#121823;border:1px solid #2c3a52;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);padding:16px}
+  .rp-modalhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .rp-modalhead b{font-size:15px;color:#f1f6ff;font-weight:700}
+  .rp-modalclose{border:0;background:transparent;color:#8b95a8;font-size:20px;line-height:1;padding:2px 6px;border-radius:6px;cursor:pointer}
+  .rp-modalclose:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .rp-formgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .rp-formrow{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .rp-formrow.full{grid-column:1/-1}
+  .rp-formrow label{font-size:9.5px;letter-spacing:.65px;text-transform:uppercase;color:#8f9db3;font-weight:700}
+  .rp-formrow label em{color:#ff9b9b;font-style:normal}
+  .rp-formrow input,.rp-formrow textarea{width:100%;box-sizing:border-box;background:#0d1118;border:1px solid #2a3345;border-radius:8px;padding:8px 9px;font:inherit;font-size:12.5px;color:#dfe8ff;outline:none}
+  .rp-formrow input:focus,.rp-formrow textarea:focus{border-color:rgba(124,108,240,.7);box-shadow:0 0 0 2px rgba(124,108,240,.16)}
+  .rp-formrow textarea{resize:vertical;min-height:62px;line-height:1.5}
+  .rp-formhint{font-size:10.5px;color:#93a1b7;line-height:1.45}
+  .rp-formerr{font-size:11px;color:#ff9b9b;margin:10px 0 0}
+  .rp-formerr:empty{display:none}
+  .rp-formacts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .rp-formacts button{border:1px solid #2c3a52;background:#151c28;color:#c9d6e8;border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+  .rp-formacts button:hover{background:#1a2332}
+  .rp-formacts .rp-formsubmit{background:rgba(124,108,240,.24);border-color:rgba(124,108,240,.65);color:#f0ebff}
+  .rp-formacts .rp-formsubmit:hover{background:rgba(124,108,240,.36)}
+  .rp-tagmanual{display:inline-flex;align-items:center;font-size:8.5px;font-weight:750;letter-spacing:.35px;text-transform:uppercase;border-radius:5px;padding:1px 5px;line-height:1.5;color:#9fe8ff;background:rgba(116,230,255,.09);border:1px solid rgba(116,230,255,.25)}
+  .rp-manualbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .rp-manualbar button{border:1px solid #2c3a52;background:transparent;color:#b8c6dc;border-radius:7px;padding:3px 8px;font:inherit;font-size:10px;cursor:pointer}
+  .rp-manualbar button:hover{background:rgba(255,255,255,.05);color:#fff}
+  .rp-manualbar .rp-manuadel{color:#ff9b9b;border-color:rgba(255,155,155,.25)}
+  .rp-manualbar .rp-manuadel:hover{background:rgba(255,155,155,.08);color:#ffb3b3}
+  .rp-toast{position:fixed;left:50%;bottom:24px;z-index:160;transform:translate(-50%,8px);max-width:calc(100vw - 32px);background:#1b2535;border:1px solid #3a4b65;color:#eaf2ff;font-size:12px;line-height:1.45;padding:9px 13px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+  .rp-toast.show{opacity:1;transform:translate(-50%,0)}
+  body.rp-lock{overflow:hidden}
   @media (max-width:1020px){
     .rp-body{flex-direction:column;align-items:stretch}
     .rp-stream{width:100%;min-width:0}
@@ -457,6 +491,8 @@
     .rp-chead.static{flex-wrap:wrap;row-gap:6px}
     .rp-chead.static .rp-cname{flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip}
     .rp-drawer{padding:13px}
+    .rp-formgrid{grid-template-columns:minmax(0,1fr)}
+    .rp-toast{bottom:86px}
   }
 
   /* === Thread: perbaiki kalimat buat konsumen === */
@@ -796,6 +832,7 @@
       <div class="rp-sub">
         <div class="rp-subleft"><h2>Jelajahi tiket</h2><span>Januari–November 2026</span></div>
         <div class="rp-subright">
+          <button type="button" id="btnRepoAdd" class="rp-addbtn" title="Input tiket manual ke Repositori">+ Tambah tiket</button>
           <input type="text" id="repoSearch" placeholder="Cari tiket, kategori, keterangan, comment..." aria-label="Cari kategori, tiket, keterangan, atau comment" autocomplete="off">
           <label class="rp-sortwrap" for="repoSort">Urut
             <select id="repoSort" class="rp-sort" aria-label="Urutkan tiket berdasarkan tanggal" title="Tanggal: pilih urutan sendiri, tersimpan di perangkat ini">
@@ -833,6 +870,49 @@
       <div class="bk-list" id="bankList"><div class="bk-empty">Buka tab Bank Data buat memuat index</div></div>
     </div>
   </section>
+
+  <!-- Modal input manual Repositori Escalated 2026 -->
+  <div class="rp-modal hidden" id="repoAddModal" role="dialog" aria-modal="true" aria-labelledby="repoAddTitle">
+    <form class="rp-modalcard" id="repoAddForm" novalidate>
+      <div class="rp-modalhead">
+        <b id="repoAddTitle">Tambah tiket</b>
+        <button type="button" class="rp-modalclose" id="repoAddClose" aria-label="Tutup form">×</button>
+      </div>
+      <div class="rp-formgrid">
+        <div class="rp-formrow">
+          <label for="rpAddDate">Tanggal <em>*</em></label>
+          <input type="date" id="rpAddDate" required>
+          <span class="rp-formhint" id="rpAddMonth">Bulan otomatis dari tanggal</span>
+        </div>
+        <div class="rp-formrow">
+          <label for="rpAddTicket">No Tiket <em>*</em></label>
+          <input type="text" id="rpAddTicket" inputmode="numeric" maxlength="20" placeholder="mis. 3220441" autocomplete="off">
+          <span class="rp-formhint">Angka aja</span>
+        </div>
+        <div class="rp-formrow full">
+          <label for="rpAddCat">Kategori <em>*</em></label>
+          <input type="text" id="rpAddCat" list="repoCatList" maxlength="160" placeholder="Pilih kategori yang ada atau ketik kategori baru" autocomplete="off">
+          <datalist id="repoCatList"></datalist>
+          <span class="rp-formhint">Kalau namanya sama dengan kategori yang sudah ada, otomatis digabung.</span>
+        </div>
+        <div class="rp-formrow full">
+          <label for="rpAddKet">Keterangan dari Excel (opsional)</label>
+          <textarea id="rpAddKet" rows="2" maxlength="2000" placeholder="Mis. SPESIAL CASE, info internal..."></textarea>
+        </div>
+        <div class="rp-formrow full">
+          <label for="rpAddComment">Comment / detail keluhan (opsional)</label>
+          <textarea id="rpAddComment" rows="4" maxlength="8000" placeholder="Detail cerita konsumen..."></textarea>
+        </div>
+      </div>
+      <p class="rp-formerr" id="rpAddErr" role="alert"></p>
+      <div class="rp-formacts">
+        <button type="button" id="rpAddCancel">Batal</button>
+        <button type="submit" class="rp-formsubmit" id="rpAddSubmit">Simpan tiket</button>
+      </div>
+      <p class="rp-formhint" style="margin:10px 0 0">Tiket manual disimpan di browser ini aja, belum dikirim ke Excel atau perangkat lain.</p>
+    </form>
+  </div>
+  <div class="rp-toast" id="rpToast" role="status" aria-live="polite"></div>
 
   <!-- Thread: perbaiki kalimat buat konsumen -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -894,7 +974,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261228-59';
+const BUILD = '20261228-60';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -2464,9 +2544,13 @@ async function cekRekApi() {
 /* ---------------- Repositori Escalated 2026 ---------------- */
 let repoCache = null;
 let repoExtraCache = null;
+let repoBaseCache = null;
+let repoManualCache = null;
+let repoManualMapCache = null;
 let repoLoaded = false;
 const REPO_SORT_KEY = 'wira.repo.sort.v1';
 const REPO_INFO_KEY = 'wira.repo.info.v1';
+const REPO_MANUAL_KEY = 'wira.repo.manual.v1';
 const REPO_SORTS = ['date-asc', 'date-desc'];
 const REPO_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function repoStoredSort() {
@@ -2476,13 +2560,66 @@ function repoStoredSort() {
   } catch (e) {}
   return 'date-asc';
 }
-const repoState = { selectedCat: null, openCat: null, selected: null, query: '', openLimit: 10, searchShown: 30, catShown: 20, sort: repoStoredSort(), infoEditor: null, userInfo: null };
+const repoState = { selectedCat: null, openCat: null, selected: null, query: '', openLimit: 10, searchShown: 30, catShown: 20, sort: repoStoredSort(), infoEditor: null, userInfo: null, modal: null };
 
+function repoBaseData() {
+  if (repoBaseCache) return repoBaseCache;
+  const el = document.getElementById('repoData');
+  try { repoBaseCache = el ? JSON.parse(el.textContent) : {}; }
+  catch (e) { repoBaseCache = {}; }
+  if (!repoBaseCache || typeof repoBaseCache !== 'object') repoBaseCache = {};
+  return repoBaseCache;
+}
+function repoManualList() {
+  if (repoManualCache) return repoManualCache;
+  let arr = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(REPO_MANUAL_KEY) || '[]');
+    if (Array.isArray(raw)) arr = raw;
+  } catch (e) {}
+  repoManualCache = arr.filter(x => x && typeof x === 'object' && /^\d{8}$/.test(String(x.date || '')) && /^\d+$/.test(String(x.ticket || '')) && String(x.cat || '').trim())
+    .map(x => ({
+      id: String(x.id || repoInfoId()),
+      cat: String(x.cat).trim(),
+      date: String(x.date),
+      ticket: String(x.ticket),
+      comment: String(x.comment || ''),
+      keterangan: String(x.keterangan || ''),
+      at: x.at || new Date().toISOString()
+    }));
+  return repoManualCache;
+}
+function repoManualMap() {
+  if (repoManualMapCache) return repoManualMapCache;
+  const map = {};
+  for (const x of repoManualList()) map[repoEntryKey(x.cat, x.date, x.ticket)] = x;
+  repoManualMapCache = map;
+  return map;
+}
+function repoManualSave(list) {
+  const next = Array.isArray(list) ? list : [];
+  try { localStorage.setItem(REPO_MANUAL_KEY, JSON.stringify(next)); } catch (e) {}
+  repoManualCache = next;
+  repoManualMapCache = null;
+  repoCache = null;
+}
+function repoManualEntry(cat, e) {
+  return repoManualMap()[repoEntryKey(cat, e[0], e[1])] || null;
+}
 function repoGetData() {
   if (repoCache) return repoCache;
-  const el = document.getElementById('repoData');
-  repoCache = el ? JSON.parse(el.textContent) : {};
-  return repoCache;
+  const base = repoBaseData();
+  const data = {};
+  for (const cat in base) {
+    if (!Object.prototype.hasOwnProperty.call(base, cat) || !Array.isArray(base[cat])) continue;
+    data[cat] = base[cat].map(v => v.slice(0, 3));
+  }
+  for (const x of repoManualList()) {
+    if (!data[x.cat]) data[x.cat] = [];
+    data[x.cat].push([x.date, x.ticket, x.comment || '']);
+  }
+  repoCache = data;
+  return data;
 }
 function repoCats() {
   return Object.keys(repoGetData()).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
@@ -2514,7 +2651,10 @@ function repoEntryKey(cat, date, ticket) {
   return String(cat) + '|' + String(date) + '|' + String(ticket);
 }
 function repoKet(cat, e) {
-  const x = repoGetExtras()[repoEntryKey(cat, e[0], e[1])];
+  const key = repoEntryKey(cat, e[0], e[1]);
+  const m = repoManualMap()[key];
+  if (m) return m.keterangan ? String(m.keterangan) : '';
+  const x = repoGetExtras()[key];
   return x && x.k ? String(x.k) : '';
 }
 function repoBulan(cat, e) {
@@ -2561,12 +2701,14 @@ function repoTicketHtml(cat, e, opts) {
   const ket = repoKet(cat, e);
   const showKet = !!ket && !(has && String(e[2]).trim().toLowerCase() === ket.trim().toLowerCase());
   const notes = repoUserInfo(cat, e).length;
+  const manual = !!repoManualEntry(cat, e);
   const s = repoState.selected;
   const sel = !!(s && s.cat === cat && s.ticket === String(e[1]) && s.date === String(e[0]));
-  const snip = has ? String(e[2]).replace(/\s+/g, ' ').slice(0, 200) : 'Tanpa comment di Excel';
+  const snip = has ? String(e[2]).replace(/\s+/g, ' ').slice(0, 200) : (manual ? 'Tanpa comment' : 'Tanpa comment di Excel');
   return '<button type="button" class="rp-tkt' + (sel ? ' sel' : '') + '" data-rp-ticket="' + escHtml(String(e[1])) + '" data-rp-date="' + escHtml(String(e[0])) + '" data-rp-cat="' + escHtml(cat) + '" title="Klik buat lihat detail tiket">' +
     '<span class="rp-dot' + (has ? '' : ' none') + '"></span>' +
     '<span class="rp-tktbody"><span class="rp-tktmeta"><span class="rp-tktno">' + escHtml(String(e[1])) + '</span><span class="rp-tktdt">' + repoFmtDate(e[0]) + '</span>' +
+    (manual ? '<span class="rp-tagmanual">Manual</span>' : '') +
     (ket ? '<span class="rp-taginfo">Info</span>' : '') +
     (notes ? '<span class="rp-tagmine">' + notes + ' catatan</span>' : '') + '</span>' +
     (opts && opts.showCat ? '<span class="rp-tktcat"><b>Kategori</b><span>' + escHtml(cat) + '</span></span>' : '') +
@@ -2611,6 +2753,7 @@ function repoRenderDrawer() {
   const ket = repoKet(s.cat, e);
   const bulan = repoBulan(s.cat, e);
   const notes = repoUserInfo(s.cat, e);
+  const man = repoManualEntry(s.cat, e);
   const ed = repoState.infoEditor;
   let infoHtml = '';
   if (ed) {
@@ -2631,13 +2774,14 @@ function repoRenderDrawer() {
     '<div class="rp-did">' + escHtml(String(e[1])) + '</div>' +
     '<div class="rp-dsub">' + repoFmtDate(e[0]) + (bulan ? ' · ' + escHtml(bulan) : '') + '</div>' +
     '<div class="rp-tktcat rp-dcat"><b>Kategori</b><span>' + escHtml(s.cat) + '</span></div>' +
-    '<div class="rp-dlabel ket"><i></i>KETERANGAN DARI EXCEL</div>' +
-    (ket ? '<p class="rp-ket">' + escHtml(ket) + '</p>' : '<div class="rp-dempty">Kosong di Excel.</div>') +
-    '<div class="rp-dlabel"><i></i>COMMENT DARI EXCEL</div>' +
-    (has ? '<p class="rp-dtext">' + escHtml(e[2]) + '</p>' : '<div class="rp-dempty">Tiket ini nggak punya comment di cell Excel.</div>') +
+    (man ? '<div class="rp-manualbar"><span class="rp-tagmanual">Input manual</span><button type="button" data-rp-manual-edit="' + escHtml(String(man.id)) + '">Edit tiket</button><button type="button" class="rp-manuadel" data-rp-manual-del="' + escHtml(String(man.id)) + '">Hapus</button></div>' : '') +
+    '<div class="rp-dlabel ket"><i></i>' + (man ? 'KETERANGAN TIKET' : 'KETERANGAN DARI EXCEL') + '</div>' +
+    (ket ? '<p class="rp-ket">' + escHtml(ket) + '</p>' : '<div class="rp-dempty">' + (man ? 'Kosong.' : 'Kosong di Excel.') + '</div>') +
+    '<div class="rp-dlabel"><i></i>' + (man ? 'COMMENT / DETAIL KELUHAN' : 'COMMENT DARI EXCEL') + '</div>' +
+    (has ? '<p class="rp-dtext">' + escHtml(e[2]) + '</p>' : '<div class="rp-dempty">' + (man ? 'Tiket ini nggak punya comment.' : 'Tiket ini nggak punya comment di cell Excel.') + '</div>') +
     '<div class="rp-dlabel info"><i></i>INFORMASI TAMBAHAN' + (notes.length ? '<span class="rp-dcount">' + notes.length + '</span>' : '') + (!ed ? '<button type="button" class="rp-info-add" data-rp-info-add="1">+ Tambah</button>' : '') + '</div>' +
     infoHtml +
-    '<div class="rp-dnote">Keterangan &amp; comment dari Excel. Informasi tambahan disimpan di browser ini aja (nggak ke-sync antar perangkat).</div>';
+    '<div class="rp-dnote">' + (man ? 'Tiket ini hasil input manual, tersimpan di browser ini aja. ' : 'Keterangan &amp; comment dari Excel. ') + 'Informasi tambahan disimpan di browser ini aja (nggak ke-sync antar perangkat).</div>';
 }
 function repoCurrentEntry() {
   const s = repoState.selected;
@@ -2647,6 +2791,215 @@ function repoCurrentEntry() {
 }
 function repoInfoId() {
   return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function repoTodayInput() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function repoDateInputValue(compact) {
+  const n = String(compact || '').padStart(8, '0');
+  return n.slice(0, 4) + '-' + n.slice(4, 6) + '-' + n.slice(6, 8);
+}
+function repoCompactInputDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '').trim());
+  if (!m) return '';
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (y < 1900 || y > 2200) return '';
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+  return m[1] + m[2] + m[3];
+}
+function repoAddMonthText() {
+  const dateEl = document.getElementById('rpAddDate');
+  const hint = document.getElementById('rpAddMonth');
+  if (!dateEl || !hint) return;
+  const c = repoCompactInputDate(dateEl.value);
+  const mo = c ? Number(c.slice(4, 6)) : 0;
+  hint.textContent = mo ? 'Bulan: ' + (REPO_MONTHS[mo - 1] || '-') + ' (otomatis dari tanggal)' : 'Bulan otomatis dari tanggal';
+}
+function repoAddDatalist() {
+  const dl = document.getElementById('repoCatList');
+  if (!dl) return;
+  dl.innerHTML = repoCats().map(c => '<option value="' + escHtml(c) + '"></option>').join('');
+}
+function repoAddOpen(mode, id) {
+  const modal = document.getElementById('repoAddModal');
+  if (!modal) return;
+  let editing = null;
+  if (mode === 'edit' && id) {
+    editing = repoManualList().find(x => String(x.id) === String(id)) || null;
+    if (!editing) return;
+  }
+  repoState.modal = { mode: editing ? 'edit' : 'add', id: editing ? String(editing.id) : null };
+  const title = document.getElementById('repoAddTitle');
+  const submit = document.getElementById('rpAddSubmit');
+  if (title) title.textContent = editing ? 'Edit tiket manual' : 'Tambah tiket';
+  if (submit) submit.textContent = editing ? 'Simpan perubahan' : 'Simpan tiket';
+  const dateEl = document.getElementById('rpAddDate');
+  const ticketEl = document.getElementById('rpAddTicket');
+  const catEl = document.getElementById('rpAddCat');
+  const ketEl = document.getElementById('rpAddKet');
+  const comEl = document.getElementById('rpAddComment');
+  const errEl = document.getElementById('rpAddErr');
+  if (dateEl) dateEl.value = editing ? repoDateInputValue(editing.date) : repoTodayInput();
+  if (ticketEl) ticketEl.value = editing ? String(editing.ticket) : '';
+  if (catEl) catEl.value = editing ? String(editing.cat) : '';
+  if (ketEl) ketEl.value = editing ? String(editing.keterangan || '') : '';
+  if (comEl) comEl.value = editing ? String(editing.comment || '') : '';
+  if (errEl) errEl.textContent = '';
+  repoAddDatalist();
+  repoAddMonthText();
+  modal.classList.remove('hidden');
+  document.body.classList.add('rp-lock');
+  setTimeout(() => {
+    const t = document.getElementById(editing ? 'rpAddCat' : 'rpAddTicket');
+    if (t) t.focus();
+  }, 0);
+}
+function repoModalClose() {
+  const modal = document.getElementById('repoAddModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  document.body.classList.remove('rp-lock');
+  repoState.modal = null;
+}
+function repoToast(msg) {
+  const el = document.getElementById('rpToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(repoToast._t);
+  repoToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function repoRevealEntry(cat, date, ticket, scrollToDrawer) {
+  const search = document.getElementById('repoSearch');
+  repoState.query = '';
+  if (search) search.value = '';
+  repoState.selectedCat = cat;
+  repoState.openCat = cat;
+  repoState.openLimit = 10;
+  repoState.searchShown = 30;
+  repoState.catShown = 20;
+  repoState.selected = null;
+  const idx = repoEntries(cat).findIndex(e => String(e[0]) === String(date) && String(e[1]) === String(ticket));
+  if (idx >= repoState.openLimit) {
+    repoState.query = String(ticket);
+    if (search) search.value = repoState.query;
+  }
+  repoRender();
+  repoSelect(cat, ticket, date, scrollToDrawer);
+}
+function repoSubmitAddForm() {
+  const modal = document.getElementById('repoAddModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  const errEl = document.getElementById('rpAddErr');
+  const fail = msg => { if (errEl) errEl.textContent = msg; };
+  fail('');
+  const dateEl = document.getElementById('rpAddDate');
+  const ticketEl = document.getElementById('rpAddTicket');
+  const catEl = document.getElementById('rpAddCat');
+  const ketEl = document.getElementById('rpAddKet');
+  const comEl = document.getElementById('rpAddComment');
+  const date = repoCompactInputDate(dateEl ? dateEl.value : '');
+  if (!date) {
+    fail('Tanggal wajib diisi dengan benar');
+    if (dateEl) dateEl.focus();
+    return;
+  }
+  const rawTicket = String(ticketEl ? ticketEl.value : '').trim();
+  const cleaned = rawTicket.replace(/[\s.\-]/g, '');
+  if (!rawTicket || !/^\d+$/.test(cleaned)) {
+    fail('No tiket wajib diisi, angka aja');
+    if (ticketEl) ticketEl.focus();
+    return;
+  }
+  if (cleaned.length < 4 || cleaned.length > 20) {
+    fail('No tiket harus 4–20 digit angka');
+    if (ticketEl) ticketEl.focus();
+    return;
+  }
+  const catRaw = String(catEl ? catEl.value : '').replace(/\s+/g, ' ').trim();
+  if (!catRaw) {
+    fail('Kategori wajib diisi');
+    if (catEl) catEl.focus();
+    return;
+  }
+  if (catRaw.length > 160) {
+    fail('Kategori maksimal 160 karakter');
+    if (catEl) catEl.focus();
+    return;
+  }
+  const existingCat = repoCats().find(c => c.toLowerCase() === catRaw.toLowerCase());
+  const cat = existingCat || catRaw;
+  const ket = String(ketEl ? ketEl.value : '').trim();
+  if (ket.length > 2000) {
+    fail('Keterangan maksimal 2000 karakter');
+    if (ketEl) ketEl.focus();
+    return;
+  }
+  const comment = String(comEl ? comEl.value : '').trim();
+  if (comment.length > 8000) {
+    fail('Comment maksimal 8000 karakter');
+    if (comEl) comEl.focus();
+    return;
+  }
+  const editId = repoState.modal ? repoState.modal.id : null;
+  const list = repoManualList().map(x => Object.assign({}, x));
+  const idx = editId ? list.findIndex(x => String(x.id) === String(editId)) : -1;
+  const editing = idx >= 0 ? list[idx] : null;
+  if (editId && !editing) { repoModalClose(); return; }
+  const dup = (repoGetData()[cat] || []).some(ev => {
+    if (String(ev[0]) !== date || String(ev[1]) !== cleaned) return false;
+    if (editing && editing.cat === cat && String(ev[0]) === String(editing.date) && String(ev[1]) === String(editing.ticket)) return false;
+    return true;
+  });
+  if (dup) {
+    fail('Tiket dengan tanggal, no tiket, dan kategori yang sama sudah ada');
+    if (ticketEl) ticketEl.focus();
+    return;
+  }
+  const oldKey = editing ? repoEntryKey(editing.cat, editing.date, editing.ticket) : '';
+  const newKey = repoEntryKey(cat, date, cleaned);
+  const now = new Date().toISOString();
+  if (editing) list[idx] = Object.assign({}, editing, { cat: cat, date: date, ticket: cleaned, comment: comment, keterangan: ket, updatedAt: now });
+  else list.push({ id: repoInfoId(), cat: cat, date: date, ticket: cleaned, comment: comment, keterangan: ket, at: now });
+  repoManualSave(list);
+  if (editing && oldKey !== newKey) {
+    const store = repoUserInfoStore();
+    if (store[oldKey]) {
+      const notes = (Array.isArray(store[oldKey]) ? store[oldKey] : []).slice();
+      delete store[oldKey];
+      if (notes.length) store[newKey] = notes.concat(Array.isArray(store[newKey]) ? store[newKey] : []);
+      repoUserInfoSave();
+    }
+  }
+  repoState.infoEditor = null;
+  repoModalClose();
+  repoRevealEntry(cat, date, cleaned, true);
+  repoToast(editing ? 'Perubahan tiket disimpan' : 'Tiket ' + cleaned + ' ditambahkan');
+}
+function repoManualDelete(id) {
+  const list = repoManualList().slice();
+  const ent = list.find(x => String(x.id) === String(id));
+  if (!ent) return;
+  if (!window.confirm('Hapus tiket manual ' + ent.ticket + '? Keterangan, comment, dan catatan tambahannya ikut hilang.')) return;
+  const key = repoEntryKey(ent.cat, ent.date, ent.ticket);
+  const wasSelected = !!(repoState.selected && repoState.selected.cat === ent.cat && repoState.selected.ticket === String(ent.ticket) && repoState.selected.date === String(ent.date));
+  repoManualSave(list.filter(x => String(x.id) !== String(id)));
+  const store = repoUserInfoStore();
+  if (store[key]) { delete store[key]; repoUserInfoSave(); }
+  if (wasSelected) {
+    repoState.selected = null;
+    repoState.infoEditor = null;
+    if (repoState.query.trim() === String(ent.ticket)) {
+      repoState.query = '';
+      const search = document.getElementById('repoSearch');
+      if (search) search.value = '';
+    }
+  }
+  repoRender();
+  repoToast('Tiket manual ' + ent.ticket + ' dihapus');
 }
 function repoApplySelected() {
   const s = repoState.selected;
@@ -2791,6 +3144,7 @@ function repoInit() {
       const rek = document.getElementById('rekCard');
       if (rek) rek.classList.remove('open');
     }
+    if (!isRepo) repoModalClose();
     if (isRepo && !repoLoaded) repoInit();
     if (isBank) {
       try { window.dispatchEvent(new Event('banktab:open')); } catch (e) {}
@@ -2799,6 +3153,21 @@ function repoInit() {
   toolBtn.addEventListener('click', () => showTab('tool'));
   repoBtn.addEventListener('click', () => showTab('repo'));
   if (bankBtn) bankBtn.addEventListener('click', () => showTab('bank'));
+
+  const addBtn = document.getElementById('btnRepoAdd');
+  if (addBtn) addBtn.addEventListener('click', () => repoAddOpen('add'));
+  const addModal = document.getElementById('repoAddModal');
+  if (addModal) {
+    addModal.addEventListener('click', e => { if (e.target === addModal) repoModalClose(); });
+    const addClose = document.getElementById('repoAddClose');
+    if (addClose) addClose.addEventListener('click', repoModalClose);
+    const addCancel = document.getElementById('rpAddCancel');
+    if (addCancel) addCancel.addEventListener('click', repoModalClose);
+    const addDate = document.getElementById('rpAddDate');
+    if (addDate) { addDate.addEventListener('input', repoAddMonthText); addDate.addEventListener('change', repoAddMonthText); }
+    const addForm = document.getElementById('repoAddForm');
+    if (addForm) addForm.addEventListener('submit', e => { e.preventDefault(); repoSubmitAddForm(); });
+  }
 
   const search = document.getElementById('repoSearch');
   if (search) search.addEventListener('input', () => {
@@ -2886,6 +3255,16 @@ function repoInit() {
   if (drawer) drawer.addEventListener('click', e => {
     const t = e.target;
     if (!t || !t.closest) return;
+    const manEdit = t.closest('[data-rp-manual-edit]');
+    if (manEdit) {
+      repoAddOpen('edit', manEdit.getAttribute('data-rp-manual-edit'));
+      return;
+    }
+    const manDel = t.closest('[data-rp-manual-del]');
+    if (manDel) {
+      repoManualDelete(manDel.getAttribute('data-rp-manual-del'));
+      return;
+    }
     if (t.closest('[data-rp-clear]')) {
       repoState.selected = null;
       repoState.infoEditor = null;
@@ -2966,6 +3345,10 @@ function repoInit() {
     }
   });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && repoState.modal) {
+      repoModalClose();
+      return;
+    }
     if (e.key === 'Escape' && repoState.selected) {
       if (repoState.infoEditor) {
         repoState.infoEditor = null;
