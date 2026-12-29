@@ -985,7 +985,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261229-63';
+const BUILD = '20261229-64';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -1139,7 +1139,7 @@ const ORDER_RE = /\b[O0]-\d{6}-[A-Z0-9]{4,12}\b/g;
 const SHIP_RE = /\b[S5]-\d{6}-[A-Z0-9]{4,12}\b/g;
 
 /* ---------------- parsers ---------------- */
-const PAIR_RE = /(?:^|[,;|]|\s{2,})[\s\-*•·>]*(?:\d{1,2}[.)]\s*)?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 ._\-\/()]{0,38}?)\s*[:：=]\s*/g;
+const PAIR_RE = /(?:^|[,;|]|\s{2,})[\s\-*•·>]*(?:\d{1,2}[.)]\s*)?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 ._\-/()]{0,38}?)\s*(?:[:：=]|\t+)\s*/g;
 const MULTILINE_KEYS = ['Alamat', 'Keterangan', 'Catatan', 'Alamat Seller', 'Nama Penerima', 'Store'];
 
 // Regex label yang dikenal (dari ALIASES) — dipakai buat mecah baris hasil OCR yang kolomnya nyambung
@@ -1746,6 +1746,10 @@ $('#raw').addEventListener('input', () => {
     fetchOrderLink(v);
     return;
   }
+  if (v && isSiposRawText(v) && state.preset !== 'sipos') {
+    useSiposPreset();
+    toast('Teks SIPOS terdeteksi — template diganti ke SIPOS Tracking');
+  }
   ocrHints = null; clearTimeout(timer); timer = setTimeout(render, 120);
 });
 
@@ -1773,7 +1777,24 @@ function siposAppBase() {
 }
 function siposBookmarklet() {
   const app = siposAppBase();
-  return "javascript:(()=>{const t=(document.body.innerText||'').trim();if(!/Order ID/i.test(t)){alert('Cari order di SIPOS sampe Detail Order muncul dulu');return}const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const b=btoa(s).split('+').join('-').split('/').join('_').split('=').join('');window.open(" + JSON.stringify(app + '#sipos=') + "+b,'_blank');})()";
+  return "javascript:(()=>{const t=(document.body.innerText||'').trim();if(!/(Order\\s*ID|No\\.?\\s*Order)/i.test(t)){alert('Cari order di SIPOS sampe Detail Order muncul dulu');return}const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const b=btoa(s).split('+').join('-').split('/').join('_').split('=').join('');window.open(" + JSON.stringify(app + '#sipos=') + "+b,'_blank');})()";
+}
+function useSiposPreset() {
+  state.preset = 'sipos';
+  state.template = PRESETS.sipos;
+  const tpl = $('#tpl'); if (tpl) tpl.value = state.template;
+  const sel = $('#selPreset'); if (sel) sel.value = 'sipos';
+}
+function isSiposRawText(text) {
+  const t = String(text || '');
+  return /(?:^|\n)\s*(?:Order\s*ID|No\.?\s*Order)\s*(?:[:：=\t]|$)/i.test(t) &&
+    /(?:Email\s*Konsumen|Jadwal\s*Kirim|Detail\s*Refund|Check\s*Refund|Tracking\s*Status|Refund\s*Partial)/i.test(t);
+}
+function looksLikeAppScreenshot(text) {
+  const t = String(text || '');
+  const hits = ['Parser Order', 'Tempel data di sini', 'Copy hasilnya', 'Ambil data SIPOS otomatis', 'Lihat teks mentah', 'Dari gambar', 'Repositori Escalated 2026']
+    .filter(s => t.toLowerCase().includes(s.toLowerCase())).length;
+  return hits >= 2;
 }
 function siposB64Decode(s) {
   let b = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
@@ -1791,20 +1812,15 @@ function importSiposHash() {
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   text = String(text || '').replace(/\r\n/g, '\n').trim();
   if (!text) { toast('Data SIPOS gagal dibaca — coba klik bookmarklet lagi'); return false; }
-  if (!/Order ID/i.test(text)) { toast('Teks SIPOS nggak berisi Detail Order — cari order dulu sebelum klik bookmarklet'); return false; }
+  if (!/(Order\s*ID|No\.?\s*Order)/i.test(text)) { toast('Teks SIPOS nggak berisi Detail Order — cari order dulu sebelum klik bookmarklet'); return false; }
   const raw = $('#raw');
   raw.value = text;
-  if (state.preset === 'alfagift' || state.preset === 'sipos') {
-    state.preset = 'sipos';
-    state.template = PRESETS.sipos;
-    const tpl = $('#tpl'); if (tpl) tpl.value = state.template;
-    const sel = $('#selPreset'); if (sel) sel.value = 'sipos';
-  }
+  useSiposPreset();
   raw.dispatchEvent(new Event('input', { bubbles: true }));
   setTimeout(() => {
     const step = raw.closest('section');
     if (step && step.scrollIntoView) step.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    toast('Data SIPOS masuk' + (state.preset === 'sipos' ? ' — pakai template SIPOS Tracking' : ''));
+    toast('Data SIPOS masuk — pakai template SIPOS Tracking');
   }, 80);
   return true;
 }
@@ -2046,9 +2062,12 @@ async function runOcr(file) {
     if (cached) {
       ocrHints = cached.hints;
       $('#raw').value = cached.txt;
+      if (isSiposRawText(cached.txt)) useSiposPreset();
       rawAutoHidden = true; setRawVisible(false);
       render();
-      toast('Gambar dibaca — cek hasilnya');
+      toast(looksLikeAppScreenshot(cached.txt)
+        ? 'Yang kebaca kayaknya foto layar Wira Apps sendiri — screenshot halaman SIPOS-nya aja, atau pakai bookmarklet'
+        : 'Gambar dibaca — cek hasilnya');
       return;
     }
     btn.textContent = paddleOCR ? 'Membaca gambar…' : 'Menyiapkan OCR…';
@@ -2066,9 +2085,12 @@ async function runOcr(file) {
     ocrCache.set(key, { txt, hints: ocrHints });
     if (ocrCache.size > 10) ocrCache.delete(ocrCache.keys().next().value);
     $('#raw').value = txt;
+    if (isSiposRawText(txt)) useSiposPreset();
     rawAutoHidden = true; setRawVisible(false);
     render();
-    toast('Gambar dibaca — cek hasilnya');
+    toast(looksLikeAppScreenshot(txt)
+      ? 'Yang kebaca kayaknya foto layar Wira Apps sendiri — screenshot halaman SIPOS-nya aja, atau pakai bookmarklet'
+      : 'Gambar dibaca — cek hasilnya');
   } catch (e) {
     toast(e.message || 'OCR gagal');
   } finally {
