@@ -47,6 +47,9 @@
   textarea:focus{border-color:var(--acc)}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   #btnSipos{white-space:nowrap;flex:none}
+  .sipos-help{margin:0 0 9px;font-size:12px;color:var(--mut)}
+  .sipos-help summary{cursor:pointer;color:var(--text);font-weight:600}
+  .sipos-help p{margin:7px 0}
   .row + .row{margin-top:8px}
   label.f, div.f{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
   input[type=text],input[type=password],select{
@@ -689,6 +692,11 @@
       <button id="btnLink">Ambil</button>
       <button id="btnSipos" type="button" title="Buka SIPOS Tracking Status (jaringan Alfamidi)">SIPOS</button>
     </div>
+    <details class="sipos-help" id="siposHelp">
+      <summary>Ambil data SIPOS otomatis (bookmarklet)</summary>
+      <p>Buka SIPOS → cari nomor order → klik bookmark <b>Kirim ke Wira Apps</b>. Bookmarklet jalan di browser PC yang terhubung ke jaringan Alfamidi, jadi cloud nggak perlu bisa buka SIPOS.</p>
+      <button class="sm" id="btnSiposBm" type="button">Copy kode bookmarklet</button>
+    </details>
     <textarea id="raw" rows="9" placeholder="Paste teks order di sini — atau tempel link/nomor order BOS, atau klik &quot;Dari gambar&quot; untuk baca screenshot"></textarea>
     <button class="sm hidden" id="btnToggleRaw" style="margin-top:8px">Lihat teks mentah</button>
     <div class="row" style="margin-top:9px">
@@ -745,6 +753,7 @@
           <label class="f" style="flex:1;min-width:210px">Template
             <select id="selPreset">
               <option value="alfagift">Alfagift Follow Up</option>
+              <option value="sipos">SIPOS Tracking</option>
               <option value="umum">Umum (nama | hp | alamat)</option>
               <option value="custom">Custom</option>
             </select>
@@ -976,7 +985,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261229-61';
+const BUILD = '20261229-62';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -1006,7 +1015,30 @@ Grand Total : {Grand Total|rpfull}
 Schedule : {Schedule}
 Receive Date : {Receive Date}
 Store PIC : {Store PIC}
-Waktu komplain : `
+Waktu komplain : `,
+  sipos: `Pesanan (SIPOS)
+
+No. Order : {No Order}
+Status : {Status}
+Tanggal : {Tanggal Order}
+Email Konsumen : {Email}
+Amount : {Grand Total|rpfull}
+No. Shipment : {No Shipment}
+Store : {Store}
+Branch : {Branch}
+
+Refund
+No Refund : {No Refund}
+Jenis : {Jenis Refund}
+Nominal : {Nominal Refund}
+Item Diajukan : {Item Diajukan}
+Refund dari : {Refund Dari}
+Metode : {Metode Refund}
+NIK : {NIK}
+Dibuat : {Dibuat}
+Status Refund : {Status Refund}
+Tab APO : {Tab Apo}
+Alasan : {Reason}`
 };
 
 const MANUAL_FIELDS = [];
@@ -1061,6 +1093,9 @@ const ALIASES = {
   'member number': 'No Member', 'id member': 'No Member', 'member': 'No Member',
   'address': 'Alamat', 'shipping address': 'Alamat',
   'order date': 'Tanggal Order', 'tanggal order': 'Tanggal Order', 'tgl order': 'Tanggal Order', 'order time': 'Tanggal Order',
+  'tanggal': 'Tanggal Order', 'amount': 'Grand Total', 'total amount': 'Grand Total',
+  'email konsumen': 'Email', 'branch': 'Branch', 'cabang': 'Branch',
+  'status refund': 'Status Refund', 'alasan': 'Reason',
   'payment date': 'Tanggal Bayar', 'peyment date': 'Tanggal Bayar', 'peyment': 'Tanggal Bayar', 'payment method': 'Metode Bayar', 'payment status': 'Status Bayar',
   'transaction no': 'No Transaksi', 'awb': 'AWB', 'courier': 'Kurir',
   'seller name': 'Nama Seller', 'seller email': 'Email Seller', 'seller address': 'Alamat Seller',
@@ -1456,7 +1491,12 @@ function records(text) {
 let lastRows = [], lastCols = [];
 
 function formatThousands(v) {
-  const digits = String(v).replace(/[^\d]/g, '');
+  let s = String(v == null ? '' : v).trim().replace(/^(rp\.?|idr)\s*/i, '');
+  // buang desimal .0 / .00 di belakang (SIPOS: "73100.0"), atau format ribuan gaya Inggris
+  if (/^\d+\.\d{1,2}$/.test(s)) s = s.replace(/\.\d+$/, '');
+  else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/\.\d+$/, '').replace(/,/g, '');
+  else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/,\d+$/, '').replace(/\./g, '');
+  const digits = s.replace(/[^\d]/g, '');
   return digits ? Number(digits).toLocaleString('id-ID') : '';
 }
 function applyFmt(v, fmtStr) {
@@ -1732,6 +1772,46 @@ function openSipos(rawUrl) {
   window.open(target, '_blank', 'noopener');
   toast('SIPOS cuma kebuka dari jaringan Alfamidi — halaman dibuka di tab baru');
 }
+function siposAppBase() {
+  return (location.origin + location.pathname).replace(/[^/]*$/, '');
+}
+function siposBookmarklet() {
+  const app = siposAppBase();
+  return "javascript:(()=>{const t=(document.body.innerText||'').trim();if(!/Order ID/i.test(t)){alert('Cari order di SIPOS sampe Detail Order muncul dulu');return}const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const b=btoa(s).split('+').join('-').split('/').join('_').split('=').join('');window.open(" + JSON.stringify(app + '#sipos=') + "+b,'_blank');})()";
+}
+function siposB64Decode(s) {
+  let b = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (b.length % 4) b += '=';
+  const bin = atob(b);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function importSiposHash() {
+  const m = String(location.hash || '').match(/[#&]sipos=([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  let text = '';
+  try { text = siposB64Decode(m[1]); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  text = String(text || '').replace(/\r\n/g, '\n').trim();
+  if (!text) { toast('Data SIPOS gagal dibaca — coba klik bookmarklet lagi'); return false; }
+  if (!/Order ID/i.test(text)) { toast('Teks SIPOS nggak berisi Detail Order — cari order dulu sebelum klik bookmarklet'); return false; }
+  const raw = $('#raw');
+  raw.value = text;
+  if (state.preset === 'alfagift' || state.preset === 'sipos') {
+    state.preset = 'sipos';
+    state.template = PRESETS.sipos;
+    const tpl = $('#tpl'); if (tpl) tpl.value = state.template;
+    const sel = $('#selPreset'); if (sel) sel.value = 'sipos';
+  }
+  raw.dispatchEvent(new Event('input', { bubbles: true }));
+  setTimeout(() => {
+    const step = raw.closest('section');
+    if (step && step.scrollIntoView) step.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    toast('Data SIPOS masuk' + (state.preset === 'sipos' ? ' — pakai template SIPOS Tracking' : ''));
+  }, 80);
+  return true;
+}
 
 let linkBusy = false;
 async function fetchOrderLink(url) {
@@ -1765,6 +1845,7 @@ async function fetchOrderLink(url) {
 }
 $('#btnLink').addEventListener('click', () => fetchOrderLink($('#orderLink').value));
 $('#btnSipos').addEventListener('click', () => openSipos($('#orderLink').value));
+$('#btnSiposBm').addEventListener('click', () => copy(siposBookmarklet(), 'Kode bookmarklet di-copy — tempel jadi URL bookmark baru'));
 $('#orderLink').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchOrderLink($('#orderLink').value); } });
 
 for (const b of document.querySelectorAll('#modeSeg button')) {
@@ -3394,12 +3475,14 @@ $('#verTag').textContent = BUILD;
       if (!state.rules || !state.rules.length) state.rules = [{ name: 'Nama', pattern: '', flags: 'i' }];
       if (!state.manual || typeof state.manual !== 'object') state.manual = {};
       if (state.preset === 'alfagift') state.template = PRESETS.alfagift;
+      if (state.preset === 'sipos') state.template = PRESETS.sipos;
       if (typeof state.template !== 'string' || !state.template.trim()) defaultTemplate(true);
     }
   } catch (e) {}
 })();
 applyControls();
 render();
+importSiposHash();
 setTimeout(() => { warmupOcr(); }, 350);
 // kalau versi di server lebih baru, reload sekali (cache-busting) biar nggak stuck di versi lama
 try {
