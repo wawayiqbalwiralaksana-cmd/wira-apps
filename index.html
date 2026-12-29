@@ -985,7 +985,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261229-65';
+const BUILD = '20261229-66';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -1805,7 +1805,7 @@ function siposAppBase() {
 }
 function siposBookmarklet() {
   const app = siposAppBase();
-  return "javascript:(()=>{const t=(document.body.innerText||'').trim();if(!/(Order\\s*ID|No\\.?\\s*Order)/i.test(t)){alert('Cari order di SIPOS sampe Detail Order muncul dulu');return}const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const b=btoa(s).split('+').join('-').split('/').join('_').split('=').join('');window.open(" + JSON.stringify(app + '#sipos=') + "+b,'_blank');})()";
+  return "javascript:(()=>{const t=(document.body.innerText||'').trim();if(!/(Order\\s*ID|No\\.?\\s*Order)/i.test(t)){alert('Cari order di SIPOS sampe Detail Order muncul dulu');return}const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const b=btoa(s).split('+').join('-').split('/').join('_').split('=').join('');window.open(" + JSON.stringify(app + '?v=') + "+Date.now()+" + JSON.stringify('#sipos=') + "+b,'_blank');})()";
 }
 function useSiposPreset() {
   state.preset = 'sipos';
