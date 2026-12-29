@@ -46,6 +46,7 @@
   }
   textarea:focus{border-color:var(--acc)}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #btnSipos{white-space:nowrap;flex:none}
   .row + .row{margin-top:8px}
   label.f, div.f{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
   input[type=text],input[type=password],select{
@@ -684,8 +685,9 @@
       <button class="sm x" id="btnPreviewClose" title="Tutup preview">×</button>
     </div>
     <div class="row" style="margin-bottom:9px;gap:8px;flex-wrap:nowrap;align-items:stretch">
-      <input type="text" id="orderLink" inputmode="text" autocomplete="off" placeholder="Paste link atau nomor order (O-261221-...)" style="flex:1;min-width:0">
+      <input type="text" id="orderLink" inputmode="text" autocomplete="off" placeholder="Paste link/nomor order BOS, atau link SIPOS" style="flex:1;min-width:0">
       <button id="btnLink">Ambil</button>
+      <button id="btnSipos" type="button" title="Buka SIPOS Tracking Status (jaringan Alfamidi)">SIPOS</button>
     </div>
     <textarea id="raw" rows="9" placeholder="Paste teks order di sini — atau tempel link/nomor order BOS, atau klik &quot;Dari gambar&quot; untuk baca screenshot"></textarea>
     <button class="sm hidden" id="btnToggleRaw" style="margin-top:8px">Lihat teks mentah</button>
@@ -974,7 +976,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261228-60';
+const BUILD = '20261229-61';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -1718,10 +1720,23 @@ function bosOrderUrl(input) {
   if (m) return 'https://bos.alfacart.com/bov2/order/detail/O-' + m[1] + '-' + m[2].toUpperCase();
   return '';
 }
+const SIPOS_TRACKING_URL = 'https://sipos.alfagift.id/sipos/index.php?page=Tracking+Status';
+function isSiposUrl(input) {
+  try {
+    const u = new URL(String(input || '').trim());
+    return u.hostname.toLowerCase() === 'sipos.alfagift.id' && /^\/sipos(\/|$)/.test(u.pathname);
+  } catch (e) { return false; }
+}
+function openSipos(rawUrl) {
+  const target = rawUrl && isSiposUrl(rawUrl) ? String(rawUrl).trim() : SIPOS_TRACKING_URL;
+  window.open(target, '_blank', 'noopener');
+  toast('SIPOS cuma kebuka dari jaringan Alfamidi — halaman dibuka di tab baru');
+}
 
 let linkBusy = false;
 async function fetchOrderLink(url) {
   if (linkBusy) return;
+  if (isSiposUrl(url)) { openSipos(url); return; }
   url = bosOrderUrl(url);
   if (!url) { toast('Link atau nomor order BOS nggak valid'); return; }
   linkBusy = true;
@@ -1749,6 +1764,7 @@ async function fetchOrderLink(url) {
   }
 }
 $('#btnLink').addEventListener('click', () => fetchOrderLink($('#orderLink').value));
+$('#btnSipos').addEventListener('click', () => openSipos($('#orderLink').value));
 $('#orderLink').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchOrderLink($('#orderLink').value); } });
 
 for (const b of document.querySelectorAll('#modeSeg button')) {
