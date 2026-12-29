@@ -985,7 +985,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261229-64';
+const BUILD = '20261229-65';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -1187,8 +1187,26 @@ function pairsInLine(line) {
 }
 
 
+function colonizeLabelLine(line) {
+  // SIPOS menempelkan label dan nilai tanpa titik dua: "Amount Rp 36300.0", "Store 1775- GANDRUNGMANIS"
+  if (!line) return line;
+  const m = line.match(/^([\s>*•·-]*)(.*)$/);
+  const lead = m[1] || '', body = (m[2] || '').trim();
+  if (!body) return line;
+  const low = body.toLowerCase();
+  for (const k of ALIAS_KEYS) {
+    if (k.length < 3) continue;
+    if (low.startsWith(k + ' ') || low.startsWith(k + '\t')) {
+      const label = body.slice(0, k.length);
+      const val = body.slice(k.length + 1).trim();
+      if (val) return lead + label + ' : ' + val;
+    }
+  }
+  return line;
+}
+
 function parseKV(record) {
-  const rawLines = record.split(/\r?\n/).map(l => l.trim());
+  const rawLines = record.split(/\r?\n/).map(l => colonizeLabelLine(l.trim()));
   // gabung baris label yang nilainya ada di baris berikutnya (sering kejadian di hasil OCR)
   const lines = [];
   const LABEL_LINE = /^[A-Za-z][A-Za-z .]{1,40}\s*[:：=]?$/;
@@ -1344,8 +1362,18 @@ function parseKV(record) {
   }
   // cadangan: kalau Grand Total belum kebaca (label ketutup/noise/huruf O jadi 0), cari langsung di teks
   if (!rec['Grand Total'] || !/\d/.test(rec['Grand Total'])) {
-    const m = record.match(/grand\s*t[o0]tal[^\d\n]{0,24}(?:rp\.?\s*)?([\d][\d.,]*)/i);
+    const m = record.match(/grand\s*t[o0]tal[^0-9\n]{0,24}(?:rp\.?[ \t]*)?([0-9][0-9.,]*)/i) ||
+              record.match(/\bamount\b[^0-9\n]{0,16}(?:rp\.?[ \t]*)?([0-9][0-9.,]*)/i);
     if (m) rec['Grand Total'] = m[1].replace(/[.,]+$/, '');
+  }
+  // cadangan Store & Jadwal Kirim format SIPOS (label dan nilai bisa tanpa titik dua)
+  if (!rec['Store']) {
+    const m = record.match(/\bstore\b[ \t]*(?:[:：=]|[-–—])?[ \t]*\n?[ \t]*([0-9]{3,5}[ \t]*-?[ \t]*[A-Za-z][A-Za-z .'-]{2,45})/i);
+    if (m) rec['Store'] = m[1].replace(/\s+/g, ' ').trim();
+  }
+  if (!rec['Schedule'] || !/\d/.test(rec['Schedule'])) {
+    const m = record.match(/jadwal\s*kirim\s*[:：=]?[ \t]*\n?[ \t]*([^\n]{3,70})/i);
+    if (m) rec['Schedule'] = m[1].trim();
   }
   // cadangan Poin & Voucher: label ketutup noise / typo OCR / ada embel-embel
   // Voucher & Poin: nilai wajib angka (buang sampah non-angka), lalu cari label di mana pun dalam baris.
@@ -1787,7 +1815,7 @@ function useSiposPreset() {
 }
 function isSiposRawText(text) {
   const t = String(text || '');
-  return /(?:^|\n)\s*(?:Order\s*ID|No\.?\s*Order)\s*(?:[:：=\t]|$)/i.test(t) &&
+  return /(?:^|\n)\s*(?:Order\s*ID|No\.?\s*Order)\b/i.test(t) &&
     /(?:Email\s*Konsumen|Jadwal\s*Kirim|Detail\s*Refund|Check\s*Refund|Tracking\s*Status|Refund\s*Partial)/i.test(t);
 }
 function looksLikeAppScreenshot(text) {
