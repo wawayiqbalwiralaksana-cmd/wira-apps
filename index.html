@@ -985,7 +985,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const LS = 'pindahdata.v8';
-const BUILD = '20261229-62';
+const BUILD = '20261229-63';
 const ORDER_RELAY_URL = 'https://3038-agre6khmkmchxoiewdbyyddhqu.instabox.tech/order';
 const ORDER_RELAY_KEY = 'qeKBplHmQ6O9JCiqPjwWrUHo';
 // URL Worker proxy cek nama pemilik (lihat worker/README.md). Kosong = tombol API nonaktif.
@@ -1016,29 +1016,24 @@ Schedule : {Schedule}
 Receive Date : {Receive Date}
 Store PIC : {Store PIC}
 Waktu komplain : `,
-  sipos: `Pesanan (SIPOS)
+  sipos: `Data Pelanggan
+
+Nama : 
+No. Telp : 
+Email : {Email}
+No. Member : 
+Nomor rekening:
+Bank rekening:
+Pemilik rekening:
+Pilihan Follow Up:
+Jam Follow Up: 07:00 s/d 22:00
 
 No. Order : {No Order}
-Status : {Status}
-Tanggal : {Tanggal Order}
-Email Konsumen : {Email}
-Amount : {Grand Total|rpfull}
 No. Shipment : {No Shipment}
 Store : {Store}
-Branch : {Branch}
-
-Refund
-No Refund : {No Refund}
-Jenis : {Jenis Refund}
-Nominal : {Nominal Refund}
-Item Diajukan : {Item Diajukan}
-Refund dari : {Refund Dari}
-Metode : {Metode Refund}
-NIK : {NIK}
-Dibuat : {Dibuat}
-Status Refund : {Status Refund}
-Tab APO : {Tab Apo}
-Alasan : {Reason}`
+Grand Total : {Grand Total|rpfull}
+Schedule : {Schedule}
+Waktu komplain : `
 };
 
 const MANUAL_FIELDS = [];
@@ -1096,6 +1091,7 @@ const ALIASES = {
   'tanggal': 'Tanggal Order', 'amount': 'Grand Total', 'total amount': 'Grand Total',
   'email konsumen': 'Email', 'branch': 'Branch', 'cabang': 'Branch',
   'status refund': 'Status Refund', 'alasan': 'Reason',
+  'jadwal kirim': 'Schedule', 'jadwal pengiriman': 'Schedule',
   'payment date': 'Tanggal Bayar', 'peyment date': 'Tanggal Bayar', 'peyment': 'Tanggal Bayar', 'payment method': 'Metode Bayar', 'payment status': 'Status Bayar',
   'transaction no': 'No Transaksi', 'awb': 'AWB', 'courier': 'Kurir',
   'seller name': 'Nama Seller', 'seller email': 'Email Seller', 'seller address': 'Alamat Seller',
