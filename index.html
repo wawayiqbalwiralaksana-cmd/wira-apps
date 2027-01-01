@@ -849,9 +849,9 @@
     </header>
     <div class="tabbar" role="tablist" aria-label="Menu Wira Apps">
       <button class="tab on" id="tabToolBtn" data-tab="tool" role="tab" aria-selected="true">Parser Order</button>
-      <button class="tab" id="tabRepoBtn" data-tab="repo" role="tab" aria-selected="false">Repositori Escalated 2026</button>
+      <button class="tab" id="tabRepoBtn" data-tab="repo2026" role="tab" aria-selected="false">Repositori Escalated 2026</button>
+      <button class="tab" id="tabRepo2027Btn" data-tab="repo2027" role="tab" aria-selected="false">Repositori Escalated 2027</button>
       <button class="tab" id="tabBankBtn" data-tab="bank" role="tab" aria-selected="false">Bank Data</button>
-      <button class="tab" id="tabRepo2027" data-tab="repo2027" role="tab" aria-selected="false">Repositori Escalated 2027</button>
     </div>
     <button class="sm ghost" id="btnRekToggle" aria-expanded="false" aria-controls="rekCard">Cek rekening</button>
   </div>
@@ -1054,6 +1054,36 @@
       <div class="rp-body">
         <div class="rp-stream" id="repoList"><div class="rp-dempty">Klik tab Repositori Escalated 2026 buat memuat data</div></div>
         <aside class="rp-drawer" id="repoDrawer" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  </section>
+
+  <section id="viewRepo2027" class="hidden" role="tabpanel" aria-label="Repositori Escalated 2027">
+    <div class="card rp-shell">
+      <div class="rp-top">
+        <span class="rp-logo">R</span>
+        <div class="rp-title">Repositori <span>Escalated 2027</span></div>
+        <div class="rp-topright"><span id="repoStats2027">—</span></div>
+      </div>
+      <div class="rp-sub">
+        <div class="rp-subleft"><h2>Jelajahi tiket</h2><span>Januari–November 2027</span></div>
+        <div class="rp-subright">
+          <button type="button" id="btnRepoAdd" class="rp-addbtn" title="Input tiket manual ke Repositori">+ Tambah tiket</button>
+          <input type="text" id="repoSearch2027" placeholder="Cari tiket, kategori, keterangan, comment..." aria-label="Cari kategori, tiket, keterangan, atau comment" autocomplete="off">
+          <label class="rp-sortwrap" for="repoSort2027">Urut
+            <select id="repoSort2027" class="rp-sort" aria-label="Urutkan tiket berdasarkan tanggal" title="Tanggal: pilih urutan sendiri, tersimpan di perangkat ini">
+              <option value="date-asc">Tanggal ↑ (terlama)</option>
+              <option value="date-desc">Tanggal ↓ (terbaru)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="rp-pills" id="repoPills2027" aria-label="Filter kategori cepat"></div>
+      <div class="rp-body">
+        <div class="rp-stream" id="repoList2027"><div class="rp-dempty">Klik tab Repositori Escalated 2027 buat memuat data</div></div>
+        <aside class="rp-drawer" id="repoDrawer2027" aria-live="polite"></aside>
       </div>
     </div>
   </section>
@@ -4407,5 +4437,27 @@ try {
 })();
 })();
 </script>
-</body>
+(function(){
+  const tabMap = {
+    'tool': 'viewTool',
+    'repo2026': 'viewRepo',
+    'repo2027': 'viewRepo2027',
+    'bank': 'viewBank'
+  };
+  function showSection(sectionId){
+    document.querySelectorAll('[id^="view"]').forEach(el=>el.classList.add('hidden'));
+    const target = document.getElementById(sectionId);
+    if(target) target.classList.remove('hidden');
+  }
+  document.querySelectorAll('.tabbar .tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const target = btn.getAttribute('data-tab');
+      showSection(tabMap[target]);
+      document.querySelectorAll('.tabbar .tab').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+  showSection(tabMap['tool']);
+})();
+</script></body>
 </html>
