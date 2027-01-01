@@ -4459,5 +4459,16 @@ try {
   });
   showSection(tabMap['tool']);
 })();
+</script>
+\<script>
+document.getElementById('btnRepoAdd').addEventListener('click', () => {
+  const ticket = prompt('Masukkan nomor tiket:');
+  if (ticket) {
+    const li = document.createElement('div');
+    li.className = 'rp-ticket';
+    li.textContent = ticket;
+    document.getElementById('repoList2027').appendChild(li);
+  }
+});
 </script></body>
 </html>
