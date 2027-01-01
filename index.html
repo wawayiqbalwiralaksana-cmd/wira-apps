@@ -661,58 +661,255 @@
     .bk-searchwrap{min-width:100%;margin-left:0}
   }
 </style>
+<style id="ux-refresh">
+  /* ===== UX refresh: calm workbench (Linear × Raycast) ===== */
+  :root{
+    --f:14px;
+    --bg:#080c12; --card:#101722; --card2:#151e2b; --line:rgba(255,255,255,.085);
+    --text:#edf4fb; --mut:#8a9bb0; --acc:#7dd3fc; --acc2:#5eead4;
+  }
+  html{background:#080c12}
+  body{
+    background:radial-gradient(880px 420px at 50% -18%, rgba(103,232,249,.10), transparent 64%), #080c12;
+    color:var(--text); font-size:14px;
+    padding:18px clamp(12px,2vw,28px) 44px;
+  }
+  body::before, body::after{display:none!important}
+  .wrap{max-width:1180px;margin:0 auto}
+  *{scrollbar-color:rgba(125,211,252,.28) transparent}
+
+  /* top bar */
+  .appbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+  .appbar header{display:flex;align-items:center;margin:0;flex:none}
+  .brandline{display:flex;align-items:center;gap:9px;min-width:0}
+  .brandmark{
+    width:28px;height:28px;border-radius:8px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#84e9ff,#5eead4);color:#04141f;font-size:13px;font-weight:800;
+  }
+  header h1{
+    background:none!important;-webkit-text-fill-color:currentColor!important;color:#f1f7fd;
+    font-size:17px!important;font-weight:700;letter-spacing:-.15px;filter:none;text-shadow:none;
+  }
+  header .sub{font-size:11.5px;color:#6d8096;letter-spacing:.01em}
+  .tabbar{
+    display:flex;gap:3px;flex-wrap:wrap;margin:0;padding:3px;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:10px;
+  }
+  .tabbar .tab{
+    background:transparent;border:1px solid transparent;border-radius:7px;padding:6px 11px;
+    font-size:12px;font-weight:550;color:#8ea0b5;box-shadow:none;white-space:nowrap;
+  }
+  .tabbar .tab:hover{background:rgba(255,255,255,.04);border-color:transparent;color:#e6f0fb;box-shadow:none}
+  .tabbar .tab.on{background:#1b2635;border-color:rgba(255,255,255,.09);color:#f2f8fe;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  #btnRekToggle{margin-left:auto;display:inline-flex;align-items:center;gap:7px}
+  #btnRekToggle::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 3px rgba(94,234,212,.10)}
+  #btnRekToggle[aria-expanded="true"]{border-color:rgba(125,211,252,.4);background:rgba(125,211,252,.08);box-shadow:none}
+
+  /* base controls */
+  button{
+    background:#131c28;color:#dbe7f4;border:1px solid #263446;border-radius:9px;
+    font-size:12.5px;padding:7px 12px;box-shadow:none;
+  }
+  button:hover{background:#192433;border-color:#33465e;box-shadow:none}
+  button.primary{
+    background:linear-gradient(135deg,#84e9ff 0%,#67e8f9 45%,#5eead4 100%);
+    border-color:transparent;color:#04171f;font-weight:750;
+    box-shadow:0 4px 14px rgba(94,234,212,.14), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  button.primary:hover{background:linear-gradient(135deg,#9befff 0%,#7ff0fc 45%,#7cf2dc 100%);box-shadow:0 5px 18px rgba(94,234,212,.2)}
+  button.ghost{background:transparent;border-color:transparent;color:#8ea0b5;box-shadow:none}
+  button.ghost:hover{background:rgba(255,255,255,.05);border-color:var(--line);color:#e6f0fb;box-shadow:none}
+  textarea,input[type=text],input[type=password],select{
+    background:#0a111a;border:1px solid var(--line);border-radius:9px;color:#e6f1fb;
+  }
+  textarea:focus,input[type=text]:focus,input[type=password]:focus,select:focus{
+    border-color:rgba(125,211,252,.55);box-shadow:0 0 0 3px rgba(125,211,252,.10);
+  }
+
+  /* lookup bar */
+  .lookup-card{background:#0f1620;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:0 0 12px}
+  .lookup-main{display:flex;align-items:center;gap:8px;min-width:0}
+  .lookup-label{
+    font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#71859b;
+    white-space:nowrap;padding:0 3px;
+  }
+  .lookup-field{
+    flex:1;min-width:0;display:flex;align-items:center;gap:6px;
+    background:#0a111a;border:1px solid var(--line);border-radius:10px;padding:3px 3px 3px 10px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .lookup-field:focus-within{border-color:rgba(125,211,252,.55);box-shadow:0 0 0 3px rgba(125,211,252,.10)}
+  .lookup-field > svg{width:15px;height:15px;color:#687b91;flex:none}
+  #orderLink{
+    flex:1;min-width:0;background:transparent!important;border:0!important;box-shadow:none!important;
+    padding:6px 3px!important;font-size:13px!important;color:#e8f2fc;outline:none;
+  }
+  #orderLink::placeholder{color:#526377}
+  .lookup-go{padding:7px 14px!important;border-radius:8px!important;font-size:12px!important;flex:none}
+  .lookup-sipos{flex:none;white-space:nowrap;padding:8px 10px;font-size:12px;color:#9fb2c7}
+  .lookup-sipos:hover{color:#e6f0fb}
+  .sipos-help{margin:8px 4px 0;font-size:11.5px;color:#7b8ea4}
+  .sipos-help summary{cursor:pointer;color:#8ea0b5;font-weight:500;line-height:1.5}
+  .sipos-help summary:hover{color:#cfe0f0}
+  .sipos-help summary::marker{color:#5b6b80}
+  .sipos-help p{margin:6px 0;line-height:1.55}
+  .sipos-help button{margin-top:2px}
+
+  /* panels */
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
+  .grid > .card{
+    margin:0!important;background:#0f1620!important;border:1px solid var(--line)!important;
+    border-radius:12px!important;padding:14px!important;box-shadow:0 1px 2px rgba(0,0,0,.16)!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-width:0;
+  }
+  .panel{display:flex;flex-direction:column}
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:0 0 10px}
+  .panel-title{min-width:0}
+  .panel-title .eyebrow{display:block;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5d7890;margin-bottom:3px}
+  .panel-title h2{margin:0;font-size:15px;font-weight:650;line-height:1.3;letter-spacing:-.1px;color:#eef5fc}
+  .panel-title p{margin:2px 0 0;font-size:11.5px;line-height:1.4;color:#7d8fa4}
+  #raw,#tplOut{
+    flex:1 1 auto;min-height:300px;background:#0a111a!important;border:1px solid var(--line)!important;
+    border-radius:10px!important;padding:11px 12px!important;font-size:12.5px!important;line-height:1.6!important;
+    color:#dbe7f4!important;resize:vertical;
+  }
+  #raw::placeholder,#tplOut::placeholder{color:#526277}
+  #raw:focus,#tplOut:focus{border-color:rgba(125,211,252,.55)!important;box-shadow:0 0 0 3px rgba(125,211,252,.10)!important}
+  #btnToggleRaw{margin-top:6px;align-self:flex-start;font-size:11.5px;padding:4px 7px}
+  .panel-foot{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .panel-foot button{padding:6px 9px;font-size:11.5px}
+  #btnClear:hover{color:#ffb4b4;border-color:rgba(255,120,120,.25);background:rgba(255,120,120,.06)}
+  .icon-btn{display:inline-flex;align-items:center;gap:6px}
+  .icon-btn svg{width:14px;height:14px;flex:none}
+  .kbd-hint{font-size:10.5px;color:#5a6c81;white-space:nowrap;padding-right:4px}
+  #btnCopyTpl{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    width:100%;margin-top:10px!important;padding:11px 14px!important;border-radius:10px!important;
+    font-size:13.5px!important;box-shadow:0 4px 14px rgba(94,234,212,.14)!important;
+  }
+  #btnCopyTpl svg{width:16px;height:16px;flex:none}
+  #outHint{margin:8px 2px 0!important;font-size:11px!important;line-height:1.5!important;color:#6d8197!important}
+  #stat{font-size:10.5px;padding:2px 8px;margin-top:1px}
+
+  .preview{background:#0a111a;border-color:var(--line);border-radius:10px;margin:0 0 9px}
+  .preview img{max-height:240px;border-radius:7px}
+
+  /* settings + rekening popup */
+  #viewTool > details.adv{
+    margin-top:12px;background:#0d141e!important;border:1px solid var(--line)!important;
+    border-radius:12px!important;padding:0!important;box-shadow:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  #viewTool > details.adv > summary{padding:11px 14px;font-size:12px;color:#7d8fa4}
+  #viewTool > details.adv > summary:hover{color:#cfe0f0}
+  #viewTool > details.adv > .body{padding:0 14px 14px}
+  .sect{border-top-color:var(--line)}
+  .sect h3{color:#70869c;font-size:10.5px;letter-spacing:.09em}
+  .rek-pop{
+    background:#0f1620!important;border:1px solid var(--line)!important;border-radius:12px!important;
+    padding:14px!important;box-shadow:0 18px 44px rgba(0,0,0,.5)!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .rek-pop .st{font-size:14px;margin-bottom:10px;color:#eef5fc;text-shadow:none}
+  .rek-pop .st .n{display:none}
+  .bal{background:#0a111a;border-color:var(--line)}
+  .toast{background:#111a25;border:1px solid #2c3d52;border-radius:10px;font-size:12.5px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:300}
+
+  .wrap > p.hint{text-align:center;margin:16px 2px 0;font-size:11px;color:#5d7288}
+
+  @media (max-width:860px){
+    .appbar{gap:8px 10px}
+    .appbar .tabbar{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+    .appbar .tabbar::-webkit-scrollbar{display:none}
+    .grid{grid-template-columns:1fr!important}
+    #raw,#tplOut{min-height:230px}
+  }
+  @media (max-width:640px){
+    body{padding:12px 10px 34px}
+    .appbar{margin-bottom:10px}
+    .lookup-card{padding:8px}
+    .lookup-label{display:none}
+    .lookup-main{gap:6px}
+    .lookup-sipos{padding:8px 9px}
+    .grid > .card{padding:12px!important}
+    .kbd-hint{display:none}
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
 
-  <header>
-    <div class="brandline">
-      <h1>Wira Apps</h1>
-      <span class="sub">tempel → copy</span>
+  <div class="appbar">
+    <header>
+      <div class="brandline">
+        <span class="brandmark" aria-hidden="true">W</span>
+        <h1>Wira Apps</h1>
+        <span class="sub">tempel → copy</span>
+      </div>
+    </header>
+    <div class="tabbar" role="tablist" aria-label="Menu Wira Apps">
+      <button class="tab on" id="tabToolBtn" data-tab="tool" role="tab" aria-selected="true">Parser Order</button>
+      <button class="tab" id="tabRepoBtn" data-tab="repo" role="tab" aria-selected="false">Repositori Escalated 2026</button>
+      <button class="tab" id="tabBankBtn" data-tab="bank" role="tab" aria-selected="false">Bank Data</button>
+      <button class="tab" id="tabRepo2027" data-tab="repo2027" role="tab" aria-selected="false">Repositori Escalated 2027</button>
     </div>
-    <button class="sm" id="btnRekToggle" aria-expanded="false" aria-controls="rekCard">Cek rekening</button>
-  </header>
-
-  <div class="tabbar" role="tablist" aria-label="Menu Wira Apps">
-    <button class="tab on" id="tabToolBtn" data-tab="tool" role="tab" aria-selected="true">Parser Order</button>
-    <button class="tab" id="tabRepoBtn" data-tab="repo" role="tab" aria-selected="false">Repositori Escalated 2026</button>
-    <button class="tab" id="tabBankBtn" data-tab="bank" role="tab" aria-selected="false">Bank Data</button>
+    <button class="sm ghost" id="btnRekToggle" aria-expanded="false" aria-controls="rekCard">Cek rekening</button>
   </div>
 
   <div id="viewTool">
+  <section class="lookup-card" aria-label="Ambil order dari link atau nomor order">
+    <div class="lookup-main">
+      <label class="lookup-label" for="orderLink">Ambil order</label>
+      <div class="lookup-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" id="orderLink" inputmode="text" autocomplete="off" placeholder="Tempel link atau nomor order BOS">
+        <button id="btnLink" class="primary lookup-go">Ambil</button>
+      </div>
+      <button id="btnSipos" class="ghost lookup-sipos" type="button" title="Buka SIPOS Tracking Status (jaringan Alfamidi)">SIPOS <span aria-hidden="true">↗</span></button>
+    </div>
+    <details class="sipos-help" id="siposHelp">
+      <summary>Ambil otomatis dari SIPOS (bookmarklet)</summary>
+      <p>Buka SIPOS → cari order → klik bookmark <b>Kirim ke Wira Apps</b>. Bookmarklet jalan di PC yang terhubung jaringan Alfamidi; data cuma lewat browser kamu.</p>
+      <button class="sm" id="btnSiposBm" type="button">Copy kode bookmarklet</button>
+    </details>
+  </section>
+
   <main class="grid">
-  <section class="card">
-    <div class="st"><span class="n">1</span> Tempel data di sini</div>
+  <section class="card panel input-panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="eyebrow">Input</span>
+        <h2>Tempel data order</h2>
+        <p>Paste teks order, atau drop screenshot ke sini</p>
+      </div>
+      <span class="pill hidden" id="stat">0 data</span>
+    </div>
     <div class="preview hidden" id="imgPreviewWrap">
       <img id="imgPreview" alt="Preview screenshot">
       <button class="sm x" id="btnPreviewClose" title="Tutup preview">×</button>
     </div>
-    <div class="row" style="margin-bottom:9px;gap:8px;flex-wrap:nowrap;align-items:stretch">
-      <input type="text" id="orderLink" inputmode="text" autocomplete="off" placeholder="Paste link/nomor order BOS, atau link SIPOS" style="flex:1;min-width:0">
-      <button id="btnLink">Ambil</button>
-      <button id="btnSipos" type="button" title="Buka SIPOS Tracking Status (jaringan Alfamidi)">SIPOS</button>
-    </div>
-    <details class="sipos-help" id="siposHelp">
-      <summary>Ambil data SIPOS otomatis (bookmarklet)</summary>
-      <p>Buka SIPOS → cari nomor order → klik bookmark <b>Kirim ke Wira Apps</b>. Bookmarklet jalan di browser PC yang terhubung ke jaringan Alfamidi, jadi cloud nggak perlu bisa buka SIPOS.</p>
-      <button class="sm" id="btnSiposBm" type="button">Copy kode bookmarklet</button>
-    </details>
-    <textarea id="raw" rows="9" placeholder="Paste teks order di sini — atau tempel link/nomor order BOS, atau klik &quot;Dari gambar&quot; untuk baca screenshot"></textarea>
-    <button class="sm hidden" id="btnToggleRaw" style="margin-top:8px">Lihat teks mentah</button>
-    <div class="row" style="margin-top:9px">
-      <button id="btnOcr">Dari gambar</button>
+    <textarea id="raw" rows="12" placeholder="Tempel teks order di sini..."></textarea>
+    <button class="sm ghost hidden" id="btnToggleRaw">Lihat teks mentah</button>
+    <div class="panel-foot">
+      <button id="btnOcr" class="ghost icon-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="10" r="1.5" fill="currentColor"/><path d="M4.5 17l5-4 3.5 2.5 2.5-2 4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Dari gambar</button>
       <input type="file" id="fileOcr" accept="image/*" class="hidden">
-      <button id="btnClear">Hapus</button>
-      <div class="spacer"></div>
-      <span class="pill hidden" id="stat">0 data</span>
+      <button id="btnClear" class="ghost">Hapus</button>
+      <span class="spacer"></span>
+      <span class="kbd-hint">bisa juga Ctrl+V</span>
     </div>
   </section>
 
-  <section class="card">
-    <div class="st"><span class="n">2</span> Copy hasilnya</div>
-    <textarea id="tplOut" rows="10" placeholder="Hasil muncul di sini"></textarea>
-    <button class="primary big" id="btnCopyTpl">Copy hasil</button>
-    <p class="hint" id="outHint" style="margin:9px 0 0">Kotak di atas bisa diedit langsung sebelum di-copy. Kolom yang kosong atau salah? Buka pengaturan di bawah.</p>
+  <section class="card panel output-panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="eyebrow">Output</span>
+        <h2>Hasil siap kirim</h2>
+        <p>Bisa diedit dulu sebelum di-copy</p>
+      </div>
+    </div>
+    <textarea id="tplOut" rows="12" placeholder="Hasil muncul di sini"></textarea>
+    <button class="primary big" id="btnCopyTpl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Copy hasil</button>
+    <p class="hint" id="outHint">Bisa diedit langsung sebelum di-copy. Kosong atau salah? Buka pengaturan di bawah.</p>
   </section>
   </main>
 
@@ -1644,7 +1841,7 @@ function render() {
   outEl.placeholder = 'Hasil muncul di sini';
   const hintEl = $('#outHint');
   if (hintEl) {
-    hintEl.textContent = reason || 'Kotak di atas bisa diedit langsung sebelum di-copy. Kolom yang kosong atau salah? Buka pengaturan di bawah.';
+    hintEl.textContent = reason || 'Bisa diedit langsung sebelum di-copy. Kosong atau salah? Buka pengaturan di bawah.';
     hintEl.style.color = reason ? '#ffd166' : '';
   }
   autosize($('#tpl'), 380);
@@ -1887,6 +2084,19 @@ $('#btnLink').addEventListener('click', () => fetchOrderLink($('#orderLink').val
 $('#btnSipos').addEventListener('click', () => openSipos($('#orderLink').value));
 $('#btnSiposBm').addEventListener('click', () => copy(siposBookmarklet(), 'Kode bookmarklet di-copy — tempel jadi URL bookmark baru'));
 $('#orderLink').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchOrderLink($('#orderLink').value); } });
+
+$('#orderLink').addEventListener('paste', e => {
+  const txt = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+  const looksOrder = txt.includes('\n') || /(Detail\s+Order|Order\s*ID|Email\s+Konsumen|Grand\s+Total|No\.?\s*Order)/i.test(txt);
+  if (looksOrder) {
+    e.preventDefault();
+    const raw = $('#raw');
+    raw.value = txt;
+    $('#orderLink').value = '';
+    rawAutoHidden = false; setRawVisible(true); render(); raw.focus();
+    toast('Teks order ditempel ke panel kiri');
+  }
+});
 
 for (const b of document.querySelectorAll('#modeSeg button')) {
   b.addEventListener('click', () => { state.mode = b.dataset.mode; applyMode(); render(); });
